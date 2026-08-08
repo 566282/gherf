@@ -1,15 +1,7 @@
 import { ingestMembershipGatewayWebhook } from '../services/api/membershipGateway';
+import { createErrorResponse, createJsonResponse } from './httpResponses';
 
-function json(statusCode: number, body: Record<string, unknown>) {
-  return {
-    statusCode,
-    headers: {
-      'Content-Type': 'application/json',
-      'Cache-Control': 'no-store',
-    },
-    body: JSON.stringify(body),
-  };
-}
+const moduleName = 'membership_gateway_webhook';
 
 export type MembershipGatewayWebhookEvent = {
   httpMethod?: string;
@@ -19,14 +11,24 @@ export type MembershipGatewayWebhookEvent = {
 
 export async function handler(event: MembershipGatewayWebhookEvent) {
   if ((event.httpMethod ?? 'POST') !== 'POST') {
-    return json(405, { error: 'Method not allowed.' });
+    return createErrorResponse({
+      statusCode: 405,
+      module: moduleName,
+      code: 'METHOD_NOT_ALLOWED',
+      message: 'Method not allowed.',
+    });
   }
 
   let payload: Record<string, unknown>;
   try {
     payload = JSON.parse(event.body ?? '{}') as Record<string, unknown>;
   } catch {
-    return json(400, { error: 'Invalid JSON payload.' });
+    return createErrorResponse({
+      statusCode: 400,
+      module: moduleName,
+      code: 'INVALID_JSON_PAYLOAD',
+      message: 'Invalid JSON payload.',
+    });
   }
 
   const providerKey = typeof payload.providerKey === 'string' ? payload.providerKey.trim() : '';
@@ -35,7 +37,12 @@ export async function handler(event: MembershipGatewayWebhookEvent) {
   const webhookPayload = (payload.payload as Record<string, unknown>) ?? payload;
 
   if (!providerKey || !eventType || !paymentReference) {
-    return json(400, { error: 'providerKey, eventType, and paymentReference are required.' });
+    return createErrorResponse({
+      statusCode: 400,
+      module: moduleName,
+      code: 'WEBHOOK_FIELDS_REQUIRED',
+      message: 'providerKey, eventType, and paymentReference are required.',
+    });
   }
 
   try {
@@ -46,8 +53,14 @@ export async function handler(event: MembershipGatewayWebhookEvent) {
       payload: webhookPayload,
     });
 
-    return json(200, { ok: true });
+    return createJsonResponse(200, { ok: true });
   } catch (error) {
-    return json(500, { error: error instanceof Error ? error.message : 'Unable to process webhook.' });
+    return createErrorResponse({
+      statusCode: 500,
+      module: moduleName,
+      code: 'WEBHOOK_PROCESSING_FAILED',
+      message: error instanceof Error ? error.message : 'Unable to process webhook.',
+      adminAction: 'Verify provider payload shape and inspect membership gateway ingestion logs.',
+    });
   }
 }

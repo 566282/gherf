@@ -1,16 +1,8 @@
 import { listComplianceAppeals } from '@/services/api/appeals';
 import { notifySuperAdmins } from '@/services/api/communications';
+import { createErrorResponse, createJsonResponse } from './httpResponses';
 
-function json(statusCode: number, body: Record<string, unknown>) {
-  return {
-    statusCode,
-    headers: {
-      'Content-Type': 'application/json',
-      'Cache-Control': 'no-store',
-    },
-    body: JSON.stringify(body),
-  };
-}
+const moduleName = 'appeal_review_runner';
 
 export type AppealReviewRunnerEvent = {
   httpMethod?: string;
@@ -18,7 +10,12 @@ export type AppealReviewRunnerEvent = {
 
 export async function handler(event: AppealReviewRunnerEvent) {
   if ((event.httpMethod ?? 'POST') !== 'POST') {
-    return json(405, { error: 'Method not allowed.' });
+    return createErrorResponse({
+      statusCode: 405,
+      module: moduleName,
+      code: 'METHOD_NOT_ALLOWED',
+      message: 'Method not allowed.',
+    });
   }
 
   try {
@@ -40,12 +37,18 @@ export async function handler(event: AppealReviewRunnerEvent) {
       });
     }
 
-    return json(200, {
+    return createJsonResponse(200, {
       ok: true,
       totalAppeals: appeals.length,
       dueAppeals: dueAppeals.length,
     });
   } catch (error) {
-    return json(500, { error: error instanceof Error ? error.message : 'Unable to run appeal review jobs.' });
+    return createErrorResponse({
+      statusCode: 500,
+      module: moduleName,
+      code: 'APPEAL_REVIEW_RUN_FAILED',
+      message: error instanceof Error ? error.message : 'Unable to run appeal review jobs.',
+      adminAction: 'Review appeal ingestion data and notification delivery dependencies.',
+    });
   }
 }

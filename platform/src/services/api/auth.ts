@@ -66,6 +66,14 @@ export interface SignUpResult {
   role: AppRole;
 }
 
+type AdminEndpointErrorBody = {
+  error?: string;
+  message?: string;
+  code?: string;
+  module?: string;
+  adminAction?: string;
+};
+
 type LockStatusRow = {
   is_locked: boolean;
   locked_until: string | null;
@@ -581,21 +589,21 @@ export async function createAdminUser(input: AdminCreateUserRequest): Promise<Us
   }
 
   let rawBody = '';
-  let body: { profile?: UserProfile; error?: string; message?: string } | null = null;
+  let body: ({ profile?: UserProfile } & AdminEndpointErrorBody) | null = null;
 
   if (typeof response.text === 'function') {
     rawBody = await response.text().catch(() => '');
     if (rawBody) {
       body = (() => {
         try {
-          return JSON.parse(rawBody) as { profile?: UserProfile; error?: string; message?: string };
+          return JSON.parse(rawBody) as ({ profile?: UserProfile } & AdminEndpointErrorBody);
         } catch {
           return null;
         }
       })();
     }
   } else if (typeof response.json === 'function') {
-    body = (await response.json().catch(() => null)) as { profile?: UserProfile; error?: string; message?: string } | null;
+    body = (await response.json().catch(() => null)) as (({ profile?: UserProfile } & AdminEndpointErrorBody) | null);
   }
 
   if (!response.ok) {
@@ -605,7 +613,10 @@ export async function createAdminUser(input: AdminCreateUserRequest): Promise<Us
 
     const statusSummary = `HTTP ${response.status}${response.statusText ? ` ${response.statusText}` : ''}`;
     const fallbackMessage = `${statusSummary} from admin create-user endpoint.`;
-    throw new Error(body?.error ?? body?.message ?? fallbackMessage);
+    const message = body?.error ?? body?.message ?? fallbackMessage;
+    const diagnostics = [body?.code, body?.module].filter(Boolean).join(' @ ');
+    const adminAction = body?.adminAction ? ` Next: ${body.adminAction}` : '';
+    throw new Error(`${message}${diagnostics ? ` [${diagnostics}]` : ''}${adminAction}`);
   }
 
   if (!body?.profile) {
@@ -919,7 +930,7 @@ export async function listUsers(filters: AdminUserFilters = {}): Promise<UserPro
     throw new Error('Admin list-users endpoint is unreachable. Make sure the Netlify function or dev middleware is running.');
   }
 
-  const body = (await response.json().catch(() => null)) as { profiles?: UserProfile[]; error?: string; message?: string } | null;
+  const body = (await response.json().catch(() => null)) as ({ profiles?: UserProfile[] } & AdminEndpointErrorBody) | null;
 
   if (!response.ok) {
     if (!body?.error && !body?.message && response.status === 404 && endpoint.startsWith('/.netlify/functions/')) {
@@ -927,7 +938,10 @@ export async function listUsers(filters: AdminUserFilters = {}): Promise<UserPro
     }
 
     const statusSummary = `HTTP ${response.status}${response.statusText ? ` ${response.statusText}` : ''}`;
-    throw new Error(body?.error ?? body?.message ?? `${statusSummary} from admin list-users endpoint.`);
+    const message = body?.error ?? body?.message ?? `${statusSummary} from admin list-users endpoint.`;
+    const diagnostics = [body?.code, body?.module].filter(Boolean).join(' @ ');
+    const adminAction = body?.adminAction ? ` Next: ${body.adminAction}` : '';
+    throw new Error(`${message}${diagnostics ? ` [${diagnostics}]` : ''}${adminAction}`);
   }
 
   return body?.profiles ?? [];

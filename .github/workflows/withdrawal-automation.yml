@@ -17,7 +17,7 @@ jobs:
     env:
       VITE_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
       VITE_SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
-      WITHDRAWAL_AUTOMATION_LIMIT: ${{ inputs.limit || '120' }}
+      WITHDRAWAL_AUTOMATION_LIMIT: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.limit || '120' }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v4

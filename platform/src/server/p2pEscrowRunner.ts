@@ -1,16 +1,8 @@
 import { processP2PNotificationEvents, runP2PLiquidityHealthJob, runP2PMerchantAnalyticsJob } from '../services/api/p2pCompliance';
 import { runP2PAssignmentOrchestrator } from '../services/api/p2pAssignmentOrchestrator';
+import { createErrorResponse, createJsonResponse } from './httpResponses';
 
-function json(statusCode: number, body: Record<string, unknown>) {
-  return {
-    statusCode,
-    headers: {
-      'Content-Type': 'application/json',
-      'Cache-Control': 'no-store',
-    },
-    body: JSON.stringify(body),
-  };
-}
+const moduleName = 'p2p_escrow_runner';
 
 export type P2PEscrowRunnerEvent = {
   httpMethod?: string;
@@ -18,7 +10,12 @@ export type P2PEscrowRunnerEvent = {
 
 export async function handler(event: P2PEscrowRunnerEvent) {
   if ((event.httpMethod ?? 'POST') !== 'POST') {
-    return json(405, { error: 'Method not allowed.' });
+    return createErrorResponse({
+      statusCode: 405,
+      module: moduleName,
+      code: 'METHOD_NOT_ALLOWED',
+      message: 'Method not allowed.',
+    });
   }
 
   try {
@@ -28,8 +25,14 @@ export async function handler(event: P2PEscrowRunnerEvent) {
       processP2PNotificationEvents(50),
       runP2PAssignmentOrchestrator(40),
     ]);
-    return json(200, { ok: true, liquidity, analytics, notificationsSent, assignment });
+    return createJsonResponse(200, { ok: true, liquidity, analytics, notificationsSent, assignment });
   } catch (error) {
-    return json(500, { error: error instanceof Error ? error.message : 'Unable to run P2P escrow jobs.' });
+    return createErrorResponse({
+      statusCode: 500,
+      module: moduleName,
+      code: 'P2P_ESCROW_RUN_FAILED',
+      message: error instanceof Error ? error.message : 'Unable to run P2P escrow jobs.',
+      adminAction: 'Inspect escrow orchestration, liquidity job, and notification queue dependencies.',
+    });
   }
 }

@@ -10,17 +10,9 @@ import {
 } from '@/services/api/communications';
 import { listWithdrawalComplianceReviews } from '@/services/api/taskCompliance';
 import { runTaskComplianceBackfill } from '@/services/api/taskComplianceBackfill';
+import { createErrorResponse, createJsonResponse } from './httpResponses';
 
-function json(statusCode: number, body: Record<string, unknown>) {
-  return {
-    statusCode,
-    headers: {
-      'Content-Type': 'application/json',
-      'Cache-Control': 'no-store',
-    },
-    body: JSON.stringify(body),
-  };
-}
+const moduleName = 'compliance_ops_runner';
 
 export type ComplianceOpsRunnerEvent = {
   httpMethod?: string;
@@ -28,7 +20,12 @@ export type ComplianceOpsRunnerEvent = {
 
 export async function handler(event: ComplianceOpsRunnerEvent) {
   if ((event.httpMethod ?? 'POST') !== 'POST') {
-    return json(405, { error: 'Method not allowed.' });
+    return createErrorResponse({
+      statusCode: 405,
+      module: moduleName,
+      code: 'METHOD_NOT_ALLOWED',
+      message: 'Method not allowed.',
+    });
   }
 
   try {
@@ -98,7 +95,7 @@ export async function handler(event: ComplianceOpsRunnerEvent) {
       });
     }
 
-    return json(200, {
+    return createJsonResponse(200, {
       ok: true,
       rolloutConfig,
       alertThresholds,
@@ -113,8 +110,12 @@ export async function handler(event: ComplianceOpsRunnerEvent) {
       alerts,
     });
   } catch (error) {
-    return json(500, {
-      error: error instanceof Error ? error.message : 'Unable to run compliance operations tasks.',
+    return createErrorResponse({
+      statusCode: 500,
+      module: moduleName,
+      code: 'COMPLIANCE_OPS_RUN_FAILED',
+      message: error instanceof Error ? error.message : 'Unable to run compliance operations tasks.',
+      adminAction: 'Inspect rollout flags, notification queue status, and compliance backfill dependencies.',
     });
   }
 }

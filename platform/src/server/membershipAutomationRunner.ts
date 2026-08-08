@@ -1,15 +1,7 @@
 import { runMembershipAutomationJobs } from '../services/api/membershipAdmin';
+import { createErrorResponse, createJsonResponse } from './httpResponses';
 
-function json(statusCode: number, body: Record<string, unknown>) {
-  return {
-    statusCode,
-    headers: {
-      'Content-Type': 'application/json',
-      'Cache-Control': 'no-store',
-    },
-    body: JSON.stringify(body),
-  };
-}
+const moduleName = 'membership_automation_runner';
 
 export type MembershipAutomationEvent = {
   httpMethod?: string;
@@ -17,13 +9,24 @@ export type MembershipAutomationEvent = {
 
 export async function handler(event: MembershipAutomationEvent) {
   if ((event.httpMethod ?? 'POST') !== 'POST') {
-    return json(405, { error: 'Method not allowed.' });
+    return createErrorResponse({
+      statusCode: 405,
+      module: moduleName,
+      code: 'METHOD_NOT_ALLOWED',
+      message: 'Method not allowed.',
+    });
   }
 
   try {
     await runMembershipAutomationJobs();
-    return json(200, { ok: true });
+    return createJsonResponse(200, { ok: true });
   } catch (error) {
-    return json(500, { error: error instanceof Error ? error.message : 'Unable to run membership automation jobs.' });
+    return createErrorResponse({
+      statusCode: 500,
+      module: moduleName,
+      code: 'AUTOMATION_RUN_FAILED',
+      message: error instanceof Error ? error.message : 'Unable to run membership automation jobs.',
+      adminAction: 'Check membership automation runbook state and queued plan update records.',
+    });
   }
 }

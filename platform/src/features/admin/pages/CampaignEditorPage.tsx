@@ -261,7 +261,11 @@ export function CampaignEditorPage() {
       navigate(`${campaignBasePath}/campaigns/${savedCampaign.id}/edit`);
     },
     onError: (error) => {
-      setSaveError(error instanceof Error ? error.message : 'Unable to save campaign.');
+      const message =
+        error instanceof Error
+          ? error.message
+          : (error as { message?: string } | null)?.message ?? 'Unable to save campaign.';
+      setSaveError(message);
     },
   });
 
@@ -331,7 +335,11 @@ export function CampaignEditorPage() {
     try {
       await saveMutation.mutateAsync(submittedValues);
     } catch (error) {
-      setSaveError(error instanceof Error ? error.message : 'Unable to save campaign.');
+      const message =
+        error instanceof Error
+          ? error.message
+          : (error as { message?: string } | null)?.message ?? 'Unable to save campaign.';
+      setSaveError(message);
     }
   });
 

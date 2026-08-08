@@ -3,10 +3,12 @@ import WebSocket from 'ws';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { resolveAccountRole } from '../lib/authRole';
+import { createErrorResponse } from './httpResponses';
 import { resolveMembershipLabel, resolveMembershipPlan } from '../services/api/membership';
 import type { AppRole } from '../types/auth';
 
 const realtimeTransport = WebSocket as unknown as typeof globalThis.WebSocket;
+const moduleName = 'admin_create_user';
 
 const allowedRoles = new Set(['super_admin', 'campaign_manager', 'moderator', 'advertiser', 'registered_user', 'guest']);
 const profileSelect = 'id,email,full_name,avatar_url,role,status,is_active,is_email_verified,two_factor_enabled,referral_code,referred_by_code,wallet_balance,reward_balance,reward_history_count,unread_notifications_count,reputation_score,level_label,level_tier,badges,last_login_at';
@@ -194,15 +196,21 @@ export async function handler(event: AdminCreateUserHandlerEvent) {
       missing.push('SUPABASE_SERVICE_ROLE_KEY');
     }
 
-    return json(500, {
-      error: `Admin creation service is not configured. Missing: ${missing.join(', ')}.`,
+    return createErrorResponse({
+      statusCode: 500,
+      module: moduleName,
       code: 'ADMIN_CREATE_USER_CONFIG_MISSING',
+      message: `Admin creation service is not configured. Missing: ${missing.join(', ')}.`,
       runtimeMode,
-      envSource: {
-        supabaseUrl: supabaseUrl.source,
-        serviceRoleKey: serviceRoleKey.source,
+      details: {
+        envSource: {
+          supabaseUrl: supabaseUrl.source,
+          serviceRoleKey: serviceRoleKey.source,
+        },
       },
-    }, runtimeHeader);
+      extraHeaders: runtimeHeader,
+      adminAction: 'Set required server runtime variables in deployment environment.',
+    });
   }
 
   const authorization = event.headers.authorization ?? event.headers.Authorization ?? '';
@@ -337,7 +345,15 @@ export async function handler(event: AdminCreateUserHandlerEvent) {
 
     if (profileBootstrapError || !bootstrappedProfile) {
       await adminClient.auth.admin.deleteUser(createdUser.user.id);
-      return json(500, { error: 'User was created in Auth, but the profile bootstrap step failed.' });
+      return createErrorResponse({
+        statusCode: 500,
+        module: moduleName,
+        code: 'PROFILE_BOOTSTRAP_FAILED',
+        message: 'User was created in Auth, but the profile bootstrap step failed.',
+        runtimeMode,
+        extraHeaders: runtimeHeader,
+        adminAction: 'Check profiles table write permissions and profile bootstrap trigger behavior.',
+      });
     }
 
     profileRow = bootstrappedProfile as Record<string, unknown>;
@@ -359,24 +375,32 @@ export async function handler(event: AdminCreateUserHandlerEvent) {
 
   if (auditError) {
     await adminClient.auth.admin.deleteUser(createdUser.user.id);
-    return json(500, { error: 'User was created, but the audit entry failed to save.' });
+    return createErrorResponse({
+      statusCode: 500,
+      module: moduleName,
+      code: 'ADMIN_AUDIT_INSERT_FAILED',
+      message: 'User was created, but the audit entry failed to save.',
+      runtimeMode,
+      extraHeaders: runtimeHeader,
+      adminAction: 'Verify admin_action_audit table permissions and schema compatibility.',
+    });
   }
 
     return json(200, { profile: mapProfile(profileRow), runtimeMode }, runtimeHeader);
   } catch (error) {
     const runtimeMode = resolveRuntimeMode();
 
-    return json(
-      500,
-      {
-        error: error instanceof Error ? error.message : 'Unexpected error while creating managed user.',
-        code: 'ADMIN_CREATE_USER_UNHANDLED',
-        runtimeMode,
-      },
-      {
+    return createErrorResponse({
+      statusCode: 500,
+      module: moduleName,
+      code: 'ADMIN_CREATE_USER_UNHANDLED',
+      message: error instanceof Error ? error.message : 'Unexpected error while creating managed user.',
+      runtimeMode,
+      extraHeaders: {
         'X-Admin-Create-User-Runtime-Mode': runtimeMode,
         'X-Admin-Create-User-Env-Source': 'supabaseUrl:unknown;serviceRoleKey:unknown',
       },
-    );
+      adminAction: 'Inspect server logs for stack traces and verify Supabase admin API availability.',
+    });
   }
 }

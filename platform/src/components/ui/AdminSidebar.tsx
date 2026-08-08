@@ -63,7 +63,7 @@ export function AdminSidebar({ open, onToggle }: AdminSidebarProps) {
     { label: 'Gamification', path: '/admin/gamification', adminOnly: true },
     { label: 'Communications', path: '/admin/communications', adminOnly: true },
     { label: 'Analytics', path: '/admin/analytics', adminOnly: true },
-    { label: 'Verification', path: '/admin/verification', adminOnly: true },
+    { label: 'Business Verification', path: '/admin/verification', adminOnly: true },
     { label: 'Users', path: '/admin/users', adminOnly: true },
     { label: 'Audit Logs', path: '/admin/audit-logs', adminOnly: true },
   ];

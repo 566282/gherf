@@ -3,10 +3,12 @@ import WebSocket from 'ws';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { resolveAccountRole } from '../lib/authRole';
+import { createErrorResponse } from './httpResponses';
 import { resolveMembershipLabel } from '../services/api/membership';
 import type { AppRole, UserProfile } from '../types/auth';
 
 const realtimeTransport = WebSocket as unknown as typeof globalThis.WebSocket;
+const moduleName = 'admin_list_users';
 
 const allowedRoles = new Set(['super_admin', 'campaign_manager', 'moderator', 'advertiser', 'registered_user', 'guest']);
 const allowedStatuses = new Set(['active', 'suspended', 'banned', 'pending_verification']);
@@ -192,19 +194,21 @@ export async function handler(event: ListUsersEvent) {
       missing.push('SUPABASE_SERVICE_ROLE_KEY');
     }
 
-    return json(
-      500,
-      {
-        error: `Admin users listing service is not configured. Missing: ${missing.join(', ')}.`,
-        code: 'ADMIN_LIST_USERS_CONFIG_MISSING',
-        runtimeMode,
+    return createErrorResponse({
+      statusCode: 500,
+      module: moduleName,
+      code: 'ADMIN_LIST_USERS_CONFIG_MISSING',
+      message: `Admin users listing service is not configured. Missing: ${missing.join(', ')}.`,
+      runtimeMode,
+      details: {
         envSource: {
           supabaseUrl: supabaseUrl.source,
           serviceRoleKey: serviceRoleKey.source,
         },
       },
-      runtimeHeader,
-    );
+      extraHeaders: runtimeHeader,
+      adminAction: 'Set required server runtime variables in deployment environment.',
+    });
   }
 
   const authorization = event.headers.authorization ?? event.headers.Authorization ?? '';
@@ -274,17 +278,17 @@ export async function handler(event: ListUsersEvent) {
   } catch (error) {
     const runtimeMode = resolveRuntimeMode();
 
-    return json(
-      500,
-      {
-        error: error instanceof Error ? error.message : 'Unexpected error while listing managed users.',
-        code: 'ADMIN_LIST_USERS_UNHANDLED',
-        runtimeMode,
-      },
-      {
+    return createErrorResponse({
+      statusCode: 500,
+      module: moduleName,
+      code: 'ADMIN_LIST_USERS_UNHANDLED',
+      message: error instanceof Error ? error.message : 'Unexpected error while listing managed users.',
+      runtimeMode,
+      extraHeaders: {
         'X-Admin-List-Users-Runtime-Mode': runtimeMode,
         'X-Admin-List-Users-Env-Source': 'supabaseUrl:unknown;serviceRoleKey:unknown',
       },
-    );
+      adminAction: 'Inspect server logs and verify profiles query dependencies and admin authorization.',
+    });
   }
 }

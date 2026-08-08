@@ -84,6 +84,7 @@ import { WithdrawalComplianceQueuePage } from '@/features/admin/pages/Withdrawal
 import { AppealsManagementPage } from '@/features/admin/pages/AppealsManagementPage';
 import { SocialPlatformsConfigPage } from '@/features/admin/pages/SocialPlatformsConfigPage';
 import { SuspensionCasesPage } from '@/features/admin/pages/SuspensionCasesPage';
+import { BusinessVerificationQueuePage } from '@/features/admin/pages/BusinessVerificationQueuePage';
 import { ClassroomOpsPage } from '@/features/admin/pages/ClassroomOpsPage';
 import { ClassroomCatalogPage } from '@/features/admin/pages/ClassroomCatalogPage';
 import { ClassroomProvidersPage } from '@/features/admin/pages/ClassroomProvidersPage';
@@ -318,7 +319,7 @@ const routes: RouteObject[] = [
       { path: 'permissions', element: <PermissionsPage /> },
       { path: 'cms', element: <CmsManagementPage /> },
       { path: 'users', element: <UsersManagementPage /> },
-      { path: 'verification', element: <SubmissionReviewPage /> },
+      { path: 'verification', element: <BusinessVerificationQueuePage /> },
       { path: 'audit-logs', element: <AuditLogsPage /> },
     ],
   },

@@ -1,14 +1,18 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { TelemetryDebugPanel } from '@/components/ui/TelemetryDebugPanel';
 import { formatCurrency } from '@/lib/auth';
 import { emitDashboardTelemetry } from '@/lib/telemetry';
-import { defaultFraudThresholds, describeFraudRiskChecks, fraudRiskChecks } from '@/services/api/fraud';
+import { describeFraudRiskChecks } from '@/services/api/fraud';
+import { getBusinessDashboardMetrics } from '@/services/api/businessDashboardMetrics';
+import { submitBusinessOnboardingRequest } from '@/services/api/businessVerification';
 import { campaignToFormValues, listCampaigns, saveCampaign, transitionCampaignStatus } from '@/services/api/campaigns';
 import { sendAdminPaymentNotification } from '@/services/api/communications';
+import { useAuth } from '@/app/providers/AuthProvider';
 import type { Campaign } from '@/types';
 
 type ActivityTone = 'info' | 'success' | 'warning';
@@ -218,165 +222,7 @@ function normalizeSeries(values: number[], width: number, height: number, paddin
   }));
 }
 
-function createEngineConfig(campaignType: Campaign['campaignType']): Campaign['engineConfig'] {
-  const baseReward = campaignType === 'referral_campaigns' ? 4.5 : campaignType === 'watch_videos' ? 1.8 : 2.5;
-
-  return {
-    campaignType,
-    instructions: 'Review the campaign instructions and launch the selected channel once the budget is approved.',
-    rewardAmount: baseReward,
-    durationValue: 14,
-    durationUnit: 'days',
-    completionLimit: 1200,
-    dailyLimit: 120,
-    countryRestrictions: ['US', 'CA'],
-    deviceRestrictions: ['any'],
-    browserRestrictions: ['any'],
-    verificationMethod: campaignType === 'referral_campaigns' ? 'api_verification' : 'manual_review',
-    autoApproval: false,
-    manualApproval: true,
-    budget: 10000,
-    totalParticipants: 1200,
-    targetAudience: {
-      ageRange: '18-44',
-      interests: ['mobile growth', 'product launches'],
-      regions: ['North America'],
-      languages: ['en'],
-      tags: ['high-intent', 'new-audience'],
-      notes: 'Performance-focused acquisition audience.',
-    },
-    activeFrom: '2026-06-24T00:00:00.000Z',
-    activeTo: '2026-07-24T00:00:00.000Z',
-    priority: 2,
-    requiredScreenshots: campaignType === 'social_media_follows' ? 1 : 0,
-    requiredProof: '',
-    verificationPolicy: {
-      primaryMethod: campaignType === 'referral_campaigns' ? 'api_verification' : 'manual_review',
-      requiredEvidence: campaignType === 'social_media_follows' ? ['screenshot_upload'] : [],
-      riskChecks: [...fraudRiskChecks],
-      randomAuditRate: 5,
-      fraudThreshold: defaultFraudThresholds.block,
-      appealWindowHours: 72,
-    },
-    timeDelayBeforeReward: 0,
-    cooldownPeriod: 0,
-  };
-}
-
-function createDemoCampaign(
-  overrides: Partial<Campaign> &
-    Pick<
-      Campaign,
-      'id' | 'title' | 'campaignType' | 'status' | 'budget' | 'budgetCurrency' | 'startDate' | 'endDate' | 'totalRewardsAllocated' | 'currentParticipants'
-    >,
-): Campaign {
-  const engineConfig = overrides.engineConfig ?? createEngineConfig(overrides.campaignType);
-
-  return {
-    id: overrides.id,
-    businessId: overrides.businessId ?? 'business-northstar-media',
-    title: overrides.title,
-    description: overrides.description ?? 'Demo business campaign used to showcase advertiser controls.',
-    bannerUrl: overrides.bannerUrl,
-    campaignType: overrides.campaignType,
-    instructions: overrides.instructions ?? engineConfig.instructions,
-    engineConfig,
-    status: overrides.status,
-    startDate: overrides.startDate,
-    endDate: overrides.endDate,
-    budget: overrides.budget,
-    budgetCurrency: overrides.budgetCurrency,
-    totalRewardsAllocated: overrides.totalRewardsAllocated,
-    maxParticipants: overrides.maxParticipants,
-    currentParticipants: overrides.currentParticipants,
-    createdAt: overrides.createdAt ?? overrides.startDate,
-    updatedAt: overrides.updatedAt ?? overrides.endDate,
-  };
-}
-
-const demoCampaigns: Campaign[] = [
-  createDemoCampaign({
-    id: 'demo-campaign-01',
-    title: 'Spring referral sprint',
-    campaignType: 'referral_campaigns',
-    status: 'active',
-    budget: 15000,
-    budgetCurrency: 'USD',
-    startDate: '2026-06-20T00:00:00.000Z',
-    endDate: '2026-07-20T00:00:00.000Z',
-    totalRewardsAllocated: 11250,
-    currentParticipants: 842,
-    maxParticipants: 2500,
-    engineConfig: {
-      ...createEngineConfig('referral_campaigns'),
-      rewardAmount: 4.5,
-      budget: 15000,
-      totalParticipants: 2500,
-      completionLimit: 2500,
-      dailyLimit: 180,
-      targetAudience: {
-        ageRange: '20-45',
-        interests: ['referrals', 'finance', 'growth loops'],
-        regions: ['North America', 'Europe'],
-        languages: ['en'],
-        tags: ['high-conversion', 'retention'],
-        notes: 'Referral participants with high conversion propensity.',
-      },
-    },
-  }),
-  createDemoCampaign({
-    id: 'demo-campaign-02',
-    title: 'App install rollout',
-    campaignType: 'install_mobile_apps',
-    status: 'paused',
-    budget: 9800,
-    budgetCurrency: 'USD',
-    startDate: '2026-06-12T00:00:00.000Z',
-    endDate: '2026-07-18T00:00:00.000Z',
-    totalRewardsAllocated: 7600,
-    currentParticipants: 514,
-    maxParticipants: 1400,
-    engineConfig: {
-      ...createEngineConfig('install_mobile_apps'),
-      rewardAmount: 3.75,
-      budget: 9800,
-      totalParticipants: 1400,
-      verificationMethod: 'screenshot_upload',
-      verificationPolicy: {
-        ...createEngineConfig('install_mobile_apps').verificationPolicy,
-        primaryMethod: 'screenshot_upload',
-        requiredEvidence: ['screenshot_upload'],
-      },
-    },
-  }),
-  createDemoCampaign({
-    id: 'demo-campaign-03',
-    title: 'Video completion test',
-    campaignType: 'watch_videos',
-    status: 'scheduled',
-    budget: 6200,
-    budgetCurrency: 'USD',
-    startDate: '2026-07-06T00:00:00.000Z',
-    endDate: '2026-07-28T00:00:00.000Z',
-    totalRewardsAllocated: 5200,
-    currentParticipants: 298,
-    maxParticipants: 900,
-    engineConfig: {
-      ...createEngineConfig('watch_videos'),
-      rewardAmount: 1.8,
-      budget: 6200,
-      totalParticipants: 900,
-      completionLimit: 900,
-      dailyLimit: 90,
-      verificationMethod: 'video_proof',
-      verificationPolicy: {
-        ...createEngineConfig('watch_videos').verificationPolicy,
-        primaryMethod: 'video_proof',
-        requiredEvidence: ['video_proof'],
-      },
-    },
-  }),
-];
+const EMPTY_CAMPAIGNS: Campaign[] = [];
 
 function formatDate(value: string) {
   return new Date(value).toLocaleDateString('en-US', {
@@ -452,22 +298,24 @@ function buildHistory(totalSpend: number) {
 }
 
 export function BusinessDashboardPage() {
+  const { profile } = useAuth();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const { data: loadedCampaigns = [], isLoading, error } = useQuery({
     queryKey: ['business-campaigns'],
     queryFn: listCampaigns,
   });
 
-  const [campaigns, setCampaigns] = useState<Campaign[]>(demoCampaigns);
-  const [businessName, setBusinessName] = useState('Northstar Media');
-  const [website, setWebsite] = useState('https://northstar.media');
-  const [contactEmail, setContactEmail] = useState('growth@northstar.media');
+  const [campaigns, setCampaigns] = useState<Campaign[]>(EMPTY_CAMPAIGNS);
+  const [businessName, setBusinessName] = useState('');
+  const [website, setWebsite] = useState('');
+  const [contactEmail, setContactEmail] = useState('');
   const [isRegistered, setIsRegistered] = useState(false);
   const [isVerified, setIsVerified] = useState(false);
   const [depositAmount, setDepositAmount] = useState('5000');
-  const [reserveBalance, setReserveBalance] = useState(45000);
-  const [selectedCampaignId, setSelectedCampaignId] = useState(demoCampaigns[0].id);
-  const [budgetDraft, setBudgetDraft] = useState(String(demoCampaigns[0].budget));
+  const [reserveBalance, setReserveBalance] = useState(0);
+  const [selectedCampaignId, setSelectedCampaignId] = useState('');
+  const [budgetDraft, setBudgetDraft] = useState('');
   const [isCampaignActionPending, setIsCampaignActionPending] = useState(false);
   const [timeWindow, setTimeWindow] = useState<TimeWindow>('30d');
   const [statusFilter, setStatusFilter] = useState<(typeof statusFilters)[number]>('all');
@@ -484,16 +332,14 @@ export function BusinessDashboardPage() {
     campaignOperations: true,
     activityDiagnostics: false,
   });
-  const [activityLog, setActivityLog] = useState<BusinessEvent[]>([
-    {
-      id: 'event-registration',
-      title: 'Business onboarding ready',
-      detail: 'Register your business entity, verify ownership, then unlock funding and campaign creation.',
-      tone: 'warning',
-      createdAt: '2026-07-03T09:00:00.000Z',
-    },
-  ]);
+  const [activityLog, setActivityLog] = useState<BusinessEvent[]>([]);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  const [isBusinessVerificationPending, setIsBusinessVerificationPending] = useState(false);
+  const { data: liveMetrics } = useQuery({
+    queryKey: ['business-live-metrics', timeWindow],
+    queryFn: () => getBusinessDashboardMetrics(timeWindow),
+    staleTime: 60000,
+  });
 
   const setSectionExpanded = (section: SectionKey, expanded: boolean) => {
     setExpandedSections((current) => ({ ...current, [section]: expanded }));
@@ -509,6 +355,18 @@ export function BusinessDashboardPage() {
       setCampaigns(loadedCampaigns);
     }
   }, [loadedCampaigns]);
+
+  useEffect(() => {
+    if (!liveMetrics) return;
+
+    setBusinessName((current) => current || liveMetrics.business.name || '');
+    setWebsite((current) => current || liveMetrics.business.website || '');
+    setContactEmail((current) => current || liveMetrics.business.contactEmail || '');
+    setIsRegistered((current) => current || liveMetrics.business.isRegistered);
+    setIsVerified((current) => current || liveMetrics.business.isVerified);
+    setReserveBalance((current) => (current === 0 ? liveMetrics.reserve.balance : current));
+    setActivityLog((current) => (current.length === 0 ? liveMetrics.activity : current));
+  }, [liveMetrics]);
 
   const selectedCampaign = useMemo(
     () => campaigns.find((campaign) => campaign.id === selectedCampaignId) ?? campaigns[0] ?? null,
@@ -611,6 +469,10 @@ export function BusinessDashboardPage() {
   );
 
   const conversionFeed = useMemo(() => {
+    if (liveMetrics?.conversionSources?.length) {
+      return liveMetrics.conversionSources;
+    }
+
     return (filteredCampaignRows.length > 0 ? filteredCampaignRows : campaignRows)
       .map(({ campaign, metrics }) => ({
         id: campaign.id,
@@ -622,7 +484,7 @@ export function BusinessDashboardPage() {
       }))
       .sort((left, right) => right.count - left.count)
       .slice(0, 4);
-  }, [campaignRows, filteredCampaignRows]);
+  }, [campaignRows, filteredCampaignRows, liveMetrics]);
 
   const visibleCampaignRows = useMemo(
     () => campaignRows.slice(0, campaignRowsVisibleCount),
@@ -636,9 +498,12 @@ export function BusinessDashboardPage() {
     () => activityLog.slice(0, activityRowsVisibleCount),
     [activityLog, activityRowsVisibleCount],
   );
+  const effectiveTrendSeries = liveMetrics?.trendSeries?.length ? liveMetrics.trendSeries : summary.trendSeries;
+  const effectiveSpendingHistory = liveMetrics?.spendingHistory?.length ? liveMetrics.spendingHistory : summary.spendingHistory;
+
   const spendingHistoryMax = useMemo(
-    () => Math.max(...summary.spendingHistory.map((item) => item.value), 1),
-    [summary.spendingHistory],
+    () => Math.max(...effectiveSpendingHistory.map((item) => item.value), 1),
+    [effectiveSpendingHistory],
   );
 
   const chartCampaignRows = filteredCampaignRows.length > 0 ? filteredCampaignRows : campaignRows;
@@ -648,8 +513,23 @@ export function BusinessDashboardPage() {
   );
   const donutSegments = useMemo(() => buildDonutSegments(chartCampaignRows), [chartCampaignRows]);
   const barData = useMemo(() => buildBarData(chartCampaignRows), [chartCampaignRows]);
-  const heatmapCells = useMemo<HeatmapCell[]>(() => buildHeatmap(chartCampaignRows), [chartCampaignRows]);
-  const geoRegions = useMemo(() => buildGeoRegions(chartCampaignRows), [chartCampaignRows]);
+  const heatmapCells = useMemo<HeatmapCell[]>(() => {
+    if (liveMetrics?.heatmapCells?.length) {
+      return liveMetrics.heatmapCells;
+    }
+
+    return buildHeatmap(chartCampaignRows);
+  }, [chartCampaignRows, liveMetrics]);
+  const geoRegions = useMemo(() => {
+    if (liveMetrics?.geoRegions?.length) {
+      return liveMetrics.geoRegions.map((region, index) => ({
+        ...region,
+        color: chartSeriesColors[index % chartSeriesColors.length],
+      }));
+    }
+
+    return buildGeoRegions(chartCampaignRows);
+  }, [chartCampaignRows, liveMetrics]);
   const forecastCards = useMemo(() => buildForecast(summary), [summary]);
 
   const performanceComparison = useMemo<ComparisonMetric[]>(() => {
@@ -691,6 +571,14 @@ export function BusinessDashboardPage() {
   const activeCampaigns = chartCampaignRows.filter((row) => row.campaign.status === 'active').length;
   const pausedCampaigns = chartCampaignRows.filter((row) => row.campaign.status === 'paused').length;
   const draftCampaigns = chartCampaignRows.filter((row) => row.campaign.status === 'draft').length;
+  const displayBusinessName = businessName.trim() || 'Business profile not connected';
+  const displayContactEmail = contactEmail.trim() || 'No contact email configured';
+  const displayImpressions = liveMetrics?.snapshot.totalImpressions ?? summary.totalImpressions;
+  const displayClicks = liveMetrics?.snapshot.totalClicks ?? summary.totalClicks;
+  const displayConversions = liveMetrics?.snapshot.totalConversions ?? summary.totalConversions;
+  const displayRoi = liveMetrics?.snapshot.roi ?? summary.roi;
+  const verificationStatus = liveMetrics?.business.verificationStatus ?? (isVerified ? 'verified' : isRegistered ? 'pending_verification' : 'unregistered');
+  const onboardingRequestStatus = liveMetrics?.business.latestOnboardingRequestStatus ?? null;
 
   const pushActivity = (title: string, detail: string, tone: ActivityTone = 'info') => {
     setActivityLog((current) => [
@@ -705,16 +593,68 @@ export function BusinessDashboardPage() {
     ].slice(0, 6));
   };
 
-  const handleRegisterBusiness = () => {
-    setIsRegistered(true);
-    pushActivity('Business registered', `${businessName} has been registered and queued for verification.`, 'success');
-    setStatusMessage('Business registration captured.');
+  const handleRegisterBusiness = async () => {
+    if (!profile?.id) {
+      setStatusMessage('Sign in is required before registering a business.');
+      return;
+    }
+
+    if (!businessName.trim()) {
+      setStatusMessage('Enter a business name before registration.');
+      return;
+    }
+
+    setIsBusinessVerificationPending(true);
+
+    try {
+      const result = await submitBusinessOnboardingRequest({
+        businessName: businessName.trim(),
+        website: website.trim(),
+        contactEmail: contactEmail.trim(),
+        complianceAttestation: false,
+      });
+
+      setIsRegistered(true);
+      pushActivity('Business registered', `${displayBusinessName} onboarding request was submitted for admin review.`, 'success');
+      setStatusMessage(`Business onboarding request submitted with ${result.requirements.length} checklist items.`);
+      await queryClient.invalidateQueries({ queryKey: ['business-live-metrics'] });
+    } catch (error) {
+      setStatusMessage(error instanceof Error ? error.message : 'Unable to register business right now.');
+    } finally {
+      setIsBusinessVerificationPending(false);
+    }
   };
 
-  const handleVerifyBusiness = () => {
-    setIsVerified(true);
-    pushActivity('Business verified', `${businessName} passed business verification and can launch funded campaigns.`, 'success');
-    setStatusMessage('Business verification completed.');
+  const handleVerifyBusiness = async () => {
+    if (!profile?.id) {
+      setStatusMessage('Sign in is required before requesting verification.');
+      return;
+    }
+
+    if (!businessName.trim()) {
+      setStatusMessage('Enter a business name before requesting verification.');
+      return;
+    }
+
+    setIsBusinessVerificationPending(true);
+
+    try {
+      const result = await submitBusinessOnboardingRequest({
+        businessName: businessName.trim(),
+        website: website.trim(),
+        contactEmail: contactEmail.trim(),
+        complianceAttestation: true,
+      });
+
+      setIsRegistered(true);
+      pushActivity('Verification requested', `${displayBusinessName} was sent to admin verification queue.`, 'success');
+      setStatusMessage(`Verification request submitted. Current request status: ${result.request.status}.`);
+      await queryClient.invalidateQueries({ queryKey: ['business-live-metrics'] });
+    } catch (error) {
+      setStatusMessage(error instanceof Error ? error.message : 'Unable to request verification right now.');
+    } finally {
+      setIsBusinessVerificationPending(false);
+    }
   };
 
   const handleDepositFunds = () => {
@@ -734,9 +674,9 @@ export function BusinessDashboardPage() {
       currency: 'USD',
       source: 'deposit',
       title: 'Business deposit posted',
-      message: `${businessName} posted a ${formatCurrency(amount, 'USD')} reserve deposit.`,
+      message: `${displayBusinessName} posted a ${formatCurrency(amount, 'USD')} reserve deposit.`,
       metadata: {
-        businessName,
+        businessName: displayBusinessName,
         businessId: selectedCampaign?.businessId ?? null,
         sourcePage: 'business_dashboard',
       },
@@ -896,9 +836,9 @@ export function BusinessDashboardPage() {
   const trendWidth = 600;
   const trendHeight = 220;
   const trendPadding = 24;
-  const trendSpendPoints = normalizeSeries(summary.trendSeries.map((point) => point.spend), trendWidth, trendHeight, trendPadding);
-  const trendRevenuePoints = normalizeSeries(summary.trendSeries.map((point) => point.revenue), trendWidth, trendHeight, trendPadding);
-  const trendConversionPoints = normalizeSeries(summary.trendSeries.map((point) => point.conversions), trendWidth, trendHeight, trendPadding);
+  const trendSpendPoints = normalizeSeries(effectiveTrendSeries.map((point) => point.spend), trendWidth, trendHeight, trendPadding);
+  const trendRevenuePoints = normalizeSeries(effectiveTrendSeries.map((point) => point.revenue), trendWidth, trendHeight, trendPadding);
+  const trendConversionPoints = normalizeSeries(effectiveTrendSeries.map((point) => point.conversions), trendWidth, trendHeight, trendPadding);
   const trendBaseline = trendHeight - trendPadding;
   let donutOffset = 0;
   const donutGradient = donutSegments.length
@@ -972,15 +912,6 @@ export function BusinessDashboardPage() {
       <div className="flex flex-wrap items-center gap-2">
         <Link to="/business/analytics">
           <Button variant="ghost">Analytics</Button>
-        </Link>
-        <Link to="/business/communications">
-          <Button variant="ghost">Communication</Button>
-        </Link>
-        <Link to="/business/gamification">
-          <Button variant="ghost">Gamification</Button>
-        </Link>
-        <Link to="/admin">
-          <Button variant="ghost">Platform settings</Button>
         </Link>
         <Button variant="ghost" onClick={() => setHighContrast((current) => !current)} aria-pressed={highContrast}>
           {highContrast ? 'High contrast on' : 'High contrast off'}
@@ -1107,7 +1038,7 @@ export function BusinessDashboardPage() {
               <path d={createTrendPath(trendSpendPoints)} fill="none" stroke="hsl(var(--chart-1))" strokeWidth="2" strokeLinecap="round" />
               <path d={createTrendPath(trendRevenuePoints)} fill="none" stroke="hsl(var(--chart-2))" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
               <path d={createTrendPath(trendConversionPoints)} fill="none" stroke="hsl(var(--chart-3))" strokeWidth="2.5" strokeDasharray="7 6" strokeLinecap="round" strokeLinejoin="round" />
-              {summary.trendSeries.map((point, index) => (
+              {effectiveTrendSeries.map((point, index) => (
                 <g key={point.label}>
                   <circle cx={trendSpendPoints[index].x} cy={trendSpendPoints[index].y} r="4.5" fill="hsl(var(--chart-1))" />
                   <circle cx={trendRevenuePoints[index].x} cy={trendRevenuePoints[index].y} r="4" fill="hsl(var(--chart-2))" />
@@ -1121,18 +1052,18 @@ export function BusinessDashboardPage() {
           <div className="grid gap-3 md:grid-cols-3">
             <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
               <p className="text-xs uppercase tracking-[0.18em] text-mist/60">Spend trend</p>
-              <p className="mt-2 text-xl font-semibold text-white">{formatCurrency(summary.trendSeries[summary.trendSeries.length - 1]?.spend ?? 0, 'USD')}</p>
-              <p className="mt-1 text-sm text-mint/80">{formatSignedPercent(((summary.trendSeries[summary.trendSeries.length - 1]?.spend ?? 0) - (summary.trendSeries[0]?.spend ?? 0)) / Math.max(summary.trendSeries[0]?.spend ?? 1, 1) * 100)} vs start</p>
+              <p className="mt-2 text-xl font-semibold text-white">{formatCurrency(effectiveTrendSeries[effectiveTrendSeries.length - 1]?.spend ?? 0, 'USD')}</p>
+              <p className="mt-1 text-sm text-mint/80">{formatSignedPercent(((effectiveTrendSeries[effectiveTrendSeries.length - 1]?.spend ?? 0) - (effectiveTrendSeries[0]?.spend ?? 0)) / Math.max(effectiveTrendSeries[0]?.spend ?? 1, 1) * 100)} vs start</p>
             </div>
             <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
               <p className="text-xs uppercase tracking-[0.18em] text-mist/60">Revenue trend</p>
-              <p className="mt-2 text-xl font-semibold text-white">{formatCurrency(summary.trendSeries[summary.trendSeries.length - 1]?.revenue ?? 0, 'USD')}</p>
-              <p className="mt-1 text-sm text-mint/80">{formatSignedPercent(((summary.trendSeries[summary.trendSeries.length - 1]?.revenue ?? 0) - (summary.trendSeries[0]?.revenue ?? 0)) / Math.max(summary.trendSeries[0]?.revenue ?? 1, 1) * 100)} vs start</p>
+              <p className="mt-2 text-xl font-semibold text-white">{formatCurrency(effectiveTrendSeries[effectiveTrendSeries.length - 1]?.revenue ?? 0, 'USD')}</p>
+              <p className="mt-1 text-sm text-mint/80">{formatSignedPercent(((effectiveTrendSeries[effectiveTrendSeries.length - 1]?.revenue ?? 0) - (effectiveTrendSeries[0]?.revenue ?? 0)) / Math.max(effectiveTrendSeries[0]?.revenue ?? 1, 1) * 100)} vs start</p>
             </div>
             <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
               <p className="text-xs uppercase tracking-[0.18em] text-mist/60">Conversion trend</p>
-              <p className="mt-2 text-xl font-semibold text-white">{formatCompact(summary.trendSeries[summary.trendSeries.length - 1]?.conversions ?? 0)}</p>
-              <p className="mt-1 text-sm text-mint/80">{formatSignedPercent(((summary.trendSeries[summary.trendSeries.length - 1]?.conversions ?? 0) - (summary.trendSeries[0]?.conversions ?? 0)) / Math.max(summary.trendSeries[0]?.conversions ?? 1, 1) * 100)} vs start</p>
+              <p className="mt-2 text-xl font-semibold text-white">{formatCompact(effectiveTrendSeries[effectiveTrendSeries.length - 1]?.conversions ?? 0)}</p>
+              <p className="mt-1 text-sm text-mint/80">{formatSignedPercent(((effectiveTrendSeries[effectiveTrendSeries.length - 1]?.conversions ?? 0) - (effectiveTrendSeries[0]?.conversions ?? 0)) / Math.max(effectiveTrendSeries[0]?.conversions ?? 1, 1) * 100)} vs start</p>
             </div>
           </div>
         </Card>
@@ -1346,9 +1277,11 @@ export function BusinessDashboardPage() {
           </div>
 
           <div className="flex flex-wrap gap-3">
-            <Button onClick={handleRegisterBusiness}>{isRegistered ? 'Business registered' : 'Register business'}</Button>
-            <Button variant="ghost" onClick={handleVerifyBusiness} disabled={!isRegistered || isVerified}>
-              {isVerified ? 'Verified' : 'Verify business'}
+            <Button onClick={() => void handleRegisterBusiness()} disabled={isBusinessVerificationPending}>
+              {isBusinessVerificationPending ? 'Submitting...' : isRegistered ? 'Business registered' : 'Register business'}
+            </Button>
+            <Button variant="ghost" onClick={() => void handleVerifyBusiness()} disabled={!isRegistered || isVerified || isBusinessVerificationPending}>
+              {isVerified ? 'Verified' : isBusinessVerificationPending ? 'Submitting...' : 'Verify business'}
             </Button>
             <Button variant="ghost" onClick={handleExportReport}>Export report</Button>
             <Link to="/business/campaigns/new">
@@ -1361,12 +1294,12 @@ export function BusinessDashboardPage() {
           <div className="flex items-center justify-between gap-4">
             <div>
               <p className="text-sm uppercase tracking-[0.24em] text-mint/70">Business status</p>
-              <h2 className="mt-1 text-2xl font-bold text-white">{businessName}</h2>
+              <h2 className="mt-1 text-2xl font-bold text-white">{displayBusinessName}</h2>
             </div>
             <span
               className={`rounded-full border px-3 py-1 text-xs uppercase tracking-[0.18em] ${isVerified ? 'border-white/10 bg-white/5 text-mint' : 'border-white/10 bg-white/5 text-mist/70'}`}
             >
-              {isVerified ? 'Verified' : isRegistered ? 'Pending review' : 'Unregistered'}
+              {isVerified ? 'Verified' : verificationStatus.replace(/_/g, ' ')}
             </span>
           </div>
 
@@ -1390,6 +1323,8 @@ export function BusinessDashboardPage() {
             <p className="mt-2">Reserve balance: {formatCurrency(reserveBalance, 'USD')}</p>
             <p>Committed spend: {formatCurrency(summary.totalSpend, 'USD')}</p>
             <p>Available budget: {formatCurrency(availableBudget, 'USD')}</p>
+            <p className="mt-2">Verification status: {verificationStatus.replace(/_/g, ' ')}</p>
+            <p>Request status: {onboardingRequestStatus ? onboardingRequestStatus.replace(/_/g, ' ') : 'none'}</p>
           </div>
         </Card>
       </div>
@@ -1676,6 +1611,13 @@ export function BusinessDashboardPage() {
                       </td>
                     </tr>
                   ))}
+                  {visibleCampaignRows.length === 0 ? (
+                    <tr>
+                      <td colSpan={8} className="px-4 py-8 text-center text-sm text-mist/70">
+                        No live campaign data is available yet. Create or sync campaigns to populate this section.
+                      </td>
+                    </tr>
+                  ) : null}
                 </tbody>
               </table>
             </div>
@@ -1730,6 +1672,11 @@ export function BusinessDashboardPage() {
                   <p className="mt-2 text-xs text-mist/60">Updated {formatDate(entry.updatedAt)}</p>
                 </div>
               ))}
+              {visibleConversionFeed.length === 0 ? (
+                <p className="rounded-2xl border border-white/10 bg-white/5 p-4 text-sm text-mist/70">
+                  Conversion sources will appear once live campaign events are available.
+                </p>
+              ) : null}
               {conversionFeed.length > visibleConversionFeed.length ? (
                 <Button
                   variant="ghost"
@@ -1751,7 +1698,7 @@ export function BusinessDashboardPage() {
               <p className="mt-2 text-sm text-mist">Monitor how funding has been consumed across the current campaign set.</p>
             </div>
             <div className="space-y-3">
-              {summary.spendingHistory.map((point) => {
+              {effectiveSpendingHistory.map((point) => {
                 const width = Math.max(8, (point.value / spendingHistoryMax) * 100);
 
                 return (
@@ -1784,6 +1731,11 @@ export function BusinessDashboardPage() {
                   <p className="mt-2 text-mist/80">{entry.detail}</p>
                 </div>
               ))}
+              {visibleActivityLog.length === 0 ? (
+                <p className="rounded-2xl border border-white/10 bg-white/5 p-4 text-sm text-mist/70">
+                  Activity diagnostics will populate when business actions and automation events are recorded.
+                </p>
+              ) : null}
               {activityLog.length > visibleActivityLog.length ? (
                 <Button
                   variant="ghost"
@@ -1816,8 +1768,8 @@ export function BusinessDashboardPage() {
           <div className="flex flex-wrap gap-2 text-sm text-mist">
             <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1">Drafts: {draftCampaigns}</span>
             <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1">Reserve: {formatCurrency(reserveBalance, 'USD')}</span>
-            <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1">Impressions: {formatCompact(summary.totalImpressions)}</span>
-            <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1">Clicks: {formatCompact(summary.totalClicks)}</span>
+            <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1">Impressions: {formatCompact(displayImpressions)}</span>
+            <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1">Clicks: {formatCompact(displayClicks)}</span>
           </div>
         </div>
 
@@ -1825,21 +1777,21 @@ export function BusinessDashboardPage() {
           <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
             <p className="text-sm text-mist/60">Business registration</p>
             <p className="mt-2 text-lg font-semibold text-white">{isRegistered ? 'Captured' : 'Pending'}</p>
-            <p className="mt-1 text-sm text-mist/70">{businessName}</p>
+            <p className="mt-1 text-sm text-mist/70">{displayBusinessName}</p>
           </div>
           <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
             <p className="text-sm text-mist/60">Verification</p>
             <p className="mt-2 text-lg font-semibold text-white">{isVerified ? 'Verified' : 'Awaiting approval'}</p>
-            <p className="mt-1 text-sm text-mist/70">{contactEmail}</p>
+            <p className="mt-1 text-sm text-mist/70">{displayContactEmail}</p>
           </div>
           <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
             <p className="text-sm text-mist/60">Tracked conversions</p>
-            <p className="mt-2 text-lg font-semibold text-white">{formatCompact(summary.totalConversions)}</p>
+            <p className="mt-2 text-lg font-semibold text-white">{formatCompact(displayConversions)}</p>
             <p className="mt-1 text-sm text-mist/70">All business campaigns combined</p>
           </div>
           <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
             <p className="text-sm text-mist/60">Portfolio ROI</p>
-            <p className="mt-2 text-lg font-semibold text-white">{formatPercent(summary.roi)}</p>
+            <p className="mt-2 text-lg font-semibold text-white">{formatPercent(displayRoi)}</p>
             <p className="mt-1 text-sm text-mist/70">Revenue versus media spend</p>
           </div>
         </div>
