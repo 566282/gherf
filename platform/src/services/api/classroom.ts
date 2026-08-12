@@ -335,7 +335,7 @@ export interface ListLearningCoursesFilters {
   categoryId?: string;
   institutionId?: string;
   pricingType?: LearningCourseRow['pricing_type'];
-  status?: LearningCourseRow['status'];
+  status?: LearningCourseRow['status'] | 'all';
   limit?: number;
 }
 
@@ -808,7 +808,9 @@ export async function listLearningCourses(filters: ListLearningCoursesFilters = 
   if (filters.pricingType) query = query.eq('pricing_type', filters.pricingType);
 
   const effectiveStatus = filters.status ?? 'published';
-  query = query.eq('status', effectiveStatus);
+  if (effectiveStatus !== 'all') {
+    query = query.eq('status', effectiveStatus);
+  }
 
   const { data, error } = await query;
   if (error) throw error;

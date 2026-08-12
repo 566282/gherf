@@ -137,8 +137,13 @@ export function ClassroomCourseBuilderPage(): JSX.Element {
 
   const { data: courses = [] } = useQuery({
     queryKey: ['classroom-builder-courses'],
-    queryFn: () => listLearningCourses({ status: undefined, limit: 200 }),
+    queryFn: () => listLearningCourses({ status: 'all', limit: 200 }),
   });
+
+  const seededWmcsCourse = useMemo(
+    () => courses.find((course) => course.metadata.seedKey === 'wmcs_ai_genai_course'),
+    [courses],
+  );
 
   const { data: selectedCourseDetail } = useQuery({
     queryKey: ['classroom-builder-course-detail', selectedCourseId],
@@ -480,6 +485,16 @@ export function ClassroomCourseBuilderPage(): JSX.Element {
               ))}
             </select>
           </label>
+
+          {seededWmcsCourse ? (
+            <Button variant="ghost" onClick={() => setSelectedCourseId(seededWmcsCourse.id)}>
+              Edit seeded AI course
+            </Button>
+          ) : (
+            <p className="text-xs text-muted">
+              Seeded WMCS AI course not found. Apply migration 070 to make it available in this editor.
+            </p>
+          )}
         </div>
       </Card>
 

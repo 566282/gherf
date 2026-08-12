@@ -140,6 +140,16 @@ describe('ClassroomCourseBuilderPage', () => {
     expect(screen.getByText('Phase 4: Certificate and reward campaign')).toBeInTheDocument();
   });
 
+  it('loads course selector with all statuses for admin editing', async () => {
+    renderWithProviders();
+
+    await screen.findByText('Classroom course builder');
+
+    await waitFor(() => {
+      expect(classroomApiState.listLearningCourses).toHaveBeenCalledWith({ status: 'all', limit: 200 });
+    });
+  });
+
   it('saves course from phase 1 form', async () => {
     const user = userEvent.setup();
 

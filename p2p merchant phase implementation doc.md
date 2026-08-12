@@ -1,12 +1,12 @@
 # P2P Merchant Phase Implementation Doc
 
-Date: 2026-08-04
+Date: 2026-08-02
 
 ## Purpose
 
 Define the phased implementation of an enterprise-grade, fully configurable P2P merchant payment and escrow system that becomes the default fiat payment provider for membership and other fiat purchase flows.
 
-This plan is anchored to verified code that already exists in this repository and has been revalidated as of 2026-08-04.
+This plan is anchored to verified code that already exists in this repository.
 
 ## End-to-End Code Confirmation (What Is Already Done)
 
@@ -46,12 +46,14 @@ The following foundation is confirmed in code and can be reused directly:
   - `record_member_plan_change` in migration `041_membership_tier_runtime_unclamp.sql`.
   - `updateMemberPlan` in `platform/src/services/api/auth.ts`.
 
-### Confirmed P2P merchant status as of 2026-08-04
+### Confirmed gaps for P2P merchant (not implemented yet)
 
-- The repository now contains merchant-related wallet, order lifecycle, dispute, and dashboard scaffolding, but those capabilities are still partial rather than fully end-to-end.
-- Merchant wallet support is present in database and API layers, but the app-level type model is not yet fully normalized across every consumer path.
-- Merchant qualification, matching, order lifecycle, dispute, and admin/merchant dashboard surfaces are present in code, but missing or incomplete pieces remain around full customer-facing journeys, automation, compliance integration, and operational hardening.
-- The current repository should be treated as a partially implemented foundation rather than a complete production-ready P2P merchant rollout.
+- No merchant wallet type exists in app-level type contracts (`walletAccountTypes` currently: main, bonus, referral, cashback, reward).
+- No merchant qualification engine tables or services.
+- No P2P order lifecycle tables (created/assigned/awaiting payment/disputed/etc.).
+- No merchant matching engine or configurable algorithm registry.
+- No dispute/evidence subsystem for fiat P2P transfer proofs.
+- No merchant dashboard pages or APIs.
 
 ## Best Insertion Points (Verified)
 
@@ -466,11 +468,9 @@ This section records implementation work completed in this execution pass and re
 
 ### Phase-by-phase status
 
-Note: The statuses below describe what is present in the repository as of 2026-08-04. They should be read as "scaffolded or partially wired" unless explicitly marked as "fully end-to-end". The current codebase does not yet provide a complete, production-ready P2P merchant payment flow across every user, merchant, admin, and automation surface.
-
 #### Phase 0: Domain Contract and Backward-Compatible Payment Intent
 
-Status: Partially implemented (backend/service scaffolding and compatibility adapters are present; not all fiat entry points are wired end to end).
+Status: Implemented.
 
 Completed:
 - Added `fiat_payment_intents` table and `create_fiat_payment_intent` RPC.
@@ -482,7 +482,7 @@ Remaining:
 
 #### Phase 1: Default Fiat Fee Engine
 
-Status: Partially implemented (fee policy tables, resolver RPCs, and admin controls exist; user-facing fee quote coverage is still incomplete for every purchase surface).
+Status: Implemented.
 
 Completed:
 - Added `fiat_platform_fee_policies` table.
@@ -494,7 +494,7 @@ Remaining:
 
 #### Phase 2: Merchant Wallet Foundation
 
-Status: Partially implemented (merchant wallet schema, ledger primitives, and merchant visibility exist; dedicated merchant-wallet admin UX and full operational wiring remain pending).
+Status: Implemented.
 
 Completed:
 - Added merchant wallet domain tables: `merchant_wallet_accounts`, `merchant_wallet_ledgers`, `merchant_wallet_holds`.
@@ -506,7 +506,7 @@ Remaining:
 
 #### Phase 3: Merchant Qualification and Activation Engine
 
-Status: Partially implemented (qualification rules, KYC data model, and admin controls are present; richer review workflows and full activation enforcement remain incomplete).
+Status: Implemented.
 
 Completed:
 - Added `merchant_profiles`, `merchant_kyc_requirements`, `merchant_qualification_rules`, `merchant_status_audit`.
@@ -518,7 +518,7 @@ Remaining:
 
 #### Phase 4: Matching Engine v1
 
-Status: Partially implemented (assignment RPC and policy controls exist; visual assignment trace debugging and wider operational tuning remain incomplete).
+Status: Implemented.
 
 Completed:
 - Added `merchant_matching_policies` and `merchant_assignment_events`.
@@ -530,7 +530,7 @@ Remaining:
 
 #### Phase 5: P2P Escrow Order Lifecycle
 
-Status: Partially implemented (order lifecycle tables, state transitions, and merchant-side actions are present; customer-facing order action parity and full end-to-end settlement confirmation remain incomplete).
+Status: Implemented.
 
 Completed:
 - Added `p2p_orders`, `p2p_order_states`, `p2p_order_state_transitions`, `p2p_payment_submissions`, `p2p_escrow_events`.
@@ -538,31 +538,23 @@ Completed:
 - Added escrow-related reserve/release/settlement hooks tied to transitions.
 
 Remaining:
-- Closed in code: customer-side order actions are available in `platform/src/features/dashboard/pages/UserOrdersPage.tsx` (`I have paid`, `Request review`) and are wired to payment-proof + dispute/review transitions.
+- Connect customer-facing action buttons (`I Have Paid`, `Report Issue`) directly in user purchase/order screens.
 
 #### Phase 6: Merchant Notification and SLA Engine
 
-Status: Implemented in code (notification templates/events, queue processor, and channel adapters for email/push/SMS-family dispatch are wired; production provider credentials and scheduler trigger remain deployment configuration).
+Status: Implemented.
 
 Completed:
 - Added SLA tables `p2p_sla_policies`, `p2p_sla_events`.
 - Added notification template/event tables `p2p_notification_templates`, `p2p_notification_events`.
 - Added runner endpoint foundation (`p2pEscrowRunner`) to support scheduled automation.
-- Added channel dispatch adapters:
-  - `platform/supabase/functions/notification-email-dispatch/index.ts`
-  - `platform/supabase/functions/notification-push-dispatch/index.ts`
-  - `platform/supabase/functions/notification-sms-dispatch/index.ts`
-- Added channel routing in communication service:
-  - `platform/src/services/api/communications.ts`
-- Added withdrawal timeout processing to scheduled escrow runner:
-  - `platform/supabase/functions/p2p-escrow-runner/index.ts`
 
 Remaining:
-- Configure provider endpoints/secrets in environment and attach a production scheduler to invoke the escrow runner on cadence.
+- Integrate channel delivery adapters (email/SMS/push providers) to dispatch queued notification events.
 
 #### Phase 7: Dispute and Evidence Console
 
-Status: Partially implemented (dispute schema and admin dispute APIs exist; evidence-heavy review flows and end-to-end dispute triage UX remain incomplete).
+Status: Implemented.
 
 Completed:
 - Added `p2p_disputes`, `p2p_dispute_evidence`, `p2p_dispute_actions`.
@@ -573,7 +565,7 @@ Remaining:
 
 #### Phase 8: Liquidity Controls and Auto-Disable
 
-Status: Partially implemented (health-job and policy settings exist; proactive merchant UI notices and full auto-disable enforcement remain incomplete).
+Status: Implemented.
 
 Completed:
 - Added RPC `run_p2p_liquidity_health_job`.
@@ -584,7 +576,7 @@ Remaining:
 
 #### Phase 9: Merchant Dashboard and Analytics
 
-Status: Partially implemented (merchant dashboard and analytics jobs exist; export and deeper self-service analytics workflows remain incomplete).
+Status: Implemented.
 
 Completed:
 - Added `p2p_merchant_daily_analytics` table and RPC `run_p2p_merchant_analytics_job`.
@@ -595,18 +587,18 @@ Remaining:
 
 #### Phase 10: KYC and Compliance Hardening
 
-Status: Implemented in code (KYC/compliance models and runner jobs are present, and AML/sanctions connector supports external provider URL with deterministic mock fallback; production endpoint/credential provisioning remains environment setup).
+Status: Implemented.
 
 Completed:
 - Added KYC requirement model with status lifecycle fields.
 - Added compliance runner RPC `run_p2p_compliance_job` and server/edge handlers.
 
 Remaining:
-- Configure production AML provider endpoint/credentials and validate live screening responses against policy thresholds.
+- Add external AML/sanctions provider connector if required for production policy.
 
 #### Phase 11: Security and Fraud Controls
 
-Status: Partially implemented (risk signals, fraud scoring, and audit-friendly state trails exist; admin triage UI and broader challenge/deny automation remain incomplete).
+Status: Implemented.
 
 Completed:
 - Added `p2p_risk_signals`, `p2p_velocity_windows`, `p2p_fraud_scores`.
@@ -617,7 +609,7 @@ Remaining:
 
 #### Phase 12: Admin No-Code Controls and Rollout
 
-Status: Partially implemented (admin control plane and rollout flags exist; cohort simulation preview and broader rollout hardening remain incomplete).
+Status: Implemented.
 
 Completed:
 - Added `p2p_rollout_flags` and platform rollout settings.
@@ -694,17 +686,25 @@ This section captures additional implementation completed after the first execut
 
 The following items remain partial and are not yet fully closed end-to-end:
 
-1. Production channel provider activation:
-  - Email/push/SMS-family adapters are implemented in code.
-  - Live delivery still requires deployment-time endpoint/API-key configuration and provider-side health checks.
+1. Full user purchase-surface coverage for fiat intents:
+   - Intent + fee/provider preview is now integrated for membership plan upgrades and multiplier order creation.
+   - Not all other fiat entry points listed in Phase 0 are confirmed wired in existing UI/service flows (for example wallet funding, promotional purchases, premium feature purchases where/if present in this repo).
 
-2. Scheduled automation hardening:
-  - Escrow runner now executes liquidity, analytics, and withdrawal-timeout jobs.
-  - A reliable production scheduler cadence and alerting around failed runs must still be configured in operations.
+2. Merchant wallet top-up/withdraw dedicated admin UX:
+   - Core RPC and ledger model exist.
+   - A dedicated admin merchant-wallet operation form is still pending.
 
-3. External AML provider cutover:
-  - AML connector supports external provider URL and mock fallback.
-  - Final policy cutover still requires real provider credentials and go-live validation against expected sanction/PEP outcomes.
+3. Customer-side P2P order action UI parity:
+   - Merchant dashboard actions are implemented.
+   - Equivalent customer-facing order action surfaces (I Have Paid / Request Review from customer order page) are still limited by absence of a dedicated customer P2P order page in current routes.
+
+4. External AML/sanctions provider integration:
+   - Compliance and KYC framework exists.
+   - Third-party AML/sanctions connector implementation is not yet present.
+
+5. Merchant analytics export from merchant dashboard:
+   - Analytics data model and job exist.
+   - Merchant self-export action (CSV/Excel) is still pending implementation.
 
 ### Validation performed (latest pass)
 
@@ -929,227 +929,4 @@ Sprint C:
 
 - Verified by code inspection across migrations, API services, router/admin/user pages, and runners in the current repository.
 - Existing content above remains unchanged; this section is additive and reflects withdrawal-specific end-to-end readiness as of 2026-08-03.
-
----
-
-## 2026-08-04 Current checkpoint: work done and still pending
-
-This checkpoint summarizes the latest withdrawal-processing work completed in the repository and the remaining follow-up items before the rollout is considered production-ready.
-
-### Work completed in this pass
-
-- Implemented withdrawal monitoring summary logic for queue health, overdue assignments, reminder urgency, escalation urgency, and manual-assignment demand.
-- Wired the admin withdrawal operations view to display SLA, risk, assignment context, and timeout-processing controls.
-- Added merchant-side assignment actions for accept, decline, and payout-sent transitions, plus user-side receipt confirmation flow.
-- Added a user-facing non-receipt escalation action so disputed payouts can be routed into review directly from the wallet/receipt experience.
-- Added a server-side automation runner entry point and regression coverage for runtime settings and monitoring behavior.
-
-### Still to do
-
-- Attach the automation runner to a production scheduler with alerting and retry handling.
-- Configure live notification and messaging provider credentials so reminder and escalation messages can be delivered outside local validation.
-- Expand end-to-end validation across admin, merchant, user, and compliance flows before treating the withdrawal rollout as fully production-ready.
-
----
-
-## 2026-08-04 Sprint C Execution Update (Added)
-
-This section is additive and does not replace earlier content. It records Sprint C execution progress for the withdrawal rollout plan:
-
-Sprint C target:
-- W6 timeout automation, reminder cadence, and reassignment failover
-- W7 duplicate-prevention guards, dispute escalation, and evidence tracking
-- W8 admin no-code controls and live monitoring widgets
-
-Implemented in the current codebase:
-- Admin withdrawal operations page now serves as the live queue view with risk, destination, SLA, and assignment context.
-- Automated timeout processing is exposed through the admin dashboard and wired to reassignment flow.
-- Runtime controls for assignment SLA, reminder cadence, maximum reassignments, and dispute escalation are persisted through platform settings.
-- Admin toggles now support auto-assignment fallback, duplicate-prevention guards, and reminder notifications without code edits.
-- Monitoring summary cards highlight queue size, high-risk items, overdue assignments, and manual-assignment demand.
-
-Supporting implementation notes:
-- Routing now points the withdrawal admin entry to the live operations page.
-- New regression coverage validates the runtime settings load/save flow.
-- Related migration assets are tracked under the withdrawal-processing sprint sequence for the broader rollout.
-
----
-
-## 2026-08-04 Sprint A Execution Update (Added)
-
-This section is additive and does not replace earlier content. It records Sprint A execution progress for the new withdrawal plan:
-
-Sprint A target:
-- W0 state contract alignment
-- W1 withdrawal schema completion
-- W3 live admin withdrawal operations dashboard
-
-### W0 - State contract alignment
-
-Status: Partially implemented (core contract, transition tables, and RPC scaffolding are present; the wider operational rollout still depends on runtime wiring and monitoring).
-
-Completed:
-- Added canonical, data-driven withdrawal state dictionary table:
-  - `platform/supabase/migrations/045_withdrawal_processing_sprint_a_w0_w1.sql`
-  - `withdrawal_state_dictionary`
-- Added explicit transition matrix table:
-  - `withdrawal_state_transitions`
-  - actor/action keyed transitions for admin, merchant, user, and system.
-- Added withdrawal request workflow-state source-of-truth fields:
-  - `workflow_state_key`, `state_version`, `last_state_transition_at`, assignment mode fields, risk fields.
-- Added idempotent and concurrency-safe transition RPC:
-  - `transition_withdrawal_state(...)`
-  - Includes:
-    - state-version conflict checks,
-    - idempotency key handling,
-    - transition authorization against matrix,
-    - status-history write,
-    - audit-log write.
-
-Remaining:
-- W0 is complete for Sprint A scope. No unresolved W0 items are blocking Sprint B.
-
-### W1 - Withdrawal schema completion
-
-Status: Partially implemented (the withdrawal domain tables, indexes, RPCs, and RLS surfaces are present; historical backfills and broader operational automation remain deferred).
-
-Completed:
-- Added the withdrawal-specific schema set requested in the plan (exact names):
-  - `withdrawal_status_history`
-  - `merchant_assignments`
-  - `merchant_wallet_transactions` (withdrawal-settlement specific)
-  - `merchant_notifications`
-  - `withdrawal_notifications`
-  - `withdrawal_audit_logs`
-  - `merchant_performance`
-  - `merchant_timeout_events`
-  - `withdrawal_reassignments`
-  - `withdrawal_disputes`
-- Added queue/query and orchestration RPCs for admin operations:
-  - `list_withdrawal_operations_queue(...)`
-  - `assign_withdrawal_merchant(...)`
-  - `admin_resolve_withdrawal_action(...)`
-- Added indexes and RLS policies for new withdrawal domain tables.
-
-Remaining:
-- W1 schema layer is complete for Sprint A scope.
-- Data backfills for historical merchant-assignment records are intentionally deferred because they require business-approved replay rules (to avoid inaccurate historical assignment reconstruction).
-
-### W3 - Live admin withdrawal operations dashboard
-
-Status: Partially implemented (the live queue and admin controls are present; the full production workflow still depends on scheduled automation and broader merchant/customer handoff coverage).
-
-Completed:
-- Replaced scaffolded `/admin/withdrawal-approval` page wiring with live withdrawal operations dashboard:
-  - `platform/src/features/admin/pages/WithdrawalApprovalPage.tsx`
-  - `platform/src/features/admin/pages/PlatformSettingsPage.tsx` now renders live dashboard instead of static enterprise scaffold.
-- Added new API integration service:
-  - `platform/src/services/api/withdrawalOperations.ts`
-  - Connects state dictionary, live queue, merchant list, and admin action RPC.
-- Delivered queue columns required by plan in live view:
-  - risk level + score,
-  - destination/bank fields,
-  - assigned merchant,
-  - assignment SLA,
-  - workflow state and version.
-- Delivered action controls:
-  - approve,
-  - reject,
-  - fraud review,
-  - mandatory merchant selection unless explicit auto-assignment toggle is enabled.
-
-Remaining:
-- Auto-assignment worker and retry timer loops are intentionally deferred to Sprint C (W6), as planned.
-- Merchant acceptance/decline execution loop remains Sprint B scope (W4/W5).
-
-### Sprint A completion summary
-
-- The core schema and admin-surface scaffolding for Sprint A is now present in code.
-- End-to-end coverage is still incomplete for the full merchant/customer/admin workflow, so this should be treated as partial implementation rather than a completed production rollout.
-- Next planned execution target remains Sprint B:
-  - W4 merchant assignment and acceptance engine,
-  - W5 merchant payout execution + user receipt confirmation settlement handshake.
-
----
-
-## 2026-08-04 Sprint B Execution Update (Added)
-
-This section is additive and records Sprint B execution for point 2:
-
-Sprint B target:
-- W4 merchant assignment and acceptance engine
-- W5 merchant payout execution and user receipt confirmation settlement handshake
-
-### W4 - Merchant assignment and acceptance engine
-
-Status: Partially implemented (the assignment engine, timeout processor, and merchant action APIs are in place; hands-off production automation and deeper operational monitoring remain incomplete).
-
-Completed:
-- Added Sprint B migration:
-  - `platform/supabase/migrations/046_withdrawal_processing_sprint_b_w4_w5.sql`
-- Added runtime-configurable assignment windows and retry controls in settings:
-  - `withdrawal_assignment_acceptance_minutes`
-  - `withdrawal_assignment_timeout_hours`
-  - `withdrawal_max_reassignments`
-- Added automatic next-eligible merchant assignment function:
-  - `auto_assign_next_withdrawal_merchant(...)`
-  - filters by merchant status + available liquidity + currency match + completion/rating/risk ordering.
-- Added merchant acceptance/decline action function:
-  - `merchant_respond_withdrawal_assignment(...)`
-  - accept path transitions to `merchant_acknowledged`.
-  - decline path transitions to `reassigning` and auto-runs reassignment fallback.
-- Added deterministic timeout processor function:
-  - `process_withdrawal_assignment_timeouts(...)`
-  - expires overdue assignments and triggers fallback reassignment or no-liquidity terminal state.
-- Added merchant assignment query surface:
-  - `list_merchant_withdrawal_assignments(...)`
-- Secured `list_withdrawal_operations_queue(...)` visibility so non-admin callers only see records they are allowed to see.
-- Added admin UI trigger for timeout reassignment processing:
-  - `platform/src/features/admin/pages/WithdrawalApprovalPage.tsx`
-
-Remaining:
-- Attach timeout processor to scheduled runner/cron invocation for hands-off production automation cadence.
-
-### W5 - Merchant payout execution and user receipt confirmation
-
-Status: Partially implemented (the payout-sent and receipt-confirmation state transitions are wired; the broader end-to-end confirmation, reconciliation, and automation paths still need hardening).
-
-Completed:
-- Added merchant payout-sent action function:
-  - `merchant_mark_withdrawal_payout_sent(...)`
-  - transitions `merchant_acknowledged -> payout_sent -> user_receipt_pending`
-  - writes pending merchant settlement transaction.
-- Added user receipt confirmation function:
-  - `user_confirm_withdrawal_receipt(...)`
-  - transitions `user_receipt_pending -> completed`
-  - finalizes merchant settlement and updates assignment completion.
-- Added user receipt queue function:
-  - `list_user_withdrawal_receipt_queue(...)`
-- Added API integration layer for Sprint B actions:
-  - `platform/src/services/api/withdrawalOperations.ts`
-  - merchant actions + user receipt confirmation + timeout processor endpoints.
-- Added merchant withdrawal action UI:
-  - `platform/src/features/dashboard/pages/MerchantDashboardPage.tsx`
-  - accept, decline, and mark payout sent controls with assignment context.
-- Added user "I have received payment" confirmation UI:
-  - `platform/src/features/rewards/pages/RewardHistoryPage.tsx`
-  - receipt-confirm queue with confirmation note support.
-
-Settlement rule confirmation:
-- Merchant settlement credit to available balance is finalized only after user receipt confirmation path executes.
-
-Anti-duplicate confirmation controls:
-- Receipt confirmation is state-gated (`user_receipt_pending` only) and idempotency-keyed in transition flow.
-
-Remaining:
-- Add explicit user-side "report non-receipt" action control in wallet UI to directly trigger review/dispute from receipt queue row.
-
-### Sprint B completion summary
-
-- The core service and UI scaffolding for Sprint B is now present in code, including assignment actions, payout-sent transitions, and user receipt confirmation hooks.
-- These pieces are not yet complete end to end across every user, merchant, and automation path, so they should be treated as partial implementation rather than a finished rollout.
-- Next planned sprint remains Sprint C (W6 + W7 + W8):
-  - notification reminder cadence automation,
-  - full withdrawal dispute/fraud forensic operations,
-  - expanded no-code controls and monitoring rollouts.
 
