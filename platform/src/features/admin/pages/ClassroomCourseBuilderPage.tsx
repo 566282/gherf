@@ -140,10 +140,15 @@ export function ClassroomCourseBuilderPage(): JSX.Element {
     queryFn: () => listLearningCourses({ status: 'all', limit: 200 }),
   });
 
-  const seededWmcsCourse = useMemo(
-    () => courses.find((course) => course.metadata.seedKey === 'wmcs_ai_genai_course'),
-    [courses],
-  );
+  const seededEditableCourses = useMemo(() => {
+    return courses
+      .filter((course) => {
+        const metadata = course.metadata as Record<string, unknown> | null;
+        if (!metadata || typeof metadata !== 'object') return false;
+        return metadata.editable === true && typeof metadata.seedKey === 'string';
+      })
+      .sort((left, right) => left.title.localeCompare(right.title));
+  }, [courses]);
 
   const { data: selectedCourseDetail } = useQuery({
     queryKey: ['classroom-builder-course-detail', selectedCourseId],
@@ -486,13 +491,17 @@ export function ClassroomCourseBuilderPage(): JSX.Element {
             </select>
           </label>
 
-          {seededWmcsCourse ? (
-            <Button variant="ghost" onClick={() => setSelectedCourseId(seededWmcsCourse.id)}>
-              Edit seeded AI course
-            </Button>
+          {seededEditableCourses.length ? (
+            seededEditableCourses.map((course) => {
+              return (
+                <Button key={course.id} variant="ghost" onClick={() => setSelectedCourseId(course.id)}>
+                  {`Edit seeded course: ${course.title}`}
+                </Button>
+              );
+            })
           ) : (
             <p className="text-xs text-muted">
-              Seeded WMCS AI course not found. Apply migration 070 to make it available in this editor.
+              No editable seeded courses found. Apply the latest classroom seed migrations to make seeded courses available in this editor.
             </p>
           )}
         </div>
