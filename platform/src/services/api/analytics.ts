@@ -14,6 +14,7 @@ type ProfileRow = {
 type CampaignRow = {
   id: string;
   title: string;
+  business_id: string;
   budget: number | string;
   total_rewards_allocated: number | string | null;
   current_participants: number | null;
@@ -290,26 +291,42 @@ async function fetchProfiles(): Promise<ProfileRow[]> {
   return data as ProfileRow[];
 }
 
-async function fetchCampaigns(): Promise<CampaignRow[]> {
-  const { data, error } = await supabase.from('campaigns').select('id,title,budget,total_rewards_allocated,current_participants,status');
+async function fetchCampaigns(input?: { businessId?: string }): Promise<CampaignRow[]> {
+  let query = supabase.from('campaigns').select('id,title,business_id,budget,total_rewards_allocated,current_participants,status');
+  if (input?.businessId) {
+    query = query.eq('business_id', input.businessId);
+  }
+  const { data, error } = await query;
   if (error || !data) return [];
   return data as CampaignRow[];
 }
 
-async function fetchCampaignTasks(): Promise<CampaignTaskRow[]> {
-  const { data, error } = await supabase.from('campaign_tasks').select('id,campaign_id');
+async function fetchCampaignTasks(input?: { campaignIds?: string[] }): Promise<CampaignTaskRow[]> {
+  let query = supabase.from('campaign_tasks').select('id,campaign_id');
+  if (input?.campaignIds && input.campaignIds.length > 0) {
+    query = query.in('campaign_id', input.campaignIds);
+  }
+  const { data, error } = await query;
   if (error || !data) return [];
   return data as CampaignTaskRow[];
 }
 
-async function fetchSubmissions(): Promise<SubmissionRow[]> {
-  const { data, error } = await supabase.from('task_submissions').select('id,task_id,user_id,status,created_at,submission_data');
+async function fetchSubmissions(input?: { taskIds?: string[] }): Promise<SubmissionRow[]> {
+  let query = supabase.from('task_submissions').select('id,task_id,user_id,status,created_at,submission_data');
+  if (input?.taskIds && input.taskIds.length > 0) {
+    query = query.in('task_id', input.taskIds);
+  }
+  const { data, error } = await query;
   if (error || !data) return [];
   return data as SubmissionRow[];
 }
 
-async function fetchRewards(): Promise<RewardRow[]> {
-  const { data, error } = await supabase.from('rewards').select('id,user_id,campaign_id,status,amount,created_at');
+async function fetchRewards(input?: { campaignIds?: string[] }): Promise<RewardRow[]> {
+  let query = supabase.from('rewards').select('id,user_id,campaign_id,status,amount,created_at');
+  if (input?.campaignIds && input.campaignIds.length > 0) {
+    query = query.in('campaign_id', input.campaignIds);
+  }
+  const { data, error } = await query;
   if (error || !data) return [];
   return data as RewardRow[];
 }
@@ -388,11 +405,14 @@ function buildConversionSteps(signups: number, active: number, submissions: numb
   });
 }
 
-export async function listAnalyticsReport(rangeDays: RangeOption = 30): Promise<AnalyticsReport> {
+export async function listAnalyticsReport(rangeDays: RangeOption = 30, input?: { businessId?: string }): Promise<AnalyticsReport> {
+  const campaigns = await fetchCampaigns({ businessId: input?.businessId });
+  const campaignIds = campaigns.map((campaign) => campaign.id);
+  const campaignTasks = await fetchCampaignTasks({ campaignIds });
+  const taskIds = campaignTasks.map((task) => task.id);
+
   const [
     profiles,
-    campaigns,
-    campaignTasks,
     submissions,
     rewards,
     withdrawals,
@@ -404,10 +424,8 @@ export async function listAnalyticsReport(rangeDays: RangeOption = 30): Promise<
     referralLeaderboard,
   ] = await Promise.all([
     fetchProfiles(),
-    fetchCampaigns(),
-    fetchCampaignTasks(),
-    fetchSubmissions(),
-    fetchRewards(),
+    fetchSubmissions({ taskIds }),
+    fetchRewards({ campaignIds }),
     fetchWithdrawals(),
     fetchWalletTransactions(),
     fetchReferralPrograms(),
@@ -442,11 +460,25 @@ export async function listAnalyticsReport(rangeDays: RangeOption = 30): Promise<
     return accumulator;
   }, {});
 
-  const taskCompletionByDay = submissions.reduce<Record<string, number>>((accumulator, submission) => {
+  const taskSubmissionTotalsByDay = submissions.reduce<Record<string, number>>((accumulator, submission) => {
+    if (!inWindow(submission.created_at, sinceTime)) return accumulator;
+    const key = isoDay(submission.created_at);
+    accumulator[key] = (accumulator[key] ?? 0) + 1;
+    return accumulator;
+  }, {});
+
+  const taskApprovedTotalsByDay = submissions.reduce<Record<string, number>>((accumulator, submission) => {
     if (!inWindow(submission.created_at, sinceTime)) return accumulator;
     if (submission.status !== 'approved') return accumulator;
     const key = isoDay(submission.created_at);
     accumulator[key] = (accumulator[key] ?? 0) + 1;
+    return accumulator;
+  }, {});
+
+  const taskCompletionByDay = dateLabels.reduce<Record<string, number>>((accumulator, label) => {
+    const total = taskSubmissionTotalsByDay[label] ?? 0;
+    const approved = taskApprovedTotalsByDay[label] ?? 0;
+    accumulator[label] = total > 0 ? roundPercent((approved / total) * 100) : 0;
     return accumulator;
   }, {});
 

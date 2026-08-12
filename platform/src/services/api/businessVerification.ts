@@ -406,6 +406,7 @@ export async function submitBusinessOnboardingRequest(input: {
   website: string;
   contactEmail: string;
   complianceAttestation: boolean;
+  requirementValues?: Record<string, string>;
 }): Promise<{ request: BusinessOnboardingRequest; requirements: BusinessRequirementSubmission[] }> {
   const ownerId = await getCurrentUserId();
   const actorRole = await getProfileRole(ownerId);
@@ -488,6 +489,7 @@ export async function submitBusinessOnboardingRequest(input: {
     website_ownership: input.website.trim(),
     business_contact_email: input.contactEmail.trim(),
     compliance_attestation: input.complianceAttestation,
+    ...(input.requirementValues ?? {}),
   };
 
   const submissionRows = activeTemplates.map((template) => {

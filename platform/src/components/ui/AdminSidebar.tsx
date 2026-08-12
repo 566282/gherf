@@ -51,6 +51,7 @@ export function AdminSidebar({ open, onToggle }: AdminSidebarProps) {
     { label: 'Classroom Ops', path: '/admin/classroom-ops', adminOnly: true },
     { label: 'Classroom Catalog', path: '/admin/classroom-catalog', adminOnly: true },
     { label: 'Classroom Providers', path: '/admin/classroom-providers', adminOnly: true },
+    { label: 'Classroom Course Builder', path: '/admin/classroom-course-builder', adminOnly: true },
     { label: 'Classroom Fraud Review', path: '/admin/classroom-fraud-review', adminOnly: true },
     { label: 'Classroom Analytics', path: '/admin/classroom-analytics', adminOnly: true },
     { label: 'Task Engine', path: '/admin/task-engine', adminOnly: true },

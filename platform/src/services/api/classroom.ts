@@ -153,6 +153,34 @@ type LearningCertificateRow = {
   updated_at: string;
 };
 
+type LearningExamRow = {
+  id: string;
+  lesson_id: string | null;
+  course_id: string | null;
+  title: string;
+  instructions: string | null;
+  passing_score: number;
+  attempt_limit: number | null;
+  duration_minutes: number | null;
+  question_payload: JsonValue | null;
+  status: 'draft' | 'published' | 'archived';
+  metadata: JsonValue | null;
+  created_at: string;
+  updated_at: string;
+};
+
+type LearningExamAttemptRow = {
+  id: string;
+  exam_id: string;
+  user_id: string;
+  enrollment_id: string | null;
+  score: number;
+  passed: boolean;
+  answers_payload: JsonValue | null;
+  submitted_at: string;
+  created_at: string;
+};
+
 type LearningTutorMessageRow = {
   id: string;
   user_id: string;
@@ -233,6 +261,7 @@ export interface LearningLesson {
   durationSeconds: number;
   verificationConfig: Record<string, unknown>;
   sortOrder: number;
+  metadata: Record<string, unknown>;
 }
 
 export interface LearningModule {
@@ -246,6 +275,47 @@ export interface LearningModule {
 
 export interface LearningCourseDetail extends LearningCourseSummary {
   modules: LearningModule[];
+}
+
+export interface LearningQuizSummary {
+  id: string;
+  lessonId?: string;
+  courseId?: string;
+  title: string;
+  passingScore: number;
+  attemptLimit?: number;
+  questionPayload: Record<string, unknown>;
+  status: 'draft' | 'published' | 'archived';
+  metadata: Record<string, unknown>;
+  updatedAt: string;
+}
+
+export interface LearningAssignmentSummary {
+  id: string;
+  lessonId?: string;
+  courseId?: string;
+  title: string;
+  instructions: string;
+  rubric: Record<string, unknown>;
+  maxScore: number;
+  status: 'draft' | 'published' | 'archived';
+  metadata: Record<string, unknown>;
+  updatedAt: string;
+}
+
+export interface LearningExamSummary {
+  id: string;
+  lessonId?: string;
+  courseId?: string;
+  title: string;
+  instructions: string;
+  passingScore: number;
+  attemptLimit?: number;
+  durationMinutes?: number;
+  questionPayload: Record<string, unknown>;
+  status: 'draft' | 'published' | 'archived';
+  metadata: Record<string, unknown>;
+  updatedAt: string;
 }
 
 export interface LearningHomeFeedInput {
@@ -347,6 +417,79 @@ export interface LearningTutorInput {
   prompt: string;
 }
 
+export interface UpsertLearningCourseInput {
+  id?: string;
+  institutionId: string;
+  categoryId?: string;
+  title: string;
+  description?: string;
+  difficulty?: string;
+  language?: string;
+  durationMinutes: number;
+  pricingType: LearningCourseRow['pricing_type'];
+  rewardPlan?: Record<string, unknown>;
+  status: LearningCourseRow['status'];
+  metadata?: Record<string, unknown>;
+}
+
+export interface UpsertLearningModuleInput {
+  id?: string;
+  courseId: string;
+  title: string;
+  sortOrder: number;
+  metadata?: Record<string, unknown>;
+}
+
+export interface UpsertLearningLessonInput {
+  id?: string;
+  moduleId: string;
+  lessonType: string;
+  title: string;
+  contentUrl?: string;
+  durationSeconds: number;
+  verificationConfig?: Record<string, unknown>;
+  sortOrder: number;
+  metadata?: Record<string, unknown>;
+}
+
+export interface UpsertLearningQuizInput {
+  id?: string;
+  lessonId?: string;
+  courseId?: string;
+  title: string;
+  passingScore: number;
+  attemptLimit?: number;
+  questionPayload?: Record<string, unknown>;
+  status: 'draft' | 'published' | 'archived';
+  metadata?: Record<string, unknown>;
+}
+
+export interface UpsertLearningAssignmentInput {
+  id?: string;
+  lessonId?: string;
+  courseId?: string;
+  title: string;
+  instructions?: string;
+  rubric?: Record<string, unknown>;
+  maxScore: number;
+  status: 'draft' | 'published' | 'archived';
+  metadata?: Record<string, unknown>;
+}
+
+export interface UpsertLearningExamInput {
+  id?: string;
+  lessonId?: string;
+  courseId?: string;
+  title: string;
+  instructions?: string;
+  passingScore: number;
+  attemptLimit?: number;
+  durationMinutes?: number;
+  questionPayload?: Record<string, unknown>;
+  status: 'draft' | 'published' | 'archived';
+  metadata?: Record<string, unknown>;
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 }
@@ -371,6 +514,30 @@ function toBoolean(value: unknown, fallback: boolean): boolean {
     if (value.toLowerCase() === 'false') return false;
   }
   return fallback;
+}
+
+function formatLearningProviderWriteError(error: unknown): Error {
+  if (!isRecord(error)) {
+    return error instanceof Error ? error : new Error('Unable to save provider right now.');
+  }
+
+  const code = typeof error.code === 'string' ? error.code : '';
+  const message = typeof error.message === 'string' ? error.message : '';
+  const details = typeof error.details === 'string' ? error.details : '';
+  const hint = typeof error.hint === 'string' ? error.hint : '';
+  const combined = `${message} ${details} ${hint}`.toLowerCase();
+
+  if (code === '42501' || combined.includes('row-level security policy')) {
+    return new Error(
+      'Access denied by database security policy while saving provider. Your account can view classroom admin routes but only profiles with role "super_admin" can create or update learning providers. Ask a super admin to grant that role, then sign out and sign back in.',
+    );
+  }
+
+  if (message.trim()) {
+    return new Error(`Unable to save provider: ${message}`);
+  }
+
+  return error instanceof Error ? error : new Error('Unable to save provider right now.');
 }
 
 async function requireClassroomRollout(scope: 'learner' | 'admin' | 'reward' | 'wallet' | 'tutor'): Promise<ClassroomRolloutSettings> {
@@ -471,6 +638,75 @@ function mapEnrollment(row: LearningEnrollmentRow): LearningEnrollmentSummary {
     progressPercent: row.progress_percent,
     enrolledAt: row.enrolled_at,
     completedAt: row.completed_at ?? undefined,
+  };
+}
+
+function mapQuizSummary(row: {
+  id: string;
+  lesson_id: string | null;
+  course_id: string | null;
+  title: string;
+  passing_score: number;
+  attempt_limit: number | null;
+  question_payload: JsonValue | null;
+  status: 'draft' | 'published' | 'archived';
+  metadata: JsonValue | null;
+  updated_at: string;
+}): LearningQuizSummary {
+  return {
+    id: row.id,
+    lessonId: row.lesson_id ?? undefined,
+    courseId: row.course_id ?? undefined,
+    title: row.title,
+    passingScore: Number(row.passing_score ?? 70),
+    attemptLimit: row.attempt_limit ?? undefined,
+    questionPayload: toRecord(row.question_payload),
+    status: row.status,
+    metadata: toRecord(row.metadata),
+    updatedAt: row.updated_at,
+  };
+}
+
+function mapAssignmentSummary(row: {
+  id: string;
+  lesson_id: string | null;
+  course_id: string | null;
+  title: string;
+  instructions: string | null;
+  rubric: JsonValue | null;
+  max_score: number;
+  status: 'draft' | 'published' | 'archived';
+  metadata: JsonValue | null;
+  updated_at: string;
+}): LearningAssignmentSummary {
+  return {
+    id: row.id,
+    lessonId: row.lesson_id ?? undefined,
+    courseId: row.course_id ?? undefined,
+    title: row.title,
+    instructions: row.instructions ?? '',
+    rubric: toRecord(row.rubric),
+    maxScore: Number(row.max_score ?? 100),
+    status: row.status,
+    metadata: toRecord(row.metadata),
+    updatedAt: row.updated_at,
+  };
+}
+
+function mapExamSummary(row: LearningExamRow): LearningExamSummary {
+  return {
+    id: row.id,
+    lessonId: row.lesson_id ?? undefined,
+    courseId: row.course_id ?? undefined,
+    title: row.title,
+    instructions: row.instructions ?? '',
+    passingScore: Number(row.passing_score ?? 70),
+    attemptLimit: row.attempt_limit ?? undefined,
+    durationMinutes: row.duration_minutes ?? undefined,
+    questionPayload: toRecord(row.question_payload),
+    status: row.status,
+    metadata: toRecord(row.metadata),
+    updatedAt: row.updated_at,
   };
 }
 
@@ -626,6 +862,7 @@ export async function getLearningCourse(courseId: string): Promise<LearningCours
       durationSeconds: lesson.duration_seconds,
       verificationConfig: toRecord(lesson.verification_config),
       sortOrder: lesson.sort_order,
+      metadata: toRecord(lesson.metadata),
     });
     lessonByModule.set(lesson.module_id, bucket);
   }
@@ -1209,9 +1446,309 @@ export async function upsertLearningProvider(input: {
     .select('id,name,slug,logo_url,institution_type,status,provider_config,created_at,updated_at')
     .single();
 
-  if (error) throw error;
+  if (error) throw formatLearningProviderWriteError(error);
 
   return mapProvider(data as LearningInstitutionRow);
+}
+
+export async function upsertLearningCourse(input: UpsertLearningCourseInput): Promise<LearningCourseSummary> {
+  await requireClassroomRollout('admin');
+
+  const payload = {
+    id: input.id,
+    institution_id: input.institutionId,
+    category_id: input.categoryId ?? null,
+    title: input.title,
+    description: input.description ?? null,
+    difficulty: input.difficulty ?? null,
+    language: input.language ?? null,
+    duration_minutes: input.durationMinutes,
+    pricing_type: input.pricingType,
+    reward_plan: input.rewardPlan ?? {},
+    status: input.status,
+    metadata: input.metadata ?? {},
+  };
+
+  const { data, error } = await supabase
+    .from('learning_courses')
+    .upsert(payload)
+    .select('id,institution_id,category_id,title,description,difficulty,language,duration_minutes,pricing_type,reward_plan,status,metadata,created_at,updated_at')
+    .single();
+
+  if (error) throw error;
+  return mapCourseSummary(data as LearningCourseRow);
+}
+
+export async function upsertLearningModule(input: UpsertLearningModuleInput): Promise<LearningModule> {
+  await requireClassroomRollout('admin');
+
+  const payload = {
+    id: input.id,
+    course_id: input.courseId,
+    title: input.title,
+    sort_order: input.sortOrder,
+    metadata: input.metadata ?? {},
+  };
+
+  const { data, error } = await supabase
+    .from('learning_course_modules')
+    .upsert(payload)
+    .select('id,course_id,title,sort_order,metadata')
+    .single();
+
+  if (error) throw error;
+
+  const row = data as LearningModuleRow;
+  return {
+    id: row.id,
+    courseId: row.course_id,
+    title: row.title,
+    sortOrder: row.sort_order,
+    metadata: toRecord(row.metadata),
+    lessons: [],
+  };
+}
+
+export async function upsertLearningLesson(input: UpsertLearningLessonInput): Promise<LearningLesson> {
+  await requireClassroomRollout('admin');
+
+  const payload = {
+    id: input.id,
+    module_id: input.moduleId,
+    lesson_type: input.lessonType,
+    title: input.title,
+    content_url: input.contentUrl ?? null,
+    duration_seconds: input.durationSeconds,
+    verification_config: input.verificationConfig ?? {},
+    sort_order: input.sortOrder,
+    metadata: input.metadata ?? {},
+  };
+
+  const { data, error } = await supabase
+    .from('learning_lessons')
+    .upsert(payload)
+    .select('id,module_id,lesson_type,title,content_url,duration_seconds,verification_config,sort_order,metadata')
+    .single();
+
+  if (error) throw error;
+
+  const row = data as LearningLessonRow;
+  return {
+    id: row.id,
+    moduleId: row.module_id,
+    lessonType: row.lesson_type,
+    title: row.title,
+    contentUrl: row.content_url ?? undefined,
+    durationSeconds: row.duration_seconds,
+    verificationConfig: toRecord(row.verification_config),
+    sortOrder: row.sort_order,
+    metadata: toRecord(row.metadata),
+  };
+}
+
+export async function upsertLearningQuiz(input: UpsertLearningQuizInput): Promise<LearningQuizSummary> {
+  await requireClassroomRollout('admin');
+
+  const payload = {
+    id: input.id,
+    lesson_id: input.lessonId ?? null,
+    course_id: input.courseId ?? null,
+    title: input.title,
+    passing_score: input.passingScore,
+    attempt_limit: input.attemptLimit ?? null,
+    question_payload: input.questionPayload ?? {},
+    status: input.status,
+    metadata: input.metadata ?? {},
+  };
+
+  const { data, error } = await supabase
+    .from('learning_quizzes')
+    .upsert(payload)
+    .select('id,lesson_id,course_id,title,passing_score,attempt_limit,question_payload,status,metadata,updated_at')
+    .single();
+
+  if (error) throw error;
+  return mapQuizSummary(data as {
+    id: string;
+    lesson_id: string | null;
+    course_id: string | null;
+    title: string;
+    passing_score: number;
+    attempt_limit: number | null;
+    question_payload: JsonValue | null;
+    status: 'draft' | 'published' | 'archived';
+    metadata: JsonValue | null;
+    updated_at: string;
+  });
+}
+
+export async function upsertLearningAssignment(input: UpsertLearningAssignmentInput): Promise<LearningAssignmentSummary> {
+  await requireClassroomRollout('admin');
+
+  const payload = {
+    id: input.id,
+    lesson_id: input.lessonId ?? null,
+    course_id: input.courseId ?? null,
+    title: input.title,
+    instructions: input.instructions ?? null,
+    rubric: input.rubric ?? {},
+    max_score: input.maxScore,
+    status: input.status,
+    metadata: input.metadata ?? {},
+  };
+
+  const { data, error } = await supabase
+    .from('learning_assignments')
+    .upsert(payload)
+    .select('id,lesson_id,course_id,title,instructions,rubric,max_score,status,metadata,updated_at')
+    .single();
+
+  if (error) throw error;
+  return mapAssignmentSummary(data as {
+    id: string;
+    lesson_id: string | null;
+    course_id: string | null;
+    title: string;
+    instructions: string | null;
+    rubric: JsonValue | null;
+    max_score: number;
+    status: 'draft' | 'published' | 'archived';
+    metadata: JsonValue | null;
+    updated_at: string;
+  });
+}
+
+export async function upsertLearningExam(input: UpsertLearningExamInput): Promise<LearningExamSummary> {
+  await requireClassroomRollout('admin');
+
+  const payload = {
+    id: input.id,
+    lesson_id: input.lessonId ?? null,
+    course_id: input.courseId ?? null,
+    title: input.title,
+    instructions: input.instructions ?? null,
+    passing_score: input.passingScore,
+    attempt_limit: input.attemptLimit ?? null,
+    duration_minutes: input.durationMinutes ?? null,
+    question_payload: input.questionPayload ?? {},
+    status: input.status,
+    metadata: input.metadata ?? {},
+  };
+
+  const { data, error } = await supabase
+    .from('learning_exams')
+    .upsert(payload)
+    .select('id,lesson_id,course_id,title,instructions,passing_score,attempt_limit,duration_minutes,question_payload,status,metadata,created_at,updated_at')
+    .single();
+
+  if (error) throw error;
+  return mapExamSummary(data as LearningExamRow);
+}
+
+export async function listLearningQuizzesByCourse(courseId: string): Promise<LearningQuizSummary[]> {
+  await requireClassroomRollout('admin');
+
+  const { data, error } = await supabase
+    .from('learning_quizzes')
+    .select('id,lesson_id,course_id,title,passing_score,attempt_limit,question_payload,status,metadata,updated_at')
+    .eq('course_id', courseId)
+    .order('updated_at', { ascending: false });
+
+  if (error) throw error;
+  return (data ?? []).map((row) =>
+    mapQuizSummary(row as {
+      id: string;
+      lesson_id: string | null;
+      course_id: string | null;
+      title: string;
+      passing_score: number;
+      attempt_limit: number | null;
+      question_payload: JsonValue | null;
+      status: 'draft' | 'published' | 'archived';
+      metadata: JsonValue | null;
+      updated_at: string;
+    }),
+  );
+}
+
+export async function listLearningAssignmentsByCourse(courseId: string): Promise<LearningAssignmentSummary[]> {
+  await requireClassroomRollout('admin');
+
+  const { data, error } = await supabase
+    .from('learning_assignments')
+    .select('id,lesson_id,course_id,title,instructions,rubric,max_score,status,metadata,updated_at')
+    .eq('course_id', courseId)
+    .order('updated_at', { ascending: false });
+
+  if (error) throw error;
+  return (data ?? []).map((row) =>
+    mapAssignmentSummary(row as {
+      id: string;
+      lesson_id: string | null;
+      course_id: string | null;
+      title: string;
+      instructions: string | null;
+      rubric: JsonValue | null;
+      max_score: number;
+      status: 'draft' | 'published' | 'archived';
+      metadata: JsonValue | null;
+      updated_at: string;
+    }),
+  );
+}
+
+export async function listLearningExamsByCourse(courseId: string): Promise<LearningExamSummary[]> {
+  await requireClassroomRollout('admin');
+
+  const { data, error } = await supabase
+    .from('learning_exams')
+    .select('id,lesson_id,course_id,title,instructions,passing_score,attempt_limit,duration_minutes,question_payload,status,metadata,created_at,updated_at')
+    .eq('course_id', courseId)
+    .order('updated_at', { ascending: false });
+
+  if (error) throw error;
+  return ((data ?? []) as LearningExamRow[]).map((row) => mapExamSummary(row));
+}
+
+export async function submitLearningExamAttempt(input: {
+  userId: string;
+  enrollmentId?: string;
+  examId: string;
+  score: number;
+  answersPayload: Record<string, unknown>;
+}): Promise<{ id: string; passed: boolean; score: number }> {
+  await requireClassroomRollout('learner');
+
+  const { data: exam, error: examError } = await supabase
+    .from('learning_exams')
+    .select('id,passing_score')
+    .eq('id', input.examId)
+    .single<{ id: string; passing_score: number }>();
+
+  if (examError) throw examError;
+
+  const passed = input.score >= Number(exam.passing_score ?? 70);
+
+  const { data, error } = await supabase
+    .from('learning_exam_attempts')
+    .insert({
+      exam_id: input.examId,
+      user_id: input.userId,
+      enrollment_id: input.enrollmentId ?? null,
+      score: input.score,
+      passed,
+      answers_payload: input.answersPayload,
+    })
+    .select('id,passed,score')
+    .single();
+
+  if (error) throw error;
+
+  return {
+    id: String(data.id),
+    passed: Boolean(data.passed),
+    score: Number(data.score ?? 0),
+  };
 }
 
 export async function listClassroomAnalyticsDaily(limit = 30): Promise<Array<{ periodDate: string; dimensions: Record<string, unknown>; measures: Record<string, unknown> }>> {

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Card } from '@/components/ui/Card';
-import { listCampaigns } from '@/services/api/campaigns';
+import { deleteCampaign, listCampaigns } from '@/services/api/campaigns';
 import { listAnalyticsReport, type AnalyticsReport } from '@/services/api/analytics';
 
 type CampaignSummary = {
@@ -37,9 +37,13 @@ export function AdManagementPage(): JSX.Element {
   const [campaigns, setCampaigns] = useState<CampaignSummary[]>([]);
   const [report, setReport] = useState<AnalyticsReport | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [isInventoryCollapsed, setIsInventoryCollapsed] = useState(false);
+  const [deletingCampaignId, setDeletingCampaignId] = useState<string | null>(null);
 
-  useEffect(() => {
+  const reloadData = () => {
     let active = true;
+
+    setIsLoading(true);
 
     void Promise.all([listCampaigns(), listAnalyticsReport(30)])
       .then(([campaignRows, nextReport]) => {
@@ -71,7 +75,29 @@ export function AdManagementPage(): JSX.Element {
     return () => {
       active = false;
     };
+  };
+
+  useEffect(() => {
+    const cleanup = reloadData();
+
+    return () => {
+      cleanup();
+    };
   }, []);
+
+  const handleDeleteCampaign = async (campaign: CampaignSummary) => {
+    if (!window.confirm(`Delete campaign \"${campaign.title}\"? This action cannot be undone.`)) {
+      return;
+    }
+
+    setDeletingCampaignId(campaign.id);
+    try {
+      await deleteCampaign(campaign.id);
+      reloadData();
+    } finally {
+      setDeletingCampaignId(null);
+    }
+  };
 
   const summary = useMemo(() => {
     const activeCount = campaigns.filter((campaign) => ['active', 'scheduled', 'live', 'optimizing'].includes(campaign.status)).length;
@@ -150,9 +176,20 @@ export function AdManagementPage(): JSX.Element {
               <p className="text-sm uppercase tracking-[0.24em] text-accent/70">Live ad operations</p>
               <h2 className="mt-2 text-2xl font-semibold text-foreground">Campaign inventory</h2>
             </div>
-            <p className="text-sm text-muted">Campaign rows are pulled from the live campaigns table and paired with analytics rollups.</p>
+            <div className="flex items-center gap-3">
+              <p className="text-sm text-muted">Campaign rows are pulled from the live campaigns table and paired with analytics rollups.</p>
+              <button
+                type="button"
+                className="inline-flex items-center rounded-xl border border-border bg-surface px-3 py-2 text-sm font-medium text-foreground transition hover:border-accent/40 hover:bg-accent-soft"
+                onClick={() => setIsInventoryCollapsed((current) => !current)}
+                aria-expanded={!isInventoryCollapsed}
+              >
+                {isInventoryCollapsed ? 'Expand' : 'Collapse'}
+              </button>
+            </div>
           </div>
 
+          {!isInventoryCollapsed ? (
           <div className="overflow-x-auto rounded-2xl border border-border bg-surface">
             <table className="min-w-full text-left text-sm">
               <thead className="bg-surface-elevated text-muted">
@@ -162,6 +199,7 @@ export function AdManagementPage(): JSX.Element {
                   <th className="px-4 py-3 font-medium uppercase tracking-[0.2em]">Budget</th>
                   <th className="px-4 py-3 font-medium uppercase tracking-[0.2em]">Participants</th>
                   <th className="px-4 py-3 font-medium uppercase tracking-[0.2em]">Updated</th>
+                  <th className="px-4 py-3 text-right font-medium uppercase tracking-[0.2em]">Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -172,15 +210,28 @@ export function AdManagementPage(): JSX.Element {
                     <td className="px-4 py-3 align-top text-foreground/85">{formatCurrency(Number(campaign.budget ?? 0))}</td>
                     <td className="px-4 py-3 align-top text-foreground/85">{campaign.currentParticipants ?? 0}</td>
                     <td className="px-4 py-3 align-top text-foreground/85">{formatDate(campaign.updatedAt)}</td>
+                    <td className="px-4 py-3 text-right align-top">
+                      <button
+                        type="button"
+                        className="inline-flex items-center rounded-lg border border-border px-3 py-1.5 text-xs font-medium text-foreground transition hover:border-accent/40 hover:bg-accent-soft disabled:cursor-not-allowed disabled:opacity-60"
+                        disabled={deletingCampaignId === campaign.id}
+                        onClick={() => void handleDeleteCampaign(campaign)}
+                      >
+                        {deletingCampaignId === campaign.id ? 'Deleting...' : 'Delete'}
+                      </button>
+                    </td>
                   </tr>
                 )) : (
                   <tr>
-                    <td colSpan={5} className="px-4 py-8 text-center text-muted">No live campaign rows are currently available.</td>
+                    <td colSpan={6} className="px-4 py-8 text-center text-muted">No live campaign rows are currently available.</td>
                   </tr>
                 )}
               </tbody>
             </table>
           </div>
+          ) : (
+            <p className="text-sm text-muted">Campaign inventory is collapsed.</p>
+          )}
         </Card>
       </div>
     </>

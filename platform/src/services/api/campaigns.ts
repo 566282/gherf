@@ -925,6 +925,36 @@ export async function listCampaigns(): Promise<Campaign[]> {
   return (data ?? []).map((row) => mapCampaignRow(row as CampaignRow));
 }
 
+export async function listCampaignsScoped(input?: {
+  businessId?: string;
+  statuses?: Campaign['status'][];
+}): Promise<Campaign[]> {
+  let query = supabase.from('campaigns').select(campaignSelect).order('updated_at', { ascending: false });
+
+  if (input?.businessId) {
+    query = query.eq('business_id', input.businessId);
+  }
+
+  if (input?.statuses && input.statuses.length > 0) {
+    query = query.in('status', input.statuses);
+  }
+
+  const { data, error } = await query;
+  if (error) throw error;
+  return (data ?? []).map((row) => mapCampaignRow(row as CampaignRow));
+}
+
+export async function listPublicCampaigns(): Promise<Campaign[]> {
+  const { data, error } = await supabase
+    .from('campaigns')
+    .select(campaignSelect)
+    .in('status', ['scheduled', 'active'])
+    .order('updated_at', { ascending: false });
+
+  if (error) throw error;
+  return (data ?? []).map((row) => mapCampaignRow(row as CampaignRow));
+}
+
 export async function listBusinesses(): Promise<Business[]> {
   const { data, error } = await supabase.from('businesses').select('id,name,status,owner_id,created_at,updated_at').order('name');
 
@@ -947,6 +977,14 @@ export async function getCampaign(id: string): Promise<Campaign | null> {
 }
 
 export async function saveCampaign(form: CampaignEditorFormValues, campaignId?: string): Promise<Campaign> {
+  if (form.status === 'scheduled' || form.status === 'active') {
+    const launchCandidate = formToCampaign(form);
+    const launchErrors = validateCampaignForLaunch(launchCandidate);
+    if (launchErrors.length) {
+      throw new Error(launchErrors.join(' '));
+    }
+  }
+
   const payload = buildCampaignPayload(form);
   const query = campaignId
     ? supabase.from('campaigns').update(payload).eq('id', campaignId)
@@ -999,9 +1037,117 @@ export async function transitionCampaignStatus(campaign: Campaign, nextStatus: C
   return saveCampaign(form, campaign.id);
 }
 
+type CampaignDeletionWorkflow = {
+  requested: boolean;
+  requestedAt: string | null;
+  approved: boolean;
+  approvedAt: string | null;
+  approvedByRole: 'super_admin' | 'campaign_manager' | null;
+};
+
+function readDeletionWorkflow(campaign: Campaign): CampaignDeletionWorkflow {
+  const raw = (campaign.engineConfig as unknown as Record<string, unknown>).deletionWorkflow as Record<string, unknown> | undefined;
+
+  return {
+    requested: Boolean(raw?.requested),
+    requestedAt: typeof raw?.requestedAt === 'string' ? raw.requestedAt : null,
+    approved: Boolean(raw?.approved),
+    approvedAt: typeof raw?.approvedAt === 'string' ? raw.approvedAt : null,
+    approvedByRole: raw?.approvedByRole === 'super_admin' || raw?.approvedByRole === 'campaign_manager'
+      ? raw.approvedByRole
+      : null,
+  };
+}
+
+async function persistDeletionWorkflow(campaign: Campaign, workflow: CampaignDeletionWorkflow): Promise<Campaign> {
+  const nextEngineConfig = {
+    ...(campaign.engineConfig as unknown as Record<string, unknown>),
+    deletionWorkflow: workflow,
+  };
+
+  const { data, error } = await supabase
+    .from('campaigns')
+    .update({
+      status: 'archived',
+      engine_config: nextEngineConfig,
+    })
+    .eq('id', campaign.id)
+    .select(campaignSelect)
+    .single();
+
+  if (error) throw error;
+  return mapCampaignRow(data as CampaignRow);
+}
+
+export function getCampaignDeletionWorkflow(campaign: Campaign): CampaignDeletionWorkflow {
+  return readDeletionWorkflow(campaign);
+}
+
+export async function requestCampaignDeletion(campaign: Campaign): Promise<Campaign> {
+  const now = new Date().toISOString();
+  const current = readDeletionWorkflow(campaign);
+
+  const nextWorkflow: CampaignDeletionWorkflow = {
+    requested: true,
+    requestedAt: current.requestedAt ?? now,
+    approved: false,
+    approvedAt: null,
+    approvedByRole: null,
+  };
+
+  return persistDeletionWorkflow(campaign, nextWorkflow);
+}
+
+export async function approveCampaignDeletion(campaign: Campaign, approvedByRole: 'super_admin' | 'campaign_manager'): Promise<Campaign> {
+  const current = readDeletionWorkflow(campaign);
+  const now = new Date().toISOString();
+
+  const nextWorkflow: CampaignDeletionWorkflow = {
+    requested: true,
+    requestedAt: current.requestedAt ?? now,
+    approved: true,
+    approvedAt: now,
+    approvedByRole,
+  };
+
+  return persistDeletionWorkflow(campaign, nextWorkflow);
+}
+
 export async function deleteCampaign(id: string): Promise<void> {
   const { error } = await supabase.from('campaigns').delete().eq('id', id);
   if (error) throw error;
+}
+
+function formToCampaign(form: CampaignEditorFormValues): Campaign {
+  const engineConfig = buildCampaignEngineConfig(form);
+
+  return {
+    id: '',
+    businessId: form.businessId.trim(),
+    title: form.title,
+    description: form.description || undefined,
+    bannerUrl: form.bannerUrl || undefined,
+    campaignImageUrl: form.campaignImageUrl || undefined,
+    videoUrl: form.videoUrl || undefined,
+    landingUrl: form.landingUrl || undefined,
+    campaignType: form.campaignType,
+    instructions: form.instructions,
+    engineConfig,
+    status: form.status,
+    startDate: engineConfig.activeFrom,
+    endDate: engineConfig.activeTo,
+    budget: Number(form.budget),
+    budgetCurrency: form.budgetCurrency || 'USD',
+    totalRewardsAllocated: Number(form.budget),
+    maxParticipants: Number(form.totalParticipants) || undefined,
+    ageRestrictionMin: form.ageRestrictionMin,
+    ageRestrictionMax: form.ageRestrictionMax,
+    campaignCategories: engineConfig.campaignCategories,
+    recurringConfig: engineConfig.recurringConfig,
+    currentParticipants: 0,
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+  };
 }
 
 export function getCampaignPreset(campaignType: CampaignType) {

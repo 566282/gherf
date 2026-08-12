@@ -47,6 +47,7 @@ describe('AdminSidebar', () => {
       ['Reports', '/admin/reports'],
       ['Withdrawal Approval', '/admin/withdrawal-approval'],
       ['Wallet Management', '/admin/wallet'],
+      ['Classroom Course Builder', '/admin/classroom-course-builder'],
       ['Task Engine', '/admin/task-engine'],
       ['System Settings', '/admin/system-settings'],
       ['Email Templates', '/admin/email-templates'],
@@ -57,7 +58,7 @@ describe('AdminSidebar', () => {
       ['Gamification', '/admin/gamification'],
       ['Communications', '/admin/communications'],
       ['Analytics', '/admin/analytics'],
-      ['Verification', '/admin/verification'],
+      ['Business Verification', '/admin/verification'],
       ['Users', '/admin/users'],
       ['Audit Logs', '/admin/audit-logs'],
     ] as const;

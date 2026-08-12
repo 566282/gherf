@@ -28,8 +28,6 @@ const appNavItems: NavItem[] = [
 const businessNavItems: NavItem[] = [
   { label: 'Dashboard', path: '/business', description: 'Growth overview' },
   { label: 'Campaigns', path: '/business/campaigns', description: 'Manage launches' },
-  { label: 'Analytics', path: '/business/analytics', description: 'Performance and ROI' },
-  { label: 'Communications', path: '/business/communications', description: 'Messages and follow-up' },
   { label: 'Profile', path: '/app/profile', description: 'Account settings' },
 ];
 
@@ -85,12 +83,18 @@ export function AppLayout({ children }: PropsWithChildren): JSX.Element {
     setMobileDrawerOpen(false);
   };
 
-  const bottomNavItems = [
-    { label: 'Home', path: shellBase, emoji: '⌂' },
-    { label: 'Campaigns', path: `${shellBase}/campaigns`, emoji: '⌁' },
-    { label: isBusinessShell ? 'Analytics' : 'Notifications', path: isBusinessShell ? `${shellBase}/analytics` : `${shellBase}/notifications`, emoji: '◌' },
-    { label: 'Profile', path: '/app/profile', emoji: '☺' },
-  ];
+  const bottomNavItems = isBusinessShell
+    ? [
+        { label: 'Home', path: shellBase, emoji: '⌂' },
+        { label: 'Campaigns', path: `${shellBase}/campaigns`, emoji: '⌁' },
+        { label: 'Profile', path: '/app/profile', emoji: '☺' },
+      ]
+    : [
+        { label: 'Home', path: shellBase, emoji: '⌂' },
+        { label: 'Campaigns', path: `${shellBase}/campaigns`, emoji: '⌁' },
+        { label: 'Notifications', path: `${shellBase}/notifications`, emoji: '◌' },
+        { label: 'Profile', path: '/app/profile', emoji: '☺' },
+      ];
 
   useEffect(() => {
     if (!profile || isBusinessShell) {

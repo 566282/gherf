@@ -24,6 +24,10 @@ import {
 
 const pageOrder: CmsPageKey[] = [...cmsPageKeys];
 
+function createSectionExpansionState(): Record<CmsPageKey, boolean> {
+  return Object.fromEntries(pageOrder.map((pageKey) => [pageKey, pageKey === 'home'])) as Record<CmsPageKey, boolean>;
+}
+
 function splitLines(value: string): string[] {
   return value
     .split('\n')
@@ -604,6 +608,7 @@ export function CmsManagementPage(): JSX.Element {
   const [scheduledPublishAt, setScheduledPublishAt] = useState('');
   const [revisionPage, setRevisionPage] = useState<CmsPageKey>('home');
   const [revisions, setRevisions] = useState<CmsRevision[]>([]);
+  const [expandedSections, setExpandedSections] = useState<Record<CmsPageKey, boolean>>(createSectionExpansionState);
   const lastSavedConfig = useRef('');
 
   useEffect(() => {
@@ -735,6 +740,21 @@ export function CmsManagementPage(): JSX.Element {
     } catch {
       setStatusMessage('Unable to restore that CMS revision right now.');
     }
+  };
+
+  const toggleSection = (pageKey: CmsPageKey) => {
+    setExpandedSections((current) => ({
+      ...current,
+      [pageKey]: !current[pageKey],
+    }));
+  };
+
+  const expandAllSections = () => {
+    setExpandedSections(Object.fromEntries(pageOrder.map((pageKey) => [pageKey, true])) as Record<CmsPageKey, boolean>);
+  };
+
+  const collapseAllSections = () => {
+    setExpandedSections(Object.fromEntries(pageOrder.map((pageKey) => [pageKey, false])) as Record<CmsPageKey, boolean>);
   };
 
   return (
@@ -883,21 +903,45 @@ export function CmsManagementPage(): JSX.Element {
       />
 
       <div className="space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/5 px-4 py-3">
+          <p className="text-xs uppercase tracking-[0.2em] text-mist/60">Section visibility</p>
+          <div className="flex flex-wrap gap-2">
+            <Button variant="ghost" onClick={expandAllSections}>Expand all sections</Button>
+            <Button variant="ghost" onClick={collapseAllSections}>Collapse all sections</Button>
+          </div>
+        </div>
+
         {pageOrder.map((pageKey) => (
           <div key={pageKey} className="space-y-2">
-            <div className="flex flex-wrap items-center gap-2 px-1 text-xs uppercase tracking-[0.18em] text-mist/60">
-              <span>{getCmsPageLabel(pageKey)}</span>
-              <span className="rounded-full border border-white/10 px-2 py-1">{documentStates[pageKey]?.status ?? 'draft'}</span>
-              <span>v{documentStates[pageKey]?.version ?? 0}</span>
-              {documentStates[pageKey]?.scheduledPublishAt ? <span>scheduled {new Date(documentStates[pageKey].scheduledPublishAt as string).toLocaleString()}</span> : null}
-            </div>
-            <CmsSectionEditor
-              pageKey={pageKey}
-              page={config.pages[pageKey]}
-              onPageChange={(patch) => setConfig((current) => updatePage(current, pageKey, patch))}
-              onItemChange={(index, patch) => setConfig((current) => updatePageItem(current, pageKey, index, patch))}
-              onHomeContentChange={(homeContent) => setConfig((current) => updatePage(current, pageKey, { homeContent }))}
-            />
+            <button
+              type="button"
+              className="flex w-full flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/5 px-3 py-3 text-left transition hover:bg-white/10"
+              onClick={() => toggleSection(pageKey)}
+              aria-expanded={expandedSections[pageKey]}
+              aria-controls={`cms-section-${pageKey}`}
+            >
+              <span className="flex flex-wrap items-center gap-2 text-xs uppercase tracking-[0.18em] text-mist/60">
+                <span>{getCmsPageLabel(pageKey)}</span>
+                <span className="rounded-full border border-white/10 px-2 py-1">{documentStates[pageKey]?.status ?? 'draft'}</span>
+                <span>v{documentStates[pageKey]?.version ?? 0}</span>
+                {documentStates[pageKey]?.scheduledPublishAt ? <span>scheduled {new Date(documentStates[pageKey].scheduledPublishAt as string).toLocaleString()}</span> : null}
+              </span>
+              <span className="rounded-full border border-white/10 px-3 py-1 text-xs uppercase tracking-[0.18em] text-mist/60">
+                {expandedSections[pageKey] ? 'Collapse' : 'Expand'}
+              </span>
+            </button>
+
+            {expandedSections[pageKey] ? (
+              <div id={`cms-section-${pageKey}`}>
+                <CmsSectionEditor
+                  pageKey={pageKey}
+                  page={config.pages[pageKey]}
+                  onPageChange={(patch) => setConfig((current) => updatePage(current, pageKey, patch))}
+                  onItemChange={(index, patch) => setConfig((current) => updatePageItem(current, pageKey, index, patch))}
+                  onHomeContentChange={(homeContent) => setConfig((current) => updatePage(current, pageKey, { homeContent }))}
+                />
+              </div>
+            ) : null}
           </div>
         ))}
       </div>
