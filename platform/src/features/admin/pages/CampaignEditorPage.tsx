@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
+import { Modal } from '@/components/ui/DesignSystem';
 import { useAuth } from '@/app/providers/AuthProvider';
 import {
   buildCampaignEngineConfig,
@@ -18,6 +19,7 @@ import {
   saveCampaign,
   type CampaignEditorFormValues,
 } from '@/services/api/campaigns';
+import { listCampaignMediaAssets, uploadCampaignMediaImage } from '@/services/api/campaignMedia';
 import {
   createTaskDraft,
   getCampaignTaskViews,
@@ -28,6 +30,7 @@ import {
 } from '@/services/api/tasks';
 
 type WizardStep = 'type' | 'details' | 'rewards' | 'restrictions' | 'audience' | 'tasks' | 'preview';
+type MediaFieldTarget = 'campaignImageUrl' | 'bannerUrl';
 
 type CampaignTaskDraft = TaskEngineFormValues & { id?: string };
 
@@ -181,6 +184,7 @@ function resolveDefaultBusinessId(profileId: string | undefined, businesses: Arr
 
 export function CampaignEditorPage() {
   const { profile } = useAuth();
+  const queryClient = useQueryClient();
   const navigate = useNavigate();
   const location = useLocation();
   const { id } = useParams();
@@ -189,6 +193,8 @@ export function CampaignEditorPage() {
   const [autoSaveEnabled, setAutoSaveEnabled] = useState(true);
   const [lastSavedTime, setLastSavedTime] = useState<string | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
+  const [mediaError, setMediaError] = useState<string | null>(null);
+  const [mediaPickerTarget, setMediaPickerTarget] = useState<MediaFieldTarget | null>(null);
   const [presetApplied, setPresetApplied] = useState(false);
   const [taskDrafts, setTaskDrafts] = useState<CampaignTaskDraft[]>([createCampaignTaskDraft()]);
   const [taskDraftsHydrated, setTaskDraftsHydrated] = useState(false);
@@ -207,6 +213,37 @@ export function CampaignEditorPage() {
   const { data: businesses = [] } = useQuery({
     queryKey: ['businesses'],
     queryFn: listBusinesses,
+  });
+
+  const mediaAssetsQuery = useQuery({
+    queryKey: ['campaign-media-assets', profile?.id],
+    queryFn: () => listCampaignMediaAssets(profile?.id ?? ''),
+    enabled: Boolean(profile?.id),
+  });
+
+  const uploadMediaMutation = useMutation({
+    mutationFn: async ({ field, file }: { field: MediaFieldTarget; file: File }) => {
+      if (!profile?.id) {
+        throw new Error('You must be signed in to upload campaign media.');
+      }
+
+      const uploaded = await uploadCampaignMediaImage(profile.id, file);
+      return { field, uploaded };
+    },
+    onMutate: () => {
+      setMediaError(null);
+    },
+    onSuccess: ({ field, uploaded }) => {
+      setValue(field, uploaded.url, { shouldDirty: true });
+      void queryClient.invalidateQueries({ queryKey: ['campaign-media-assets', profile?.id] });
+    },
+    onError: (error) => {
+      const message =
+        error instanceof Error
+          ? error.message
+          : (error as { message?: string } | null)?.message ?? 'Unable to upload image.';
+      setMediaError(message);
+    },
   });
 
   const availableCampaignTypes = campaignTypes.length ? campaignTypes : campaignTypeOptions;
@@ -321,6 +358,27 @@ export function CampaignEditorPage() {
     () => resolveDefaultBusinessId(profile?.id, businesses.map((business) => ({ id: business.id, ownerId: business.ownerId }))),
     [businesses, profile?.id],
   );
+
+  const openMediaPicker = (target: MediaFieldTarget) => {
+    setMediaError(null);
+    setMediaPickerTarget(target);
+  };
+
+  const closeMediaPicker = () => {
+    setMediaPickerTarget(null);
+  };
+
+  const handleMediaUpload = (target: MediaFieldTarget, file: File | null) => {
+    if (!file) return;
+    void uploadMediaMutation.mutateAsync({ field: target, file });
+  };
+
+  const applyMediaFromGallery = (url: string) => {
+    if (!mediaPickerTarget) return;
+
+    setValue(mediaPickerTarget, url, { shouldDirty: true });
+    setMediaPickerTarget(null);
+  };
 
   useEffect(() => {
     if (id) return;
@@ -505,10 +563,66 @@ export function CampaignEditorPage() {
                 <textarea {...register('description')} className="input-base min-h-28" />
               </FieldGroup>
               <FieldGroup label="Campaign image" hint="Primary image used in campaign cards and previews.">
-                <input {...register('campaignImageUrl')} className="input-base" placeholder="https://..." />
+                <div className="space-y-3">
+                  <input {...register('campaignImageUrl')} className="input-base" placeholder="https://..." />
+                  <div className="flex flex-wrap gap-2">
+                    <label className={`rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-mist transition hover:border-ember/40 hover:text-white ${uploadMediaMutation.isPending ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'}`}>
+                      Upload image
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        disabled={uploadMediaMutation.isPending}
+                        onChange={(event) => {
+                          const file = event.target.files?.[0] ?? null;
+                          handleMediaUpload('campaignImageUrl', file);
+                          event.currentTarget.value = '';
+                        }}
+                      />
+                    </label>
+                    <button
+                      type="button"
+                      className="rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-mist transition hover:border-ember/40 hover:text-white"
+                      onClick={() => openMediaPicker('campaignImageUrl')}
+                    >
+                      Choose from media gallery
+                    </button>
+                  </div>
+                  {values.campaignImageUrl ? (
+                    <img src={values.campaignImageUrl} alt="Campaign preview" className="h-24 w-full rounded-xl border border-white/10 object-cover" />
+                  ) : null}
+                </div>
               </FieldGroup>
               <FieldGroup label="Banner URL" hint="Optional hero image used in campaign listings.">
-                <input {...register('bannerUrl')} className="input-base" placeholder="https://..." />
+                <div className="space-y-3">
+                  <input {...register('bannerUrl')} className="input-base" placeholder="https://..." />
+                  <div className="flex flex-wrap gap-2">
+                    <label className={`rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-mist transition hover:border-ember/40 hover:text-white ${uploadMediaMutation.isPending ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'}`}>
+                      Upload image
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        disabled={uploadMediaMutation.isPending}
+                        onChange={(event) => {
+                          const file = event.target.files?.[0] ?? null;
+                          handleMediaUpload('bannerUrl', file);
+                          event.currentTarget.value = '';
+                        }}
+                      />
+                    </label>
+                    <button
+                      type="button"
+                      className="rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-mist transition hover:border-ember/40 hover:text-white"
+                      onClick={() => openMediaPicker('bannerUrl')}
+                    >
+                      Choose from media gallery
+                    </button>
+                  </div>
+                  {values.bannerUrl ? (
+                    <img src={values.bannerUrl} alt="Banner preview" className="h-24 w-full rounded-xl border border-white/10 object-cover" />
+                  ) : null}
+                </div>
               </FieldGroup>
               <FieldGroup label="Video URL" hint="Optional video asset shown with the campaign.">
                 <input {...register('videoUrl')} className="input-base" placeholder="https://..." />
@@ -888,6 +1002,12 @@ export function CampaignEditorPage() {
         </div>
       ) : null}
 
+      {mediaError ? (
+        <div className="rounded-2xl border border-ember/40 bg-ember/10 p-4 text-sm text-ember">
+          {mediaError}
+        </div>
+      ) : null}
+
       <div className="sticky bottom-6 flex flex-wrap justify-between gap-3">
         <div className="flex gap-3">
           {currentStepIndex > 0 && (
@@ -923,6 +1043,37 @@ export function CampaignEditorPage() {
           )}
         </div>
       </div>
+
+      <Modal
+        open={Boolean(mediaPickerTarget)}
+        title={mediaPickerTarget === 'bannerUrl' ? 'Select banner image' : 'Select campaign image'}
+        onClose={closeMediaPicker}
+      >
+        {mediaAssetsQuery.isLoading ? (
+          <p className="text-sm text-mist">Loading your media gallery...</p>
+        ) : mediaAssetsQuery.isError ? (
+          <p className="text-sm text-ember">
+            {mediaAssetsQuery.error instanceof Error ? mediaAssetsQuery.error.message : 'Unable to load media gallery.'}
+          </p>
+        ) : (mediaAssetsQuery.data?.length ?? 0) === 0 ? (
+          <p className="text-sm text-mist">No uploaded images yet. Upload your first image from either field and it will appear here.</p>
+        ) : (
+          <div className="grid gap-3 sm:grid-cols-2">
+            {(mediaAssetsQuery.data ?? []).map((asset) => (
+              <button
+                key={asset.path}
+                type="button"
+                onClick={() => applyMediaFromGallery(asset.url)}
+                className="rounded-2xl border border-white/10 bg-white/5 p-3 text-left transition hover:border-ember/40"
+              >
+                <img src={asset.url} alt={asset.name} className="h-28 w-full rounded-xl border border-white/10 object-cover" />
+                <p className="mt-2 truncate text-sm font-medium text-white">{asset.name}</p>
+                <p className="text-xs text-mist/70">{asset.updatedAt ? new Date(asset.updatedAt).toLocaleString() : 'Uploaded image'}</p>
+              </button>
+            ))}
+          </div>
+        )}
+      </Modal>
     </div>
   );
 }

@@ -47,3 +47,4 @@ platform/src/test/authService.test.ts
 
 # Local Netlify folder
 .netlify
+launch kit.md

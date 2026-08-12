@@ -9,9 +9,14 @@ import { formatCurrency } from '@/lib/auth';
 import { emitDashboardTelemetry } from '@/lib/telemetry';
 import { describeFraudRiskChecks } from '@/services/api/fraud';
 import { getBusinessDashboardMetrics } from '@/services/api/businessDashboardMetrics';
-import { submitBusinessOnboardingRequest } from '@/services/api/businessVerification';
-import { campaignToFormValues, listCampaigns, saveCampaign, transitionCampaignStatus } from '@/services/api/campaigns';
+import {
+  getMyBusinessOnboardingState,
+  listBusinessVerificationRequirementTemplates,
+  submitBusinessOnboardingRequest,
+} from '@/services/api/businessVerification';
+import { campaignToFormValues, listCampaignsScoped, saveCampaign, transitionCampaignStatus } from '@/services/api/campaigns';
 import { sendAdminPaymentNotification } from '@/services/api/communications';
+import { listActiveMerchantPaymentAccounts } from '@/services/api/p2pMerchant';
 import { useAuth } from '@/app/providers/AuthProvider';
 import type { Campaign } from '@/types';
 
@@ -54,6 +59,8 @@ type HeatmapCell = {
   segment: string;
   value: number;
 };
+
+type RequirementSubmissionStatus = 'pending' | 'submitted' | 'approved' | 'rejected' | 'waived' | 'expired';
 
 type ComparisonMetric = {
   label: string;
@@ -301,10 +308,6 @@ export function BusinessDashboardPage() {
   const { profile } = useAuth();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const { data: loadedCampaigns = [], isLoading, error } = useQuery({
-    queryKey: ['business-campaigns'],
-    queryFn: listCampaigns,
-  });
 
   const [campaigns, setCampaigns] = useState<Campaign[]>(EMPTY_CAMPAIGNS);
   const [businessName, setBusinessName] = useState('');
@@ -313,6 +316,7 @@ export function BusinessDashboardPage() {
   const [isRegistered, setIsRegistered] = useState(false);
   const [isVerified, setIsVerified] = useState(false);
   const [depositAmount, setDepositAmount] = useState('5000');
+  const [selectedMerchantPaymentAccountId, setSelectedMerchantPaymentAccountId] = useState('');
   const [reserveBalance, setReserveBalance] = useState(0);
   const [selectedCampaignId, setSelectedCampaignId] = useState('');
   const [budgetDraft, setBudgetDraft] = useState('');
@@ -335,10 +339,34 @@ export function BusinessDashboardPage() {
   const [activityLog, setActivityLog] = useState<BusinessEvent[]>([]);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [isBusinessVerificationPending, setIsBusinessVerificationPending] = useState(false);
+  const [requirementDrafts, setRequirementDrafts] = useState<Record<string, string>>({});
   const { data: liveMetrics } = useQuery({
     queryKey: ['business-live-metrics', timeWindow],
     queryFn: () => getBusinessDashboardMetrics(timeWindow),
     staleTime: 60000,
+  });
+  const { data: onboardingState } = useQuery({
+    queryKey: ['my-business-onboarding-state', profile?.id],
+    queryFn: getMyBusinessOnboardingState,
+    enabled: Boolean(profile?.id),
+    staleTime: 60000,
+  });
+  const { data: requirementTemplates = [] } = useQuery({
+    queryKey: ['business-verification-requirement-templates'],
+    queryFn: listBusinessVerificationRequirementTemplates,
+    staleTime: 60000,
+  });
+  const { data: merchantPaymentAccounts = [], isLoading: isLoadingMerchantPaymentAccounts } = useQuery({
+    queryKey: ['business-merchant-payment-accounts'],
+    queryFn: () => listActiveMerchantPaymentAccounts({ currency: 'USD', limit: 200 }),
+    enabled: Boolean(profile?.id),
+    staleTime: 60000,
+  });
+  const scopedBusinessId = liveMetrics?.business.businessId ?? onboardingState?.businessId ?? null;
+  const { data: loadedCampaigns = [], isLoading, error } = useQuery({
+    queryKey: ['business-campaigns', scopedBusinessId],
+    queryFn: () => (scopedBusinessId ? listCampaignsScoped({ businessId: scopedBusinessId }) : Promise.resolve([])),
+    enabled: Boolean(profile?.id),
   });
 
   const setSectionExpanded = (section: SectionKey, expanded: boolean) => {
@@ -351,9 +379,7 @@ export function BusinessDashboardPage() {
   };
 
   useEffect(() => {
-    if (loadedCampaigns.length > 0) {
-      setCampaigns(loadedCampaigns);
-    }
+    setCampaigns(loadedCampaigns);
   }, [loadedCampaigns]);
 
   useEffect(() => {
@@ -367,6 +393,23 @@ export function BusinessDashboardPage() {
     setReserveBalance((current) => (current === 0 ? liveMetrics.reserve.balance : current));
     setActivityLog((current) => (current.length === 0 ? liveMetrics.activity : current));
   }, [liveMetrics]);
+
+  useEffect(() => {
+    if (!onboardingState) return;
+
+    const nextDrafts: Record<string, string> = {};
+    for (const requirement of onboardingState.requirements) {
+      const value = requirement.submittedPayload?.value;
+      if (typeof value === 'string' && value.trim()) {
+        nextDrafts[requirement.requirementKey] = value;
+      }
+    }
+
+    setRequirementDrafts((current) => ({
+      ...nextDrafts,
+      ...current,
+    }));
+  }, [onboardingState]);
 
   const selectedCampaign = useMemo(
     () => campaigns.find((campaign) => campaign.id === selectedCampaignId) ?? campaigns[0] ?? null,
@@ -579,6 +622,27 @@ export function BusinessDashboardPage() {
   const displayRoi = liveMetrics?.snapshot.roi ?? summary.roi;
   const verificationStatus = liveMetrics?.business.verificationStatus ?? (isVerified ? 'verified' : isRegistered ? 'pending_verification' : 'unregistered');
   const onboardingRequestStatus = liveMetrics?.business.latestOnboardingRequestStatus ?? null;
+  const activeRequirementTemplates = useMemo(
+    () => requirementTemplates.filter((template) => template.status === 'active'),
+    [requirementTemplates],
+  );
+  const requirementStatusByKey = useMemo(() => {
+    const statusMap = new Map<string, RequirementSubmissionStatus>();
+    for (const requirement of onboardingState?.requirements ?? []) {
+      statusMap.set(requirement.requirementKey, requirement.status);
+    }
+    return statusMap;
+  }, [onboardingState]);
+  const mappedRequirementValues = {
+    legal_business_name: businessName,
+    website_ownership: website,
+    business_contact_email: contactEmail,
+    compliance_attestation: isVerified ? 'attested' : 'pending attestation',
+  };
+  const selectedMerchantPaymentAccount = useMemo(
+    () => merchantPaymentAccounts.find((account) => account.id === selectedMerchantPaymentAccountId) ?? null,
+    [merchantPaymentAccounts, selectedMerchantPaymentAccountId],
+  );
 
   const pushActivity = (title: string, detail: string, tone: ActivityTone = 'info') => {
     setActivityLog((current) => [
@@ -612,6 +676,7 @@ export function BusinessDashboardPage() {
         website: website.trim(),
         contactEmail: contactEmail.trim(),
         complianceAttestation: false,
+        requirementValues: requirementDrafts,
       });
 
       setIsRegistered(true);
@@ -644,6 +709,7 @@ export function BusinessDashboardPage() {
         website: website.trim(),
         contactEmail: contactEmail.trim(),
         complianceAttestation: true,
+        requirementValues: requirementDrafts,
       });
 
       setIsRegistered(true);
@@ -658,6 +724,11 @@ export function BusinessDashboardPage() {
   };
 
   const handleDepositFunds = () => {
+    if (!selectedMerchantPaymentAccount) {
+      setStatusMessage('Choose an available P2P merchant payment account before continuing.');
+      return;
+    }
+
     const amount = Number(depositAmount);
     if (!Number.isFinite(amount) || amount <= 0) {
       setStatusMessage('Enter a valid deposit amount.');
@@ -665,19 +736,28 @@ export function BusinessDashboardPage() {
     }
 
     setReserveBalance((current) => current + amount);
-    pushActivity('Deposit posted', `${formatCurrency(amount, 'USD')} added to the advertiser reserve.`, 'success');
+    pushActivity(
+      'Deposit posted',
+      `${formatCurrency(amount, 'USD')} routed through ${selectedMerchantPaymentAccount.merchantName} and added to the advertiser reserve.`,
+      'success',
+    );
     setDepositAmount('');
-    setStatusMessage(`${formatCurrency(amount, 'USD')} deposited into the business reserve.`);
+    setStatusMessage(
+      `${formatCurrency(amount, 'USD')} queued with ${selectedMerchantPaymentAccount.merchantName} and deposited into the business reserve.`,
+    );
 
     void sendAdminPaymentNotification({
       amount,
       currency: 'USD',
       source: 'deposit',
       title: 'Business deposit posted',
-      message: `${displayBusinessName} posted a ${formatCurrency(amount, 'USD')} reserve deposit.`,
+      message: `${displayBusinessName} posted a ${formatCurrency(amount, 'USD')} reserve deposit via ${selectedMerchantPaymentAccount.merchantName}.`,
       metadata: {
         businessName: displayBusinessName,
         businessId: selectedCampaign?.businessId ?? null,
+        merchantId: selectedMerchantPaymentAccount.merchantId,
+        merchantCode: selectedMerchantPaymentAccount.merchantCode,
+        merchantPaymentAccountId: selectedMerchantPaymentAccount.id,
         sourcePage: 'business_dashboard',
       },
     }).catch(() => undefined);
@@ -1318,6 +1398,73 @@ export function BusinessDashboardPage() {
             </label>
           </div>
 
+          <div className="space-y-3 rounded-2xl border border-white/10 bg-ink/40 p-4">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="text-xs uppercase tracking-[0.2em] text-mint/70">Registration requirements</p>
+                <p className="mt-1 text-sm text-mist/80">All active admin requirement templates are shown here for this onboarding request.</p>
+              </div>
+              <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[11px] uppercase tracking-[0.16em] text-mist">
+                {activeRequirementTemplates.length} templates
+              </span>
+            </div>
+
+            {!activeRequirementTemplates.length ? (
+              <p className="text-sm text-mist/70">No active templates are configured yet by admin.</p>
+            ) : (
+              <div className="space-y-3">
+                {activeRequirementTemplates.map((template) => {
+                  const requirementStatus = requirementStatusByKey.get(template.requirementKey) ?? 'pending';
+                  const badgeClass =
+                    requirementStatus === 'approved'
+                      ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'
+                      : requirementStatus === 'submitted'
+                        ? 'border-sky-500/30 bg-sky-500/10 text-sky-300'
+                        : requirementStatus === 'rejected'
+                          ? 'border-rose-500/30 bg-rose-500/10 text-rose-300'
+                          : 'border-white/10 bg-white/5 text-mist';
+
+                  const mappedValue = mappedRequirementValues[template.requirementKey as keyof typeof mappedRequirementValues];
+
+                  return (
+                    <div key={template.id} className="space-y-2 rounded-xl border border-white/10 bg-white/5 p-3">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <p className="text-sm font-medium text-white">{template.title}</p>
+                        {template.isRequired ? (
+                          <span className="rounded-full border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-[10px] uppercase tracking-[0.16em] text-amber-300">Required</span>
+                        ) : (
+                          <span className="rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-[10px] uppercase tracking-[0.16em] text-mist/70">Optional</span>
+                        )}
+                        <span className={`rounded-full border px-2 py-0.5 text-[10px] uppercase tracking-[0.16em] ${badgeClass}`}>{requirementStatus}</span>
+                      </div>
+                      <p className="text-xs text-mist/70">{template.description}</p>
+                      <p className="text-[11px] uppercase tracking-[0.14em] text-mist/60">Evidence: {template.evidenceType.replace(/_/g, ' ')}</p>
+
+                      {mappedValue !== undefined ? (
+                        <div className="rounded-lg border border-white/10 bg-ink/40 px-3 py-2 text-sm text-mist/80">
+                          <p className="text-xs uppercase tracking-[0.14em] text-mist/60">Mapped from profile fields</p>
+                          <p className="mt-1 text-white">{mappedValue || 'Not provided yet'}</p>
+                        </div>
+                      ) : (
+                        <textarea
+                          className="input-base min-h-[88px]"
+                          value={requirementDrafts[template.requirementKey] ?? ''}
+                          onChange={(event) =>
+                            setRequirementDrafts((current) => ({
+                              ...current,
+                              [template.requirementKey]: event.target.value,
+                            }))
+                          }
+                          placeholder={`Provide evidence details for ${template.title.toLowerCase()}`}
+                        />
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
           <div className="rounded-2xl border border-white/10 bg-white/5 p-4 text-sm text-mist/80">
             <p className="font-medium text-white">Funding reserve</p>
             <p className="mt-2">Reserve balance: {formatCurrency(reserveBalance, 'USD')}</p>
@@ -1378,14 +1525,42 @@ export function BusinessDashboardPage() {
           </div>
 
           <div className="grid gap-4 md:grid-cols-[1fr_auto]">
+            <label className="grid gap-2 text-sm text-mist/80 md:col-span-2">
+              <span>P2P merchant for payment</span>
+              <select
+                className="input-base"
+                value={selectedMerchantPaymentAccountId}
+                onChange={(event) => setSelectedMerchantPaymentAccountId(event.target.value)}
+                aria-label="Select available P2P merchant payment account"
+              >
+                <option value="">Choose an available P2P merchant</option>
+                {merchantPaymentAccounts.map((account) => (
+                  <option key={account.id} value={account.id}>
+                    {account.merchantName} ({account.merchantCode}) · {account.currency} · {account.accountName}
+                  </option>
+                ))}
+              </select>
+            </label>
             <label className="grid gap-2 text-sm text-mist/80">
               <span>Deposit amount</span>
               <input className="input-base" type="number" value={depositAmount} onChange={(event) => setDepositAmount(event.target.value)} />
             </label>
             <div className="flex items-end">
-              <Button onClick={handleDepositFunds}>Deposit funds</Button>
+              <Button onClick={handleDepositFunds} disabled={!selectedMerchantPaymentAccount || isLoadingMerchantPaymentAccounts}>
+                Deposit funds
+              </Button>
             </div>
           </div>
+
+          <p className="text-xs text-mist/70">
+            {isLoadingMerchantPaymentAccounts
+              ? 'Loading available P2P merchant payment accounts...'
+              : merchantPaymentAccounts.length === 0
+                ? 'No approved P2P merchant payment accounts are currently available.'
+                : selectedMerchantPaymentAccount
+                  ? `Selected merchant account: ${selectedMerchantPaymentAccount.label}`
+                  : 'Select a merchant account to continue with reserve funding.'}
+          </p>
 
           <div className="grid gap-3 md:grid-cols-3">
             <div className="rounded-2xl border border-white/10 bg-white/5 p-4">

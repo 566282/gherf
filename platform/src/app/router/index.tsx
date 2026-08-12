@@ -90,6 +90,7 @@ import { ClassroomCatalogPage } from '@/features/admin/pages/ClassroomCatalogPag
 import { ClassroomProvidersPage } from '@/features/admin/pages/ClassroomProvidersPage';
 import { ClassroomFraudReviewPage } from '@/features/admin/pages/ClassroomFraudReviewPage';
 import { ClassroomAnalyticsPage } from '@/features/admin/pages/ClassroomAnalyticsPage';
+import { ClassroomCourseBuilderPage } from '@/features/admin/pages/ClassroomCourseBuilderPage';
 
 // Super Admin pages
 import { AdminPanelPage } from '@/features/admin/pages/AdminPanelPage';
@@ -227,7 +228,6 @@ const routes: RouteObject[] = [
       { path: 'campaigns/new', element: <CampaignEditorPage /> },
       { path: 'campaigns/:id/edit', element: <CampaignEditorPage /> },
       { path: 'submissions/:campaignId', element: <SubmissionReviewPage /> },
-      { path: 'gamification', element: <GamificationAdminPage /> },
       { path: 'communications', element: <CommunicationSystemPage /> },
       { path: 'analytics', element: <AnalyticsReportingPage /> },
     ],
@@ -308,6 +308,14 @@ const routes: RouteObject[] = [
         element: (
           <ClassroomRouteGate scope="admin">
             <ClassroomAnalyticsPage />
+          </ClassroomRouteGate>
+        ),
+      },
+      {
+        path: 'classroom-course-builder',
+        element: (
+          <ClassroomRouteGate scope="admin">
+            <ClassroomCourseBuilderPage />
           </ClassroomRouteGate>
         ),
       },

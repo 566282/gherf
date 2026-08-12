@@ -1,4 +1,4 @@
-import { listCampaigns } from '@/services/api/campaigns';
+import { listCampaignsScoped } from '@/services/api/campaigns';
 import { supabase } from '@/services/supabase/client';
 
 export type BusinessDashboardWindow = '7d' | '30d' | '90d';
@@ -291,19 +291,6 @@ export async function getBusinessDashboardMetrics(window: BusinessDashboardWindo
     }
   }
 
-  if (!business) {
-    const anyBusinessQuery = await supabase
-      .from('businesses')
-      .select('id,owner_id,name,website,status')
-      .order('updated_at', { ascending: false })
-      .limit(1)
-      .maybeSingle<BusinessRow>();
-
-    if (!anyBusinessQuery.error && anyBusinessQuery.data) {
-      business = anyBusinessQuery.data;
-    }
-  }
-
   let contactEmail = userEmail;
 
   if (business?.owner_id) {
@@ -389,8 +376,7 @@ export async function getBusinessDashboardMetrics(window: BusinessDashboardWindo
     }
   }
 
-  const campaigns = await listCampaigns();
-  const businessCampaigns = business ? campaigns.filter((campaign) => campaign.businessId === business.id) : campaigns;
+  const businessCampaigns = business?.id ? await listCampaignsScoped({ businessId: business.id }) : [];
   const campaignIds = businessCampaigns.map((campaign) => campaign.id);
 
   const [tasksQuery, submissionsQuery, rewardsQuery] = await Promise.all([

@@ -922,7 +922,7 @@ async function listVisibleCampaignIds(): Promise<string[]> {
   const { data, error } = await supabase
     .from('campaigns')
     .select('id')
-    .in('status', ['draft', 'scheduled', 'active']);
+    .in('status', ['scheduled', 'active']);
 
   if (error) throw error;
   return (data ?? []).map((row) => row.id);

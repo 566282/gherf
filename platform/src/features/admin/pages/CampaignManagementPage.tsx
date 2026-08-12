@@ -3,14 +3,20 @@ import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
+import { useAuth } from '@/app/providers/AuthProvider';
 import {
   campaignTypeOptions,
   createCampaignCategory,
   createCampaignType,
+  deleteCampaign,
+  getCampaignDeletionWorkflow,
   listCampaignCategories,
   listCampaigns,
+  listCampaignsScoped,
   listCampaignTypes,
+  requestCampaignDeletion,
 } from '@/services/api/campaigns';
+import { getMyBusinessOnboardingState } from '@/services/api/businessVerification';
 import type { CampaignVerificationMethod } from '@/types';
 
 function formatMoney(amount: number, currency: string) {
@@ -44,9 +50,11 @@ function formatType(value: string) {
 }
 
 export function CampaignManagementPage() {
+  const { profile } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const campaignBasePath = location.pathname.startsWith('/admin') ? '/admin' : '/business';
+  const isAdminView = campaignBasePath === '/admin';
   const [campaignTypeDraft, setCampaignTypeDraft] = useState({
     slug: '',
     label: '',
@@ -59,10 +67,22 @@ export function CampaignManagementPage() {
     name: '',
     description: '',
   });
+  const [isInventoryCollapsed, setIsInventoryCollapsed] = useState(false);
+  const [isTrashCollapsed, setIsTrashCollapsed] = useState(true);
+  const [deletingCampaignId, setDeletingCampaignId] = useState<string | null>(null);
+  const [requestingDeletionCampaignId, setRequestingDeletionCampaignId] = useState<string | null>(null);
+  const { data: onboardingState } = useQuery({
+    queryKey: ['my-business-onboarding-state', profile?.id],
+    queryFn: getMyBusinessOnboardingState,
+    enabled: !isAdminView && Boolean(profile?.id),
+    staleTime: 60000,
+  });
+  const scopedBusinessId = isAdminView ? null : onboardingState?.businessId ?? null;
 
   const { data: campaigns = [], isLoading, error, refetch } = useQuery({
-    queryKey: ['business-campaigns'],
-    queryFn: listCampaigns,
+    queryKey: ['business-campaigns', campaignBasePath, scopedBusinessId],
+    queryFn: () => (isAdminView ? listCampaigns() : scopedBusinessId ? listCampaignsScoped({ businessId: scopedBusinessId }) : Promise.resolve([])),
+    enabled: isAdminView || Boolean(profile?.id),
   });
 
   const { data: campaignTypes = [], refetch: refetchCampaignTypes } = useQuery({
@@ -97,8 +117,38 @@ export function CampaignManagementPage() {
     },
   });
 
+  const deleteCampaignMutation = useMutation({
+    mutationFn: deleteCampaign,
+    onSuccess: () => {
+      void refetch();
+    },
+    onSettled: () => {
+      setDeletingCampaignId(null);
+    },
+  });
+
+  const requestDeletionMutation = useMutation({
+    mutationFn: (campaignId: string) => {
+      const campaign = campaigns.find((item) => item.id === campaignId);
+      if (!campaign) {
+        throw new Error('Campaign not found.');
+      }
+
+      return requestCampaignDeletion(campaign);
+    },
+    onSuccess: () => {
+      void refetch();
+      setIsTrashCollapsed(false);
+    },
+    onSettled: () => {
+      setRequestingDeletionCampaignId(null);
+    },
+  });
+
   const availableCampaignTypes = campaignTypes.length ? campaignTypes : campaignTypeOptions;
   const firstCampaignType = availableCampaignTypes[0]?.value ?? 'custom_tasks';
+  const activeInventoryCampaigns = campaigns.filter((campaign) => campaign.status !== 'archived');
+  const trashedCampaigns = campaigns.filter((campaign) => campaign.status === 'archived');
 
   const totalBudget = campaigns.reduce((sum, campaign) => sum + campaign.budget, 0);
   const activeCampaigns = campaigns.filter((campaign) => campaign.status === 'active').length;
@@ -282,14 +332,24 @@ export function CampaignManagementPage() {
             <h2 className="text-2xl font-bold text-white">Campaign inventory</h2>
             <p className="text-sm text-mist">Review the active data model and jump straight into editing.</p>
           </div>
-          <p className="text-sm text-mist">
-            {campaigns.length} campaigns loaded{error ? ' · unable to refresh from Supabase' : ''}
-          </p>
+          <div className="flex items-center gap-3">
+            <p className="text-sm text-mist">
+              {activeInventoryCampaigns.length} campaigns loaded{error ? ' · unable to refresh from Supabase' : ''}
+            </p>
+            <Button
+              variant="ghost"
+              type="button"
+              onClick={() => setIsInventoryCollapsed((current) => !current)}
+              aria-expanded={!isInventoryCollapsed}
+            >
+              {isInventoryCollapsed ? 'Expand' : 'Collapse'}
+            </Button>
+          </div>
         </div>
 
-        {isLoading ? (
+        {!isInventoryCollapsed && isLoading ? (
           <p className="text-mist">Loading campaigns...</p>
-        ) : campaigns.length === 0 ? (
+        ) : !isInventoryCollapsed && activeInventoryCampaigns.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-white/10 bg-white/5 p-8 text-center">
             <p className="text-lg font-semibold text-white">No campaigns yet</p>
             <p className="mt-2 text-sm text-mist">Create the first campaign and define its dynamic engine config.</p>
@@ -297,7 +357,7 @@ export function CampaignManagementPage() {
               Create campaign
             </Button>
           </div>
-        ) : (
+        ) : !isInventoryCollapsed ? (
           <div className="overflow-x-auto">
             <table className="min-w-full divide-y divide-white/10">
               <thead>
@@ -312,7 +372,7 @@ export function CampaignManagementPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/5">
-                {campaigns.map((campaign) => (
+                {activeInventoryCampaigns.map((campaign) => (
                   <tr key={campaign.id} className="align-top">
                     <td className="px-4 py-4">
                       <p className="font-semibold text-white">{campaign.title}</p>
@@ -338,15 +398,157 @@ export function CampaignManagementPage() {
                       <span className={statusStyle(campaign.status)}>{campaign.status}</span>
                     </td>
                     <td className="px-4 py-4 text-right">
-                      <Button variant="ghost" onClick={() => navigate(`${campaignBasePath}/campaigns/${campaign.id}/edit`)}>
-                        Edit
-                      </Button>
+                      <div className="flex justify-end gap-2">
+                        <Button variant="ghost" onClick={() => navigate(`${campaignBasePath}/campaigns/${campaign.id}/edit`)}>
+                          Edit
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          type="button"
+                          disabled={requestDeletionMutation.isPending && requestingDeletionCampaignId === campaign.id}
+                          onClick={() => {
+                            if (!window.confirm(`Move campaign \"${campaign.title}\" to trash? Admin approval is required before permanent deletion.`)) {
+                              return;
+                            }
+                            setRequestingDeletionCampaignId(campaign.id);
+                            requestDeletionMutation.mutate(campaign.id);
+                          }}
+                        >
+                          {requestDeletionMutation.isPending && requestingDeletionCampaignId === campaign.id ? 'Moving...' : 'Move to trash'}
+                        </Button>
+                      </div>
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
+        ) : (
+          <p className="text-sm text-mist">Campaign inventory is collapsed.</p>
+        )}
+      </Card>
+
+      <Card className="space-y-4 overflow-hidden">
+        <div className="flex flex-col gap-2 md:flex-row md:items-end md:justify-between">
+          <div>
+            <h2 className="text-2xl font-bold text-white">Trash folder</h2>
+            <p className="text-sm text-mist">
+              {isAdminView
+                ? 'Review archived campaigns and approve permanent deletion to remove them from the database.'
+                : 'Campaigns moved to trash stay here until an admin approves permanent deletion.'}
+            </p>
+          </div>
+          <div className="flex items-center gap-3">
+            <p className="text-sm text-mist">{trashedCampaigns.length} in trash</p>
+            <Button
+              variant="ghost"
+              type="button"
+              onClick={() => setIsTrashCollapsed((current) => !current)}
+              aria-expanded={!isTrashCollapsed}
+            >
+              {isTrashCollapsed ? 'Expand' : 'Collapse'}
+            </Button>
+          </div>
+        </div>
+
+        {!isTrashCollapsed && isLoading ? (
+          <p className="text-mist">Loading trash folder...</p>
+        ) : !isTrashCollapsed && trashedCampaigns.length === 0 ? (
+          <p className="rounded-2xl border border-dashed border-white/10 bg-white/5 p-6 text-sm text-mist">Trash folder is empty.</p>
+        ) : !isTrashCollapsed ? (
+          <div className="overflow-x-auto">
+            <table className="min-w-full divide-y divide-white/10">
+              <thead>
+                <tr className="text-left text-xs uppercase tracking-[0.2em] text-mist">
+                  <th className="px-4 py-3">Campaign</th>
+                  <th className="px-4 py-3">Type</th>
+                  <th className="px-4 py-3">Budget</th>
+                  <th className="px-4 py-3">Updated</th>
+                  <th className="px-4 py-3 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-white/5">
+                {trashedCampaigns.map((campaign) => {
+                  const deletionWorkflow = getCampaignDeletionWorkflow(campaign);
+
+                  return (
+                  <tr key={campaign.id} className="align-top">
+                    <td className="px-4 py-4">
+                      <p className="font-semibold text-white">{campaign.title}</p>
+                      <p className="mt-1 max-w-md text-sm text-mist">{campaign.description || campaign.instructions}</p>
+                      <p className="mt-2 text-xs text-mist/80">
+                        {isAdminView
+                          ? 'Archived campaign. Approve delete to permanently remove it from the database.'
+                          : deletionWorkflow.requested
+                            ? deletionWorkflow.approved
+                              ? `Deletion approved${deletionWorkflow.approvedAt ? ` on ${formatDate(deletionWorkflow.approvedAt)}` : ''}.`
+                              : 'Deletion request pending admin approval.'
+                            : 'Archived campaign. Request deletion to start approval workflow.'}
+                      </p>
+                    </td>
+                    <td className="px-4 py-4 text-sm text-mist">{formatType(campaign.campaignType)}</td>
+                    <td className="px-4 py-4 text-sm text-white">{formatMoney(campaign.budget, campaign.budgetCurrency || 'USD')}</td>
+                    <td className="px-4 py-4 text-sm text-mist">{formatDate(campaign.updatedAt)}</td>
+                    <td className="px-4 py-4 text-right">
+                      {isAdminView ? (
+                        <Button
+                          variant="ghost"
+                          type="button"
+                          disabled={deleteCampaignMutation.isPending && deletingCampaignId === campaign.id}
+                          onClick={() => {
+                            if (!window.confirm(`Approve delete for campaign \"${campaign.title}\"? This permanently removes it from the database and cannot be undone.`)) {
+                              return;
+                            }
+                            setDeletingCampaignId(campaign.id);
+                            deleteCampaignMutation.mutate(campaign.id);
+                          }}
+                        >
+                          {deleteCampaignMutation.isPending && deletingCampaignId === campaign.id ? 'Deleting...' : 'Approve delete'}
+                        </Button>
+                      ) : (
+                        deletionWorkflow.approved ? (
+                          <Button
+                            variant="ghost"
+                            type="button"
+                            disabled={deleteCampaignMutation.isPending && deletingCampaignId === campaign.id}
+                            onClick={() => {
+                              if (!window.confirm(`Permanently delete campaign \"${campaign.title}\"? This action cannot be undone.`)) {
+                                return;
+                              }
+                              setDeletingCampaignId(campaign.id);
+                              deleteCampaignMutation.mutate(campaign.id);
+                            }}
+                          >
+                            {deleteCampaignMutation.isPending && deletingCampaignId === campaign.id ? 'Deleting...' : 'Delete permanently'}
+                          </Button>
+                        ) : deletionWorkflow.requested ? (
+                          <span className="text-xs text-mist">Awaiting admin approval</span>
+                        ) : (
+                          <Button
+                            variant="ghost"
+                            type="button"
+                            disabled={requestDeletionMutation.isPending && requestingDeletionCampaignId === campaign.id}
+                            onClick={() => {
+                              if (!window.confirm(`Request deletion for campaign \"${campaign.title}\"? It will stay in trash until admin approval.`)) {
+                                return;
+                              }
+                              setRequestingDeletionCampaignId(campaign.id);
+                              requestDeletionMutation.mutate(campaign.id);
+                            }}
+                          >
+                            {requestDeletionMutation.isPending && requestingDeletionCampaignId === campaign.id ? 'Requesting...' : 'Request deletion'}
+                          </Button>
+                        )
+                      )}
+                    </td>
+                  </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <p className="text-sm text-mist">Trash folder is collapsed.</p>
         )}
       </Card>
     </div>

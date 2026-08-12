@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Badge, EmptyState } from '@/components/ui/DesignSystem';
 import { Card } from '@/components/ui/Card';
-import { listCampaigns } from '@/services/api/campaigns';
+import { listPublicCampaigns } from '@/services/api/campaigns';
 
 function formatMoney(amount: number, currency: string) {
   return new Intl.NumberFormat('en-US', {
@@ -20,7 +20,7 @@ function formatType(value: string) {
 export function CampaignBrowsePage() {
   const { data: campaigns = [], isLoading, error } = useQuery({
     queryKey: ['public-campaigns'],
-    queryFn: listCampaigns,
+    queryFn: listPublicCampaigns,
   });
   const [searchParams] = useSearchParams();
   const query = searchParams.get('q')?.trim() ?? '';

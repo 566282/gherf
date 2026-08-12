@@ -13,6 +13,19 @@ function readable(value: string) {
   return value.replace(/_/g, ' ');
 }
 
+function normalizeExternalUrl(value: string | undefined): string | null {
+  const raw = value?.trim();
+  if (!raw) return null;
+
+  try {
+    const parsed = new URL(raw);
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return null;
+    return parsed.toString();
+  } catch {
+    return null;
+  }
+}
+
 export function CampaignDetailPage(): JSX.Element {
   const { id = '' } = useParams();
   const campaignQuery = useQuery({ queryKey: ['campaign', id], queryFn: () => getCampaign(id), enabled: Boolean(id) });
@@ -24,6 +37,7 @@ export function CampaignDetailPage(): JSX.Element {
 
   const campaign = campaignQuery.data;
   const tasks = tasksQuery.data ?? [];
+  const landingUrl = normalizeExternalUrl(campaign.landingUrl);
 
   return (
     <div className="grid gap-6 p-6">
@@ -41,6 +55,23 @@ export function CampaignDetailPage(): JSX.Element {
           <div className="rounded-xl border border-border bg-background p-4"><p className="text-xs text-muted">Completions</p><p className="mt-1 font-semibold text-foreground">{campaign.currentParticipants} / {campaign.engineConfig.completionLimit}</p></div>
           <div className="rounded-xl border border-border bg-background p-4"><p className="text-xs text-muted">Schedule</p><p className="mt-1 font-semibold text-foreground">{new Date(campaign.startDate).toLocaleDateString()} – {new Date(campaign.endDate).toLocaleDateString()}</p></div>
           <div className="rounded-xl border border-border bg-background p-4"><p className="text-xs text-muted">Verification</p><p className="mt-1 font-semibold capitalize text-foreground">{readable(campaign.engineConfig.verificationMethod)}</p></div>
+        </div>
+        <div className="mt-6 flex flex-wrap items-center gap-3">
+          {landingUrl ? (
+            <a
+              href={landingUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-full bg-accent px-4 py-2 text-sm font-semibold text-accent-foreground transition hover:bg-accent-strong"
+            >
+              Start campaign
+            </a>
+          ) : (
+            <span className="rounded-full border border-border bg-background px-4 py-2 text-sm text-muted">Start link unavailable</span>
+          )}
+          <Link to="/app/tasks" className="rounded-full border border-border bg-background px-4 py-2 text-sm text-foreground transition hover:border-accent/40 hover:text-accent">
+            Open task center
+          </Link>
         </div>
       </Card>
 

@@ -19,6 +19,7 @@ const campaignsState = vi.hoisted(() => ({
 
 const merchantState = vi.hoisted(() => ({
   getMerchantProfileByUserId: vi.fn(),
+  listActiveMerchantPaymentAccounts: vi.fn(),
   listMerchantAnalytics: vi.fn(),
   getMerchantWalletAccounts: vi.fn(),
   listMerchantAssignedOrders: vi.fn(),
@@ -52,6 +53,7 @@ vi.mock('@/services/api/communications', () => ({
 }));
 
 vi.mock('@/services/api/p2pMerchant', () => ({
+  listActiveMerchantPaymentAccounts: merchantState.listActiveMerchantPaymentAccounts,
   getMerchantProfileByUserId: merchantState.getMerchantProfileByUserId,
   listMerchantAnalytics: merchantState.listMerchantAnalytics,
   getMerchantWalletAccounts: merchantState.getMerchantWalletAccounts,
@@ -222,6 +224,23 @@ describe('Phase 18 dashboard behavior', () => {
       { walletType: 'locked', lockedBalance: 300 },
     ]);
 
+    merchantState.listActiveMerchantPaymentAccounts.mockResolvedValue([
+      {
+        id: 'payment-account-1',
+        merchantId: 'merchant-1',
+        merchantCode: 'MRC-1001',
+        merchantName: 'Merchant One',
+        currency: 'USD',
+        countryCode: 'US',
+        provider: 'bank_transfer',
+        bankName: 'First Bank',
+        accountName: 'Merchant One Settlement',
+        accountNumber: '1234567890',
+        label: 'Merchant One settlement account',
+        paymentInstructions: 'Use reference code ORD-001',
+      },
+    ]);
+
     merchantState.listMerchantAssignedOrders.mockResolvedValue(
       Array.from({ length: 11 }, (_, index) => ({
         id: `order-${index + 1}`,
@@ -286,6 +305,24 @@ describe('Phase 18 dashboard behavior', () => {
     await user.click(screen.getByRole('button', { name: 'Show activity diagnostics' }));
     const diagnosticsSection = document.querySelector('#activity-diagnostics');
     expect(diagnosticsSection).not.toHaveClass('hidden');
+  }, 15000);
+
+  it('requires selecting a merchant before deposit funds can proceed', async () => {
+    const user = userEvent.setup();
+    renderBusinessDashboard();
+
+    expect(await screen.findByText('Funding and budget planning')).toBeInTheDocument();
+
+    const depositButton = screen.getByRole('button', { name: 'Deposit funds' });
+    expect(depositButton).toBeDisabled();
+
+    const merchantSelect = screen.getByRole('combobox', { name: 'Select available P2P merchant payment account' });
+    await user.selectOptions(merchantSelect, 'payment-account-1');
+
+    expect(depositButton).toBeEnabled();
+    await user.click(depositButton);
+
+    expect(await screen.findByText(/queued with Merchant One/i)).toBeInTheDocument();
   }, 15000);
 
   it('reveals additional merchant assignments and supports collapsing analytics section', async () => {

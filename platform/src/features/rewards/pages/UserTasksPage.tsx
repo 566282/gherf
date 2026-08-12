@@ -882,6 +882,24 @@ export function UserTasksPage() {
     }
   };
 
+  const providerPanels: Array<{ provider: VideoProvider; title: string; description: string }> = [
+    {
+      provider: 'self_hosted',
+      title: 'Self-hosted + player',
+      description: 'Direct video playback with native anti-seek and focus verification.',
+    },
+    {
+      provider: 'youtube',
+      title: 'YouTube + player',
+      description: 'YouTube embed flow with reward gating and session verification controls.',
+    },
+    {
+      provider: 'vimeo',
+      title: 'Vimeo + player',
+      description: 'Vimeo campaign playback with payout validation and fraud signal checks.',
+    },
+  ];
+
   const providerBadge = campaignLabel(selectedCampaign);
   const completedToday = history.filter((record) => record.campaignId === selectedCampaign.id && record.status === 'claimed' && sameDay(record.completedAt, new Date().toISOString())).length;
 
@@ -1064,54 +1082,8 @@ export function UserTasksPage() {
         </div>
       </Card>
 
-      <div className="grid gap-6 xl:grid-cols-[0.9fr_1.1fr]">
-        <div className="space-y-6">
-          <Card className="border border-white/10 bg-white/5 p-5">
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <p className="text-xs uppercase tracking-[0.24em] text-amber-200/80">Campaign queue</p>
-                <h2 className="mt-2 text-2xl font-semibold text-white">Rewarded video inventory</h2>
-                <p className="mt-2 text-sm text-slate-300">Pick a video to inspect provider support, reward rules, and anti-cheat coverage.</p>
-              </div>
-              <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs text-slate-200">{selectedCampaign.maxViewsPerDay} view/day cap</span>
-            </div>
-
-            <div className="mt-5 space-y-3">
-              {videoCampaigns.map((campaign) => {
-                const isSelected = campaign.id === selectedCampaign.id;
-                const campaignClaimed = claimedCampaignIds.has(campaign.id);
-
-                return (
-                  <button
-                    key={campaign.id}
-                    type="button"
-                    onClick={() => setSelectedCampaignId(campaign.id)}
-                    className={`w-full rounded-3xl border p-4 text-left transition ${
-                      isSelected ? 'border-amber-300/60 bg-amber-500/10 shadow-lg shadow-amber-500/10' : 'border-white/10 bg-white/5 hover:border-white/20 hover:bg-white/10'
-                    }`}
-                  >
-                    <div className="flex items-start justify-between gap-4">
-                      <div>
-                        <p className="text-xs uppercase tracking-[0.24em] text-slate-400">{campaignLabel(campaign)}</p>
-                        <h3 className="mt-2 text-lg font-semibold text-white">{campaign.title}</h3>
-                      </div>
-                      <span className={`rounded-full px-3 py-1 text-xs ${campaignClaimed ? 'bg-emerald-500/15 text-emerald-200' : 'bg-sky-500/15 text-sky-200'}`}>
-                        {campaignClaimed ? 'Unique view rewarded' : 'Available'}
-                      </span>
-                    </div>
-                    <p className="mt-3 text-sm leading-6 text-slate-300">{campaign.description}</p>
-                    <div className="mt-4 grid gap-2 text-sm text-slate-200 sm:grid-cols-3">
-                      <span>Reward: {formatCurrency(campaign.payout)}</span>
-                      <span>Delay: {campaign.rewardDelaySeconds}s</span>
-                      <span>Threshold: {campaign.thresholdPercent}%</span>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          </Card>
-
-          <Card className="border border-white/10 bg-white/5 p-5">
+      <div className="space-y-6">
+        <Card className="border border-white/10 bg-white/5 p-5">
             <p className="text-xs uppercase tracking-[0.24em] text-sky-200/80">Session controls</p>
             <h2 className="mt-2 text-2xl font-semibold text-white">Reward timer and claim flow</h2>
             <p className="mt-2 text-sm text-slate-300">The timer starts only while the session is active, focused, and visible.</p>
@@ -1176,189 +1148,208 @@ export function UserTasksPage() {
               <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs text-slate-200">Frequency: every {selectedCampaign.frequencyMinutes} minutes</span>
               <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs text-slate-200">Provider: {providerBadge}</span>
             </div>
-          </Card>
-        </div>
+        </Card>
 
-        <div className="space-y-6">
-          <Card className="overflow-hidden border border-white/10 bg-white/5 p-0">
-            <div className="border-b border-white/10 p-5">
-              <div className="flex flex-wrap items-center justify-between gap-4">
-                <div>
-                  <p className="text-xs uppercase tracking-[0.24em] text-amber-200/80">Player</p>
-                  <h2 className="mt-2 text-2xl font-semibold text-white">{selectedCampaign.title}</h2>
-                  <p className="mt-2 text-sm text-slate-300">{selectedCampaign.description}</p>
-                </div>
-                <div className="text-right text-sm text-slate-300">
-                  <p>{selectedCampaign.sourceLabel}</p>
-                  <p className="mt-1 text-slate-400">{selectedCampaign.embedHint}</p>
-                </div>
-              </div>
+        <Card className="border border-white/10 bg-white/5 p-5">
+          <div className="flex items-start justify-between gap-4">
+            <div>
+              <p className="text-xs uppercase tracking-[0.24em] text-amber-200/80">Campaign queue</p>
+              <h2 className="mt-2 text-2xl font-semibold text-white">Rewarded video inventory</h2>
+              <p className="mt-2 text-sm text-slate-300">Each provider is grouped in its own collapsed panel with a horizontal player and verification details.</p>
             </div>
+            <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs text-slate-200">{selectedCampaign.maxViewsPerDay} view/day cap</span>
+          </div>
 
-            <div className="grid gap-0 xl:grid-cols-[1.2fr_0.8fr]">
-              <div className="relative bg-black">
-                <div className="aspect-video w-full">
-                  {selectedCampaign.provider === 'self_hosted' ? (
-                    <video
-                      ref={videoRef}
-                      src={selectedCampaign.videoUrl}
-                      className="h-full w-full object-cover"
-                      controls={false}
-                      playsInline
-                      preload="metadata"
-                      onTimeUpdate={handleSelfHostedTimeUpdate}
-                      onSeeking={handleSelfHostedSeeking}
-                      onEnded={handleSelfHostedEnded}
-                      onPlay={() => setSession((current) => (current.status === 'blocked' || current.status === 'claimed' ? current : { ...current, status: 'playing' }))}
-                      onPause={() => setSession((current) => (current.status === 'playing' ? { ...current, status: 'paused', claimMessage: 'Playback paused from the HTML5 player.' } : current))}
-                    />
-                  ) : (
-                    <iframe
-                      title={selectedCampaign.title}
-                      src={buildEmbedUrl(selectedCampaign)}
-                      className="h-full w-full border-0"
-                      allow="autoplay; encrypted-media; picture-in-picture"
-                      allowFullScreen
-                    />
-                  )}
-                </div>
+          <div className="mt-5 space-y-3">
+            {providerPanels.map((panel) => {
+              const campaigns = videoCampaigns.filter((campaign) => campaign.provider === panel.provider);
 
-                <div className="border-t border-white/10 bg-slate-950/80 p-4 text-sm text-slate-300">
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <span>{selectedCampaign.verificationLabel}</span>
-                    <span>{selectedCampaign.antiCheatLabel}</span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="space-y-4 border-l border-white/10 bg-slate-950/50 p-5">
-                <div>
-                  <p className="text-xs uppercase tracking-[0.24em] text-slate-400">Verification stack</p>
-                  <div className="mt-3 space-y-3 text-sm text-slate-300">
-                    <div className="rounded-2xl border border-white/10 bg-white/5 p-3">Reward timer waits {selectedCampaign.rewardDelaySeconds} seconds after verification.</div>
-                    <div className="rounded-2xl border border-white/10 bg-white/5 p-3">Heartbeat verification runs every 15 seconds while the session is active.</div>
-                    <div className="rounded-2xl border border-white/10 bg-white/5 p-3">Unique view verification allows a single paid redemption per campaign.</div>
-                    <div className="rounded-2xl border border-white/10 bg-white/5 p-3">Ad frequency limits repeat impressions before another eligible watch window opens.</div>
-                  </div>
-                </div>
-
-                <div>
-                  <p className="text-xs uppercase tracking-[0.24em] text-slate-400">Anti-cheat telemetry</p>
-                  <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-1">
-                    <div className="rounded-2xl border border-white/10 bg-white/5 p-3">
-                      <p className="text-slate-400">Hidden events</p>
-                      <p className="mt-2 text-2xl font-semibold text-white">{session.hiddenEvents}</p>
-                    </div>
-                    <div className="rounded-2xl border border-white/10 bg-white/5 p-3">
-                      <p className="text-slate-400">Focus losses</p>
-                      <p className="mt-2 text-2xl font-semibold text-white">{session.focusLossCount}</p>
-                    </div>
-                    <div className="rounded-2xl border border-white/10 bg-white/5 p-3">
-                      <p className="text-slate-400">Seek violations</p>
-                      <p className="mt-2 text-2xl font-semibold text-white">{session.seekViolations}</p>
-                    </div>
-                    <div className="rounded-2xl border border-white/10 bg-white/5 p-3">
-                      <p className="text-slate-400">Heartbeats</p>
-                      <p className="mt-2 text-2xl font-semibold text-white">{session.heartbeatCount}</p>
-                    </div>
-                  </div>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={handleClaimReward}
-                  disabled={alreadyClaimed || session.status !== 'verified' || rewardCountdown > 0 || session.antiCheatFlags.length > 0}
-                  className="w-full rounded-2xl bg-emerald-400 px-4 py-3 text-sm font-semibold text-slate-950 transition hover:bg-emerald-300 disabled:cursor-not-allowed disabled:opacity-40"
-                >
-                  {alreadyClaimed
-                    ? 'Reward already claimed'
-                    : session.status === 'verified'
-                      ? rewardCountdown > 0
-                        ? `Unlocks in ${rewardCountdown}s`
-                        : 'Claim reward payout'
-                      : 'Complete verification to claim'}
-                </button>
-
-                <div className="rounded-2xl border border-white/10 bg-black/30 p-4">
-                  <p className="text-xs uppercase tracking-[0.24em] text-slate-400">Current session</p>
-                  <dl className="mt-4 space-y-3 text-sm text-slate-300">
-                    <div className="flex items-center justify-between gap-3">
-                      <dt>Started</dt>
-                      <dd className="text-white">{formatShortTime(session.startedAt)}</dd>
-                    </div>
-                    <div className="flex items-center justify-between gap-3">
-                      <dt>Verified</dt>
-                      <dd className="text-white">{formatShortTime(session.verifiedAt)}</dd>
-                    </div>
-                    <div className="flex items-center justify-between gap-3">
-                      <dt>Watch percentage</dt>
-                      <dd className="text-white">{session.completionPercent}%</dd>
-                    </div>
-                    <div className="flex items-center justify-between gap-3">
-                      <dt>Provider</dt>
-                      <dd className="text-white">{providerBadge}</dd>
-                    </div>
-                  </dl>
-                </div>
-              </div>
-            </div>
-          </Card>
-
-          <Card className="border border-white/10 bg-white/5 p-5">
-            <p className="text-xs uppercase tracking-[0.24em] text-amber-200/80">Audit trail</p>
-            <h2 className="mt-2 text-2xl font-semibold text-white">Reward analytics and session history</h2>
-            <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-              <div className="rounded-2xl border border-white/10 bg-black/20 p-4">
-                <p className="text-slate-400">Total payouts</p>
-                <p className="mt-2 text-2xl font-semibold text-white">{analytics.completedViews}</p>
-              </div>
-              <div className="rounded-2xl border border-white/10 bg-black/20 p-4">
-                <p className="text-slate-400">Unique campaigns</p>
-                <p className="mt-2 text-2xl font-semibold text-white">{analytics.uniqueCampaignCount}</p>
-              </div>
-              <div className="rounded-2xl border border-white/10 bg-black/20 p-4">
-                <p className="text-slate-400">Frequency lock</p>
-                <p className="mt-2 text-2xl font-semibold text-white">{frequencyLockRemaining ? formatDuration(frequencyLockRemaining) : 'Open'}</p>
-              </div>
-              <div className="rounded-2xl border border-white/10 bg-black/20 p-4">
-                <p className="text-slate-400">Today’s views</p>
-                <p className="mt-2 text-2xl font-semibold text-white">{activeCampaignViewsToday}</p>
-              </div>
-            </div>
-
-            <div className="mt-5 space-y-3">
-              {history.length ? (
-                history.map((record) => {
-                  const campaign = videoCampaigns.find((entry) => entry.id === record.campaignId);
-
-                  return (
-                    <div key={record.sessionId} className="rounded-2xl border border-white/10 bg-slate-950/60 p-4">
-                      <div className="flex flex-wrap items-start justify-between gap-4">
-                        <div>
-                          <p className="text-xs uppercase tracking-[0.2em] text-slate-400">{campaign ? campaignLabel(campaign) : record.provider}</p>
-                          <h3 className="mt-1 text-lg font-semibold text-white">{campaign?.title ?? 'Reward session'}</h3>
-                        </div>
-                        <div className="text-right text-sm text-slate-300">
-                          <p>{formatCurrency(record.payout)} payout</p>
-                          <p className="mt-1 text-slate-400">{formatDateTime(record.completedAt)}</p>
-                        </div>
+              return (
+                <details key={panel.provider} className="group rounded-3xl border border-white/10 bg-white/5" open={false}>
+                  <summary className="cursor-pointer list-none rounded-3xl px-4 py-4 transition hover:bg-white/10">
+                    <div className="flex items-center justify-between gap-4">
+                      <div>
+                        <p className="text-xs uppercase tracking-[0.24em] text-slate-400">Provider panel</p>
+                        <h3 className="mt-2 text-lg font-semibold text-white">{panel.title}</h3>
+                        <p className="mt-1 text-sm text-slate-300">{panel.description}</p>
                       </div>
-                      <div className="mt-4 grid gap-2 text-sm text-slate-300 md:grid-cols-3">
-                        <span>Completion: {record.completionPercent}%</span>
-                        <span>Heartbeats: {record.heartbeatCount}</span>
-                        <span>Anti-cheat flags: {record.antiCheatFlags.length}</span>
+                      <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs text-slate-200 group-open:hidden">Collapsed</span>
+                      <span className="hidden rounded-full border border-amber-300/40 bg-amber-500/10 px-3 py-1 text-xs text-amber-100 group-open:inline-flex">Expanded</span>
+                    </div>
+                  </summary>
+
+                  <div className="border-t border-white/10 px-4 pb-4 pt-3">
+                    <div className="space-y-4">
+                      {campaigns.map((campaign) => {
+                        const isSelected = campaign.id === selectedCampaign.id;
+                        const campaignClaimed = claimedCampaignIds.has(campaign.id);
+
+                        return (
+                          <div
+                            key={campaign.id}
+                            className={`rounded-3xl border p-4 transition ${
+                              isSelected ? 'border-amber-300/60 bg-amber-500/10 shadow-lg shadow-amber-500/10' : 'border-white/10 bg-slate-950/40'
+                            }`}
+                          >
+                            <div className="flex flex-wrap items-start justify-between gap-4">
+                              <div>
+                                <p className="text-xs uppercase tracking-[0.24em] text-slate-400">{campaignLabel(campaign)}</p>
+                                <h4 className="mt-2 text-lg font-semibold text-white">{campaign.title}</h4>
+                                <p className="mt-2 text-sm leading-6 text-slate-300">{campaign.description}</p>
+                              </div>
+                              <div className="flex flex-col items-end gap-2">
+                                <span className={`rounded-full px-3 py-1 text-xs ${campaignClaimed ? 'bg-emerald-500/15 text-emerald-200' : 'bg-sky-500/15 text-sky-200'}`}>
+                                  {campaignClaimed ? 'Unique view rewarded' : 'Available'}
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() => setSelectedCampaignId(campaign.id)}
+                                  className={`rounded-full px-3 py-1 text-xs font-medium transition ${
+                                    isSelected
+                                      ? 'border border-amber-300/40 bg-amber-500/10 text-amber-100'
+                                      : 'border border-white/10 bg-white/5 text-slate-100 hover:border-white/20 hover:bg-white/10'
+                                  }`}
+                                >
+                                  {isSelected ? 'Active campaign' : 'Use this campaign'}
+                                </button>
+                              </div>
+                            </div>
+
+                            <div className="mt-4 grid gap-4 xl:grid-cols-[1.2fr_0.8fr]">
+                              <div className="overflow-hidden rounded-2xl border border-white/10 bg-black">
+                                <div className="aspect-video w-full">
+                                  {campaign.provider === 'self_hosted' ? (
+                                    <video
+                                      ref={isSelected ? videoRef : undefined}
+                                      src={campaign.videoUrl}
+                                      className="h-full w-full object-cover"
+                                      controls={false}
+                                      playsInline
+                                      preload="metadata"
+                                      onTimeUpdate={isSelected ? handleSelfHostedTimeUpdate : undefined}
+                                      onSeeking={isSelected ? handleSelfHostedSeeking : undefined}
+                                      onEnded={isSelected ? handleSelfHostedEnded : undefined}
+                                      onPlay={
+                                        isSelected
+                                          ? () =>
+                                              setSession((current) =>
+                                                current.status === 'blocked' || current.status === 'claimed' ? current : { ...current, status: 'playing' },
+                                              )
+                                          : undefined
+                                      }
+                                      onPause={
+                                        isSelected
+                                          ? () =>
+                                              setSession((current) =>
+                                                current.status === 'playing' ? { ...current, status: 'paused', claimMessage: 'Playback paused from the HTML5 player.' } : current,
+                                              )
+                                          : undefined
+                                      }
+                                    />
+                                  ) : (
+                                    <iframe
+                                      title={campaign.title}
+                                      src={buildEmbedUrl(campaign)}
+                                      className="h-full w-full border-0"
+                                      allow="autoplay; encrypted-media; picture-in-picture"
+                                      allowFullScreen
+                                    />
+                                  )}
+                                </div>
+                                <div className="border-t border-white/10 bg-slate-950/80 p-3 text-sm text-slate-300">
+                                  <div className="flex flex-wrap items-center justify-between gap-2">
+                                    <span>{campaign.sourceLabel}</span>
+                                    <span>{campaign.embedHint}</span>
+                                  </div>
+                                </div>
+                              </div>
+
+                              <div className="space-y-3 rounded-2xl border border-white/10 bg-slate-950/60 p-4 text-sm text-slate-300">
+                                <div className="rounded-2xl border border-white/10 bg-white/5 p-3">
+                                  {campaign.verificationLabel}
+                                </div>
+                                <div className="rounded-2xl border border-white/10 bg-white/5 p-3">
+                                  {campaign.antiCheatLabel}
+                                </div>
+                                <div className="grid gap-2 text-slate-200 sm:grid-cols-2">
+                                  <span>Reward: {formatCurrency(campaign.payout)}</span>
+                                  <span>Delay: {campaign.rewardDelaySeconds}s</span>
+                                  <span>Threshold: {campaign.thresholdPercent}%</span>
+                                  <span>Limit: {campaign.maxViewsPerDay}/day</span>
+                                </div>
+                                {!isSelected ? (
+                                  <p className="rounded-xl border border-amber-300/20 bg-amber-500/10 px-3 py-2 text-xs text-amber-100">
+                                    Tracking and claim controls follow the active campaign. Switch to this campaign to run a reward-eligible session.
+                                  </p>
+                                ) : null}
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </details>
+              );
+            })}
+          </div>
+        </Card>
+
+        <Card className="border border-white/10 bg-white/5 p-5">
+          <p className="text-xs uppercase tracking-[0.24em] text-amber-200/80">Audit trail</p>
+          <h2 className="mt-2 text-2xl font-semibold text-white">Reward analytics and session history</h2>
+          <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            <div className="rounded-2xl border border-white/10 bg-black/20 p-4">
+              <p className="text-slate-400">Total payouts</p>
+              <p className="mt-2 text-2xl font-semibold text-white">{analytics.completedViews}</p>
+            </div>
+            <div className="rounded-2xl border border-white/10 bg-black/20 p-4">
+              <p className="text-slate-400">Unique campaigns</p>
+              <p className="mt-2 text-2xl font-semibold text-white">{analytics.uniqueCampaignCount}</p>
+            </div>
+            <div className="rounded-2xl border border-white/10 bg-black/20 p-4">
+              <p className="text-slate-400">Frequency lock</p>
+              <p className="mt-2 text-2xl font-semibold text-white">{frequencyLockRemaining ? formatDuration(frequencyLockRemaining) : 'Open'}</p>
+            </div>
+            <div className="rounded-2xl border border-white/10 bg-black/20 p-4">
+              <p className="text-slate-400">Today’s views</p>
+              <p className="mt-2 text-2xl font-semibold text-white">{activeCampaignViewsToday}</p>
+            </div>
+          </div>
+
+          <div className="mt-5 space-y-3">
+            {history.length ? (
+              history.map((record) => {
+                const campaign = videoCampaigns.find((entry) => entry.id === record.campaignId);
+
+                return (
+                  <div key={record.sessionId} className="rounded-2xl border border-white/10 bg-slate-950/60 p-4">
+                    <div className="flex flex-wrap items-start justify-between gap-4">
+                      <div>
+                        <p className="text-xs uppercase tracking-[0.2em] text-slate-400">{campaign ? campaignLabel(campaign) : record.provider}</p>
+                        <h3 className="mt-1 text-lg font-semibold text-white">{campaign?.title ?? 'Reward session'}</h3>
+                      </div>
+                      <div className="text-right text-sm text-slate-300">
+                        <p>{formatCurrency(record.payout)} payout</p>
+                        <p className="mt-1 text-slate-400">{formatDateTime(record.completedAt)}</p>
                       </div>
                     </div>
-                  );
-                })
-              ) : (
-                <div className="rounded-2xl border border-dashed border-white/10 bg-black/20 p-6 text-sm text-slate-300">
-                  No rewarded video claims have been recorded yet. Start a session to generate a verifiable audit trail.
-                </div>
-              )}
-            </div>
-          </Card>
-        </div>
+                    <div className="mt-4 grid gap-2 text-sm text-slate-300 md:grid-cols-3">
+                      <span>Completion: {record.completionPercent}%</span>
+                      <span>Heartbeats: {record.heartbeatCount}</span>
+                      <span>Anti-cheat flags: {record.antiCheatFlags.length}</span>
+                    </div>
+                  </div>
+                );
+              })
+            ) : (
+              <div className="rounded-2xl border border-dashed border-white/10 bg-black/20 p-6 text-sm text-slate-300">
+                No rewarded video claims have been recorded yet. Start a session to generate a verifiable audit trail.
+              </div>
+            )}
+          </div>
+        </Card>
+
       </div>
     </div>
   );

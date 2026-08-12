@@ -89,4 +89,14 @@ describe('campaign save validation', () => {
     await expect(saveCampaign(form)).rejects.toThrow('A valid business selection is required.');
     expect(mockInsert).not.toHaveBeenCalled();
   });
+
+  it('blocks activating a campaign that fails launch validation', async () => {
+    const form = createDefaultCampaignForm('custom_tasks');
+    form.businessId = '11111111-2222-3333-4444-555555555555';
+    form.status = 'active';
+    form.budget = 0;
+
+    await expect(saveCampaign(form)).rejects.toThrow('Campaign budget must be greater than zero.');
+    expect(mockInsert).not.toHaveBeenCalled();
+  });
 });
