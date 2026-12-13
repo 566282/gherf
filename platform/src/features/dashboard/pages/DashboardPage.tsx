@@ -24,7 +24,6 @@ interface DashboardMetrics {
   referralCount: number;
   referralEarnings: number;
   notificationCount: number;
-  achievementProgress: Array<{ title: string; current: number; total: number }>;
   campaignHistory: Array<{ id: string; title: string; reward: number; status: 'completed' | 'processing' | 'failed'; completedAt: string }>;
   withdrawalRequests: Array<{ id: string; amount: number; method: string; status: 'pending' | 'processing' | 'completed' | 'rejected'; createdAt: string }>;
   supportTickets: Array<{ id: string; subject: string; category: string; priority: string; status: SupportTicket['status']; updatedAt: string }>;
@@ -163,11 +162,6 @@ function mapDashboardData(
     referralCount: profileBalance.rewardHistoryCount ?? 0,
     referralEarnings,
     notificationCount: profileBalance.unreadNotificationsCount,
-    achievementProgress: [
-      { title: 'Wallet updates', current: walletActivity.length, total: 30 },
-      { title: 'Reward entries', current: rewardLedger.length, total: 50 },
-      { title: 'Notifications', current: notifications.length, total: 25 },
-    ],
     campaignHistory: mapCampaignHistory(rewardLedger),
     withdrawalRequests: mapWithdrawalRequests(withdrawalRequests),
     supportTickets: mapSupportTickets(supportTickets),
@@ -523,7 +517,7 @@ export function DashboardPage(): JSX.Element {
         </div>
       </Card>
 
-      <div id="dashboard-insights-panel" className={`grid gap-6 xl:grid-cols-4 ${insightsExpanded ? '' : 'hidden'}`}>
+      <div id="dashboard-insights-panel" className={`grid gap-6 xl:grid-cols-3 ${insightsExpanded ? '' : 'hidden'}`}>
         <Card>
           <div className="flex items-center justify-between">
             <h2 className="text-lg font-semibold text-white">Notifications</h2>
@@ -592,26 +586,6 @@ export function DashboardPage(): JSX.Element {
             >
               Share referral link →
             </Link>
-          </div>
-        </Card>
-
-        <Card>
-          <h2 className="text-lg font-semibold text-white">Achievement progress</h2>
-          <div className="mt-4 space-y-4">
-            {dashboardData.achievementProgress.map((achievement, idx) => (
-              <div key={idx}>
-                <div className="flex items-center justify-between mb-1">
-                  <span className="text-sm text-mist/80">{achievement.title}</span>
-                  <span className="text-xs text-mist/60">{achievement.current}/{achievement.total}</span>
-                </div>
-                <div className="h-1.5 rounded-full bg-white/10">
-                  <div
-                    className="h-1.5 rounded-full bg-gradient-to-r from-mint to-ember"
-                    style={{ width: `${(achievement.current / achievement.total) * 100}%` }}
-                  />
-                </div>
-              </div>
-            ))}
           </div>
         </Card>
       </div>

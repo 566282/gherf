@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/Button';
-import { Card } from '@/components/ui/Card';
+import { AuthShell } from '@/features/auth/components/AuthShell';
 import { requestPasswordReset, resendVerificationEmail } from '@/services/api/auth';
 
 export function ForgotPasswordPage(): JSX.Element {
@@ -34,12 +34,12 @@ export function ForgotPasswordPage(): JSX.Element {
   };
 
   return (
-    <div className="page-transition grid min-h-[70vh] place-items-center px-4 py-12">
-      <Card className="w-full max-w-md border border-white/10 bg-white/5 interactive-card">
-        <p className="text-sm uppercase tracking-[0.24em] text-mint/70">Recovery</p>
-        <h1 className="mt-2 text-2xl font-semibold tracking-tight text-white">Reset password</h1>
-        <p className="mt-2 text-sm text-mist/80">Send a recovery link or resend your verification email.</p>
-        <form onSubmit={handleReset} className="mt-6 space-y-4" noValidate>
+    <AuthShell
+      eyebrow="Recovery"
+      title="Reset password"
+      description="Send a recovery link or resend your verification email."
+    >
+        <form onSubmit={handleReset} className="space-y-4" noValidate>
           <label className="grid gap-2" htmlFor="forgot-email">
             <span className="text-sm text-mist/70">Email address</span>
             <input
@@ -69,7 +69,6 @@ export function ForgotPasswordPage(): JSX.Element {
           </Button>
         </form>
         <p className="mt-4 text-sm text-mist/70"><Link to="/login" className="text-ember/90 transition hover:text-ember">Back to sign in</Link></p>
-      </Card>
-    </div>
+    </AuthShell>
   );
 }

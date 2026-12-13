@@ -67,7 +67,7 @@ describe('promotional reward popup policy', () => {
 
   it('resolves supported promotional surfaces from public routes', () => {
     expect(resolvePromotionalSurface('/')).toBe('home');
-    expect(resolvePromotionalSurface('/signup')).toBe('signup');
+    expect(resolvePromotionalSurface('/signup')).toBeNull();
     expect(resolvePromotionalSurface('/membership-plans')).toBe('membership-plans');
     expect(resolvePromotionalSurface('/dashboard')).toBeNull();
   });

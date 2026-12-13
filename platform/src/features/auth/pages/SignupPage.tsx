@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/Button';
-import { Card } from '@/components/ui/Card';
+import { AuthShell } from '@/features/auth/components/AuthShell';
 import { resendSignupConfirmation, signUp } from '@/services/api/auth';
 import type { AppRole } from '@/types/auth';
 
@@ -138,11 +138,12 @@ export function SignupPage(): JSX.Element {
   };
 
   return (
-    <div className="page-transition grid min-h-[70vh] place-items-center px-4 py-12">
-      <Card className="w-full max-w-xl border border-white/10 bg-white/5 interactive-card">
-        <p className="text-sm uppercase tracking-[0.24em] text-mint/70">Onboarding</p>
-        <h1 className="mt-2 text-2xl font-semibold tracking-tight text-white">Create account</h1>
-        <p className="mt-2 text-sm text-mist/80">Email signup, optional referral tracking, and role-based onboarding.</p>
+    <AuthShell
+      eyebrow="Onboarding"
+      title="Create account"
+      description="Email signup, optional referral tracking, and role-based onboarding."
+      size="lg"
+    >
         {successMessage && registeredEmail && registeredRole ? (
           <div className="mt-6 space-y-5" aria-live="polite">
             <div className="rounded-2xl border border-success/30 bg-success/10 p-4">
@@ -284,7 +285,6 @@ export function SignupPage(): JSX.Element {
         </form>
         )}
         <p className="mt-4 text-sm text-mist/70">Already have an account? <Link to="/login" className="text-ember/90 transition hover:text-ember">Sign in</Link></p>
-      </Card>
-    </div>
+    </AuthShell>
   );
 }

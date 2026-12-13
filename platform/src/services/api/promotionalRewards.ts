@@ -418,10 +418,6 @@ export function resolvePromotionalSurface(pathname: string): PromotionalSurface 
     return 'home';
   }
 
-  if (normalized === '/signup') {
-    return 'signup';
-  }
-
   if (normalized === '/membership-plans' || normalized === '/membership') {
     return 'membership-plans';
   }

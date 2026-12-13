@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/Button';
-import { Card } from '@/components/ui/Card';
+import { AuthShell } from '@/features/auth/components/AuthShell';
 import { updatePassword } from '@/services/api/auth';
 
 export function ResetPasswordPage(): JSX.Element {
@@ -53,12 +53,12 @@ export function ResetPasswordPage(): JSX.Element {
   };
 
   return (
-    <div className="page-transition grid min-h-[70vh] place-items-center px-4 py-12">
-      <Card className="w-full max-w-md border border-white/10 bg-white/5 interactive-card">
-        <p className="text-sm uppercase tracking-[0.24em] text-mint/70">Recovery</p>
-        <h1 className="mt-2 text-2xl font-semibold tracking-tight text-white">Choose a new password</h1>
-        <p className="mt-2 text-sm text-mist/80">Finish account recovery by setting a new password.</p>
-        <form onSubmit={handleSubmit} className="mt-6 space-y-4" noValidate>
+    <AuthShell
+      eyebrow="Recovery"
+      title="Choose a new password"
+      description="Finish account recovery by setting a new password."
+    >
+        <form onSubmit={handleSubmit} className="space-y-4" noValidate>
           <label className="grid gap-2" htmlFor="reset-password">
             <span className="text-sm text-mist/70">New password</span>
             <input
@@ -99,7 +99,6 @@ export function ResetPasswordPage(): JSX.Element {
           {successMessage ? <p className="form-success" role="status">{successMessage}</p> : null}
           <Button type="submit" fullWidth disabled={isSubmitting}>{isSubmitting ? 'Updating...' : 'Update password'}</Button>
         </form>
-      </Card>
-    </div>
+    </AuthShell>
   );
 }

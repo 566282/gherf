@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/Button';
-import { Card } from '@/components/ui/Card';
+import { AuthShell } from '@/features/auth/components/AuthShell';
 import {
   getCurrentProfile,
   getCurrentProfileForPostLogin,
@@ -134,33 +134,51 @@ export function LoginPage(): JSX.Element {
     }
   };
 
-  return (
-    <div className="page-transition grid min-h-[70vh] place-items-center px-4 py-12">
-      <Card className="w-full max-w-md border border-white/10 bg-white/5 interactive-card">
-        <p className="text-sm uppercase tracking-[0.24em] text-mint/70">Authentication</p>
-        <h1 className="mt-2 text-2xl font-semibold tracking-tight text-white">Sign in</h1>
-        <p className="mt-2 text-sm text-mist/80">Use email, social login, or phone OTP to access Go4Wealth.</p>
+  const onTabKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') {
+      return;
+    }
 
-        <div className="mt-6 grid grid-cols-2 gap-2 rounded-xl border border-white/10 bg-white/5 p-1 text-sm" aria-label="Login method">
+    event.preventDefault();
+    const nextMode = loginMode === 'password' ? 'phone' : 'password';
+    setLoginMode(nextMode);
+    document.getElementById(`login-tab-${nextMode}`)?.focus();
+  };
+
+  return (
+    <AuthShell
+      eyebrow="Authentication"
+      title="Sign in"
+      description="Use email, social login, or phone OTP to access Go4Wealth."
+    >
+        <div role="tablist" aria-label="Login method" onKeyDown={onTabKeyDown} className="grid grid-cols-2 gap-2 rounded-xl border border-border bg-surface-elevated p-1 text-sm">
           <button
             type="button"
-            aria-pressed={loginMode === 'password'}
-            className={`rounded-lg px-3 py-2 transition ${loginMode === 'password' ? 'bg-mint/20 text-white' : 'text-mist/80 hover:bg-white/10'}`}
+            role="tab"
+            id="login-tab-password"
+            aria-selected={loginMode === 'password'}
+            aria-controls="login-panel-password"
+            tabIndex={loginMode === 'password' ? 0 : -1}
+            className={`rounded-lg px-3 py-2 transition ${loginMode === 'password' ? 'bg-accent-soft text-accent' : 'text-muted hover:bg-surface'}`}
             onClick={() => setLoginMode('password')}
           >
             Password login
           </button>
           <button
             type="button"
-            aria-pressed={loginMode === 'phone'}
-            className={`rounded-lg px-3 py-2 transition ${loginMode === 'phone' ? 'bg-mint/20 text-white' : 'text-mist/80 hover:bg-white/10'}`}
+            role="tab"
+            id="login-tab-phone"
+            aria-selected={loginMode === 'phone'}
+            aria-controls="login-panel-phone"
+            tabIndex={loginMode === 'phone' ? 0 : -1}
+            className={`rounded-lg px-3 py-2 transition ${loginMode === 'phone' ? 'bg-accent-soft text-accent' : 'text-muted hover:bg-surface'}`}
             onClick={() => setLoginMode('phone')}
           >
             Phone OTP
           </button>
         </div>
 
-        {loginMode === 'password' ? <form onSubmit={(event) => { void onSubmit(event); }} className="mt-6 space-y-4" noValidate>
+        {loginMode === 'password' ? <form role="tabpanel" id="login-panel-password" aria-labelledby="login-tab-password" onSubmit={(event) => { void onSubmit(event); }} className="mt-6 space-y-4" noValidate>
           <label className="grid gap-2" htmlFor="login-email">
             <span className="text-sm text-mist/70">Email address</span>
             <input
@@ -202,7 +220,7 @@ export function LoginPage(): JSX.Element {
           {error ? <p className="form-error" role="alert">{error}</p> : null}
           {successMessage ? <p className="form-success" role="status">{successMessage}</p> : null}
           <Button type="submit" fullWidth disabled={isSubmitting}>{isSubmitting ? 'Signing in...' : 'Sign in'}</Button>
-        </form> : <div className="mt-6 space-y-4">
+        </form> : <div role="tabpanel" id="login-panel-phone" aria-labelledby="login-tab-phone" className="mt-6 space-y-4">
           <label className="grid gap-2" htmlFor="login-phone">
             <span className="text-sm text-mist/70">Phone (E.164)</span>
             <input
@@ -256,7 +274,6 @@ export function LoginPage(): JSX.Element {
             <Link to="/forgot-password" className="transition hover:text-ember">Forgot password?</Link>
           </div>
         </div>
-      </Card>
-    </div>
+    </AuthShell>
   );
 }
