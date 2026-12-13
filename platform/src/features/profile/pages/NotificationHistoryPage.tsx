@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { Card } from '@/components/ui/Card';
 import { useAuth } from '@/app/providers/AuthProvider';
 import { listNotifications, markNotificationAsRead, markNotificationsAsRead } from '@/services/api/auth';
@@ -16,6 +16,8 @@ function formatTime(time: string): string {
 
 export function NotificationHistoryPage(): JSX.Element {
   const { profile, refreshProfile } = useAuth();
+  const location = useLocation();
+  const profilePath = location.pathname.startsWith('/business') ? '/business/profile' : '/app/profile';
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [filter, setFilter] = useState<'all' | 'unread' | 'read'>('all');
   const [query, setQuery] = useState('');
@@ -160,7 +162,7 @@ export function NotificationHistoryPage(): JSX.Element {
               {option.charAt(0).toUpperCase() + option.slice(1)}
             </button>
           ))}
-          <Link to="/app/profile" className="rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm text-white transition hover:border-mint/30 hover:bg-mint/10">
+          <Link to={profilePath} className="rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm text-white transition hover:border-mint/30 hover:bg-mint/10">
             Back to profile
           </Link>
           </div>

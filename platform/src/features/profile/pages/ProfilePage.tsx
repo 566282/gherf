@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { Card } from '@/components/ui/Card';
 import { formatCurrency } from '@/lib/auth';
 import { useAuth } from '@/app/providers/AuthProvider';
@@ -23,6 +23,7 @@ import type { DeviceSession, MfaFactor, NotificationItem, RewardLedgerItem, Wall
 
 export function ProfilePage(): JSX.Element {
   const { profile, refreshProfile } = useAuth();
+  const location = useLocation();
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [rewards, setRewards] = useState<RewardLedgerItem[]>([]);
   const [walletActivity, setWalletActivity] = useState<WalletActivity[]>([]);
@@ -77,6 +78,7 @@ export function ProfilePage(): JSX.Element {
   const multiplierPricing = evaluateMultiplierPricing(profile.levelTier);
   // Advertisers and campaign managers cannot open the /app earner routes.
   const isEarner = profile.role === 'registered_user' || profile.role === 'moderator' || profile.role === 'guest';
+  const shellBase = location.pathname.startsWith('/business') ? '/business' : '/app';
 
   const handleSave = async () => {
     setSaving(true);
@@ -208,7 +210,7 @@ export function ProfilePage(): JSX.Element {
                 <Link to="/app/wallet" className="rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm text-white transition hover:border-mint/30 hover:bg-mint/10">
                   Open wallet
                 </Link>
-                <Link to="/app/notifications" className="rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm text-white transition hover:border-mint/30 hover:bg-mint/10">
+                <Link to={`${shellBase}/notifications`} className="rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm text-white transition hover:border-mint/30 hover:bg-mint/10">
                   View notifications
                 </Link>
                 <Link to="/app/tasks" className="rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm text-white transition hover:border-mint/30 hover:bg-mint/10">
@@ -301,7 +303,7 @@ export function ProfilePage(): JSX.Element {
         <Card>
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-xl font-semibold">Notifications</h2>
-            {isEarner ? <Link to="/app/notifications" className="text-sm text-ember/90 hover:text-ember">Open inbox →</Link> : null}
+            <Link to={`${shellBase}/notifications`} className="text-sm text-ember/90 hover:text-ember">Open inbox →</Link>
           </div>
           <ul className="mt-4 space-y-3 text-sm text-mist/80">
             {notifications.length ? notifications.map((item) => <li key={item.id} className="rounded-xl border border-white/10 bg-white/5 p-3"><p className="font-medium text-white">{item.title}</p><p>{item.message}</p></li>) : <li>No notifications yet.</li>}

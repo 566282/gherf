@@ -225,6 +225,7 @@ const routes: RouteObject[] = [
     children: [
       { index: true, element: <BusinessDashboardPage /> },
       { path: 'profile', element: <ProfilePage /> },
+      { path: 'notifications', element: <NotificationHistoryPage /> },
       { path: 'campaigns', element: <CampaignManagementPage /> },
       { path: 'campaigns/new', element: <CampaignEditorPage /> },
       { path: 'campaigns/:id/edit', element: <CampaignEditorPage /> },

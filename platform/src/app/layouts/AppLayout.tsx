@@ -62,6 +62,7 @@ export function AppLayout({ children }: PropsWithChildren): JSX.Element {
     ? { label: 'New campaign', path: '/business/campaigns/new' }
     : { label: 'Continue tasks', path: '/app/tasks' };
   const profilePath = isBusinessShell ? '/business/profile' : '/app/profile';
+  const notificationsPath = isBusinessShell ? '/business/notifications' : '/app/notifications';
 
   const activeNavItems = useMemo(
     () =>
@@ -84,16 +85,12 @@ export function AppLayout({ children }: PropsWithChildren): JSX.Element {
     setMobileDrawerOpen(false);
   };
 
-  const bottomNavItems = isBusinessShell
-    ? [
-        { label: 'Home', path: shellBase, emoji: '⌂' },
-        { label: 'Campaigns', path: `${shellBase}/campaigns`, emoji: '⌁' },
-        { label: 'Profile', path: '/business/profile', emoji: '☺' },
-        { label: 'Home', path: shellBase, emoji: '⌂' },
-        { label: 'Campaigns', path: `${shellBase}/campaigns`, emoji: '⌁' },
-        { label: 'Notifications', path: `${shellBase}/notifications`, emoji: '◌' },
-        { label: 'Profile', path: '/app/profile', emoji: '☺' },
-      ];
+  const bottomNavItems = [
+    { label: 'Home', path: shellBase, emoji: '⌂' },
+    { label: 'Campaigns', path: `${shellBase}/campaigns`, emoji: '⌁' },
+    { label: 'Notifications', path: notificationsPath, emoji: '◌' },
+    { label: 'Profile', path: profilePath, emoji: '☺' },
+  ];
 
   useEffect(() => {
     if (!profile || isBusinessShell) {
@@ -266,11 +263,9 @@ export function AppLayout({ children }: PropsWithChildren): JSX.Element {
                     <Link to="/help-center" className="block rounded-2xl border border-border px-3 py-2 text-sm text-foreground transition hover:border-accent/40 hover:text-accent">
                       Open help center
                     </Link>
-                    {!isBusinessShell ? (
-                      <Link to="/app/notifications" className="block rounded-2xl border border-border px-3 py-2 text-sm text-foreground transition hover:border-accent/40 hover:text-accent">
-                        View all notifications
-                      </Link>
-                    ) : null}
+                    <Link to={notificationsPath} className="block rounded-2xl border border-border px-3 py-2 text-sm text-foreground transition hover:border-accent/40 hover:text-accent">
+                      View all notifications
+                    </Link>
                   </div>
                 </div>
               </details>
@@ -403,7 +398,9 @@ export function AppLayout({ children }: PropsWithChildren): JSX.Element {
       <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/92 px-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] pt-2 backdrop-blur-xl sm:px-3 lg:hidden">
         <div className="mx-auto flex max-w-7xl items-center gap-1 sm:gap-2">
           {bottomNavItems.map((item) => {
-            const active = location.pathname === item.path || location.pathname.startsWith(`${item.path}/`);
+            const active =
+              location.pathname === item.path ||
+              (item.path !== shellBase && location.pathname.startsWith(`${item.path}/`));
 
             return (
               <Link
