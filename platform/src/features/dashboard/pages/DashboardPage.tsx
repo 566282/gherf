@@ -24,8 +24,6 @@ interface DashboardMetrics {
   referralCount: number;
   referralEarnings: number;
   notificationCount: number;
-  dailyGoalProgress: number;
-  campaignRecommendations: Array<{ id: string; title: string; reward: number; type: string }>;
   achievementProgress: Array<{ title: string; current: number; total: number }>;
   campaignHistory: Array<{ id: string; title: string; reward: number; status: 'completed' | 'processing' | 'failed'; completedAt: string }>;
   withdrawalRequests: Array<{ id: string; amount: number; method: string; status: 'pending' | 'processing' | 'completed' | 'rejected'; createdAt: string }>;
@@ -165,12 +163,6 @@ function mapDashboardData(
     referralCount: profileBalance.rewardHistoryCount ?? 0,
     referralEarnings,
     notificationCount: profileBalance.unreadNotificationsCount,
-    dailyGoalProgress: Math.min(100, Math.max(0, completedTasks * 4)),
-    campaignRecommendations: [
-      { id: 'wallet-recent', title: 'Recent wallet activity', reward: Math.max(1, Math.round(earnings || 1)), type: 'live_supabase_data' },
-      { id: 'wallet-withdrawals', title: 'Withdrawal review', reward: Math.max(1, Math.round(withdrawalRequests.length || 1)), type: 'live_supabase_data' },
-      { id: 'wallet-ledger', title: 'Reward ledger', reward: Math.max(1, Math.round(rewardLedger.length || 1)), type: 'live_supabase_data' },
-    ],
     achievementProgress: [
       { title: 'Wallet updates', current: walletActivity.length, total: 30 },
       { title: 'Reward entries', current: rewardLedger.length, total: 50 },
@@ -258,7 +250,6 @@ export function DashboardPage(): JSX.Element {
   const [activityFilter, setActivityFilter] = useState<'all' | 'earn' | 'task' | 'referral'>('all');
   const [activityQuery, setActivityQuery] = useState('');
   const [visibleActivityCount, setVisibleActivityCount] = useState(ACTIVITY_BATCH_SIZE);
-  const [quickShortcutsExpanded, setQuickShortcutsExpanded] = useState(false);
   const [insightsExpanded, setInsightsExpanded] = useState(false);
 
   const filteredActivities = useMemo(() => {
@@ -390,7 +381,7 @@ export function DashboardPage(): JSX.Element {
         <Link to="/app/gamification" className="group block h-full">
           <Card className="h-full border border-white/10 bg-white/5 transition group-hover:border-mint/30 group-hover:bg-mint/10">
             <p className="text-xs uppercase tracking-[0.2em] text-mint/70">Gamification</p>
-            <p className="mt-2 text-2xl font-bold text-white">{dashboardData.achievementProgress.length}</p>
+            <p className="mt-2 text-2xl font-bold text-white">Level {profile.levelTier}</p>
             <p className="mt-3 text-sm text-ember/90 transition group-hover:text-ember">View achievements →</p>
           </Card>
         </Link>
@@ -403,50 +394,12 @@ export function DashboardPage(): JSX.Element {
         </Link>
       </div>
 
-      <Card>
-        <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-          <div>
-            <p className="text-xs uppercase tracking-[0.24em] text-mint/70">Quick shortcuts</p>
-            <h2 className="mt-2 text-lg font-semibold text-white">Jump into the main user flows</h2>
-            <p className="mt-1 text-sm text-mist/70">Use these direct links to move from overview into the screens users act on most.</p>
-          </div>
-          <button
-            type="button"
-            aria-expanded={quickShortcutsExpanded}
-            aria-controls="dashboard-quick-shortcuts"
-            onClick={() => setQuickShortcutsExpanded((current) => !current)}
-            className="rounded-full border border-white/10 px-3 py-1.5 text-sm text-mist transition hover:border-mint/30 hover:text-mint"
-          >
-            {quickShortcutsExpanded ? 'Collapse' : 'Expand'}
-          </button>
-        </div>
-        {quickShortcutsExpanded ? (
-          <div id="dashboard-quick-shortcuts" className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <Link to="/app/profile" className="rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white transition hover:border-mint/30 hover:bg-mint/10">
-              Open profile
-            </Link>
-            <Link to="/app/orders" className="rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white transition hover:border-mint/30 hover:bg-mint/10">
-              Open orders
-            </Link>
-            <Link to="/app/wallet" className="rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white transition hover:border-mint/30 hover:bg-mint/10">
-              Open wallet
-            </Link>
-            <Link to="/app/tasks" className="rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white transition hover:border-mint/30 hover:bg-mint/10">
-              Open tasks
-            </Link>
-            <Link to="/app/gamification" className="rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white transition hover:border-mint/30 hover:bg-mint/10">
-              Open leaderboard
-            </Link>
-          </div>
-        ) : null}
-      </Card>
-
       {/* Key metrics row */}
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-5">
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         <Card>
-          <p className="text-xs uppercase tracking-[0.2em] text-mint/70">Current earnings</p>
+          <p className="text-xs uppercase tracking-[0.2em] text-mint/70">Lifetime earnings</p>
           <p className="mt-2 text-3xl font-bold text-white">{formatCurrency(dashboardData.currentEarnings)}</p>
-          <p className="mt-1 text-xs text-mist/70">In this session</p>
+          <p className="mt-1 text-xs text-mist/70">All wallet credits</p>
         </Card>
         <Card>
           <p className="text-xs uppercase tracking-[0.2em] text-mint/70">Pending rewards</p>
@@ -454,9 +407,9 @@ export function DashboardPage(): JSX.Element {
           <p className="mt-1 text-xs text-mist/70">Awaiting approval</p>
         </Card>
         <Card>
-          <p className="text-xs uppercase tracking-[0.2em] text-mint/70">Completed tasks</p>
+          <p className="text-xs uppercase tracking-[0.2em] text-mint/70">Tasks completed</p>
           <p className="mt-2 text-3xl font-bold text-white">{dashboardData.completedTasks}</p>
-          <p className="mt-1 text-xs text-mist/70">This month</p>
+          <p className="mt-1 text-xs text-mist/70">Approved and claimed rewards</p>
         </Card>
         <Card>
           <p className="text-xs uppercase tracking-[0.2em] text-mint/70">Wallet balance</p>
@@ -465,16 +418,6 @@ export function DashboardPage(): JSX.Element {
             View details →
           </Link>
         </Card>
-        <Card>
-          <p className="text-xs uppercase tracking-[0.2em] text-mint/70">Daily goal</p>
-          <p className="mt-2 text-3xl font-bold text-white">{dashboardData.dailyGoalProgress}%</p>
-          <div className="mt-2 h-1 rounded-full bg-white/10">
-            <div
-              className="h-1 rounded-full bg-gradient-to-r from-mint to-ember"
-              style={{ width: `${dashboardData.dailyGoalProgress}%` }}
-            />
-          </div>
-        </Card>
       </div>
 
       <div className="grid gap-6 xl:grid-cols-3">
@@ -482,7 +425,7 @@ export function DashboardPage(): JSX.Element {
           <div className="flex items-center justify-between gap-3">
             <div>
               <h2 className="text-lg font-semibold text-white">{supportLabel}</h2>
-              <p className="text-sm text-mist/70">Live support tickets from Supabase.</p>
+              <p className="text-sm text-mist/70">Your latest support replies.</p>
             </div>
             <Link to="/help-center" className="text-sm text-ember/90 hover:text-ember">Help center →</Link>
           </div>
@@ -673,8 +616,8 @@ export function DashboardPage(): JSX.Element {
         </Card>
       </div>
 
-      {/* Recent activity and campaign recommendations */}
-      <div className="grid gap-6 xl:grid-cols-2">
+      {/* Recent activity */}
+      <div className="grid gap-6">
         <Card>
           <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
             <div>
@@ -775,30 +718,6 @@ export function DashboardPage(): JSX.Element {
               ) : null}
             </div>
           </div>
-        </Card>
-
-        <Card>
-          <h2 className="text-lg font-semibold text-white">Campaign recommendations</h2>
-          <div className="mt-4 space-y-3">
-            {dashboardData.campaignRecommendations.map((campaign) => (
-              <Link
-                key={campaign.id}
-                to={`/app/campaigns/${campaign.id}`}
-                className="flex items-center justify-between rounded-lg border border-white/10 bg-white/5 p-3 transition hover:border-mint/40 hover:bg-mint/10"
-              >
-                <div>
-                  <p className="text-sm font-medium text-white">{campaign.title}</p>
-                  <p className="text-xs text-mist/70">{campaign.type.replace(/_/g, ' ')}</p>
-                </div>
-                <span className="rounded-full bg-mint/20 px-2 py-1 text-xs font-medium text-mint">
-                  +{formatCurrency(campaign.reward)}
-                </span>
-              </Link>
-            ))}
-          </div>
-          <Link to="/app/campaigns" className="mt-4 inline-block text-sm text-ember/90 hover:text-ember transition">
-            Browse all campaigns →
-          </Link>
         </Card>
       </div>
     </div>
