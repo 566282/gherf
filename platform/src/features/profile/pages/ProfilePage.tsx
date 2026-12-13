@@ -75,6 +75,8 @@ export function ProfilePage(): JSX.Element {
     feePaid: true,
   });
   const multiplierPricing = evaluateMultiplierPricing(profile.levelTier);
+  // Advertisers and campaign managers cannot open the /app earner routes.
+  const isEarner = profile.role === 'registered_user' || profile.role === 'moderator' || profile.role === 'guest';
 
   const handleSave = async () => {
     setSaving(true);
@@ -201,23 +203,25 @@ export function ProfilePage(): JSX.Element {
             <p className="text-sm uppercase tracking-[0.24em] text-mint/70">Account</p>
             <h1 className="mt-2 text-3xl font-semibold tracking-tight text-white">{profile.fullName ?? 'Unnamed user'}</h1>
             <p className="mt-2 text-mist/80">{profile.email}</p>
-            <div className="mt-4 flex flex-wrap gap-3">
-              <Link to="/app/wallet" className="rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm text-white transition hover:border-mint/30 hover:bg-mint/10">
-                Open wallet
-              </Link>
-              <Link to="/app/notifications" className="rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm text-white transition hover:border-mint/30 hover:bg-mint/10">
-                View notifications
-              </Link>
-              <Link to="/app/tasks" className="rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm text-white transition hover:border-mint/30 hover:bg-mint/10">
-                Resume tasks
-              </Link>
-              <Link to="/app/onboarding" className="rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm text-white transition hover:border-mint/30 hover:bg-mint/10">
-                Task onboarding
-              </Link>
-              <Link to="/app/gamification" className="rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm text-white transition hover:border-mint/30 hover:bg-mint/10">
-                View leaderboard
-              </Link>
-            </div>
+            {isEarner ? (
+              <div className="mt-4 flex flex-wrap gap-3">
+                <Link to="/app/wallet" className="rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm text-white transition hover:border-mint/30 hover:bg-mint/10">
+                  Open wallet
+                </Link>
+                <Link to="/app/notifications" className="rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm text-white transition hover:border-mint/30 hover:bg-mint/10">
+                  View notifications
+                </Link>
+                <Link to="/app/tasks" className="rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm text-white transition hover:border-mint/30 hover:bg-mint/10">
+                  Resume tasks
+                </Link>
+                <Link to="/app/onboarding" className="rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm text-white transition hover:border-mint/30 hover:bg-mint/10">
+                  Task onboarding
+                </Link>
+                <Link to="/app/gamification" className="rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm text-white transition hover:border-mint/30 hover:bg-mint/10">
+                  View leaderboard
+                </Link>
+              </div>
+            ) : null}
           </div>
           <div className="grid gap-2 text-sm text-mist/80">
             <span>Referral code: {profile.referralCode}</span>
@@ -297,7 +301,7 @@ export function ProfilePage(): JSX.Element {
         <Card>
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-xl font-semibold">Notifications</h2>
-            <Link to="/app/notifications" className="text-sm text-ember/90 hover:text-ember">Open inbox →</Link>
+            {isEarner ? <Link to="/app/notifications" className="text-sm text-ember/90 hover:text-ember">Open inbox →</Link> : null}
           </div>
           <ul className="mt-4 space-y-3 text-sm text-mist/80">
             {notifications.length ? notifications.map((item) => <li key={item.id} className="rounded-xl border border-white/10 bg-white/5 p-3"><p className="font-medium text-white">{item.title}</p><p>{item.message}</p></li>) : <li>No notifications yet.</li>}
@@ -309,7 +313,7 @@ export function ProfilePage(): JSX.Element {
             {rewards.length ? rewards.map((item) => <li key={item.id} className="rounded-xl border border-white/10 bg-white/5 p-3"><p className="font-medium text-white">{item.action}</p><p>{formatCurrency(item.amount, item.currency)}</p></li>) : <li>No reward activity yet.</li>}
           </ul>
           <div className="mt-4 flex flex-wrap gap-3">
-            <Link to="/app/wallet" className="text-sm text-ember/90 hover:text-ember">Review wallet activity →</Link>
+            {isEarner ? <Link to="/app/wallet" className="text-sm text-ember/90 hover:text-ember">Review wallet activity →</Link> : null}
             <Link to="/help-center" className="text-sm text-ember/90 hover:text-ember">Open support center →</Link>
           </div>
         </Card>
@@ -320,10 +324,12 @@ export function ProfilePage(): JSX.Element {
         <ul className="mt-4 space-y-3 text-sm text-mist/80">
           {walletActivity.length ? walletActivity.map((item) => <li key={item.id} className="flex items-center justify-between rounded-xl border border-white/10 bg-white/5 p-3"><span>{item.note ?? 'Wallet update'}</span><span>{formatCurrency(item.amount)} · {formatCurrency(item.balanceAfter)}</span></li>) : <li>No wallet transactions yet.</li>}
         </ul>
-        <div className="mt-4 flex flex-wrap gap-3">
-          <Link to="/app/wallet" className="text-sm text-ember/90 hover:text-ember">Open wallet →</Link>
-          <Link to="/app/tasks" className="text-sm text-ember/90 hover:text-ember">Resume tasks →</Link>
-        </div>
+        {isEarner ? (
+          <div className="mt-4 flex flex-wrap gap-3">
+            <Link to="/app/wallet" className="text-sm text-ember/90 hover:text-ember">Open wallet →</Link>
+            <Link to="/app/tasks" className="text-sm text-ember/90 hover:text-ember">Resume tasks →</Link>
+          </div>
+        ) : null}
       </Card>
 
       <Card>

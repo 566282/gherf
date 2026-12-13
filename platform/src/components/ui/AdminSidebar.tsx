@@ -5,13 +5,15 @@ import { usePermissions } from '@/hooks/useAuth';
 interface AdminSidebarProps {
   open: boolean;
   onToggle?: () => void;
+  mobileOpen?: boolean;
+  onClose?: () => void;
 }
 
 type MenuItem =
   | { label: string; path: string; hash?: undefined; adminOnly?: boolean }
   | { label: string; path: string; hash: string; adminOnly?: boolean };
 
-export function AdminSidebar({ open, onToggle }: AdminSidebarProps) {
+export function AdminSidebar({ open, onToggle, mobileOpen = false, onClose }: AdminSidebarProps) {
   const location = useLocation();
   const permissions = usePermissions();
 
@@ -70,33 +72,34 @@ export function AdminSidebar({ open, onToggle }: AdminSidebarProps) {
   ];
 
   const visibleMenuItems = menuItems.filter((item) => !item.adminOnly || permissions.isAdmin);
+  // The phone drawer always shows full labels, even if the desktop sidebar is collapsed.
+  const showLabels = open || mobileOpen;
 
   return (
     <aside
+      id="admin-sidebar"
       aria-label="Admin navigation"
       className={clsx(
-        'admin-sidebar',
-        !open && 'admin-sidebar-collapsed',
-        'flex flex-col overflow-y-auto border-r border-border bg-surface/80 transition-all duration-300',
+        'fixed inset-y-0 left-0 z-40 flex w-72 shrink-0 flex-col overflow-y-auto overscroll-contain border-r border-border bg-surface transition-transform duration-300',
+        'lg:static lg:z-auto lg:w-auto lg:translate-x-0 lg:visible lg:bg-surface/80',
+        mobileOpen ? 'translate-x-0' : 'invisible -translate-x-full',
       )}
     >
       <div className="flex items-center justify-between p-4">
-        <span className="text-xl font-bold text-accent" aria-hidden={!open || undefined}>
-          {open ? 'Admin' : 'A'}
-        </span>
+        <span className="text-xl font-bold text-accent">{showLabels ? 'Admin' : 'A'}</span>
         {onToggle && (
           <button
             type="button"
             onClick={onToggle}
             aria-label={open ? 'Collapse sidebar' : 'Expand sidebar'}
-            className="ml-auto rounded text-accent transition hover:text-success focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            className="ml-auto hidden rounded text-accent transition hover:text-success focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent lg:inline-block"
           >
             {open ? '←' : '→'}
           </button>
         )}
       </div>
 
-      <nav aria-label="Admin" className="space-y-1 px-2 py-4">
+      <nav aria-label="Admin" className="safe-area-bottom space-y-1 px-2 py-4">
         {visibleMenuItems.map((item) => {
           const active = item.hash
             ? location.pathname === item.path && location.hash === `#${item.hash}`
@@ -107,7 +110,8 @@ export function AdminSidebar({ open, onToggle }: AdminSidebarProps) {
             <Link
               key={item.hash ? `${item.path}#${item.hash}` : item.path}
               to={to}
-              aria-label={!open ? item.label : undefined}
+              onClick={onClose}
+              aria-label={!showLabels ? item.label : undefined}
               aria-current={active ? 'page' : undefined}
               className={clsx(
                 'block rounded-lg px-4 py-3 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent',
@@ -116,7 +120,7 @@ export function AdminSidebar({ open, onToggle }: AdminSidebarProps) {
                   : 'text-foreground hover:bg-accent-soft hover:text-accent',
               )}
             >
-              {open ? item.label : <span aria-hidden="true">{item.label.charAt(0)}</span>}
+              {showLabels ? item.label : <span aria-hidden="true">{item.label.charAt(0)}</span>}
             </Link>
           );
         })}

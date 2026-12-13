@@ -28,7 +28,7 @@ const appNavItems: NavItem[] = [
 const businessNavItems: NavItem[] = [
   { label: 'Dashboard', path: '/business', description: 'Growth overview' },
   { label: 'Campaigns', path: '/business/campaigns', description: 'Manage launches' },
-  { label: 'Profile', path: '/app/profile', description: 'Account settings' },
+  { label: 'Profile', path: '/business/profile', description: 'Account settings' },
 ];
 
 function getInitials(name?: string | null): string {
@@ -61,6 +61,7 @@ export function AppLayout({ children }: PropsWithChildren): JSX.Element {
   const primaryAction = isBusinessShell
     ? { label: 'New campaign', path: '/business/campaigns/new' }
     : { label: 'Continue tasks', path: '/app/tasks' };
+  const profilePath = isBusinessShell ? '/business/profile' : '/app/profile';
 
   const activeNavItems = useMemo(
     () =>
@@ -87,9 +88,7 @@ export function AppLayout({ children }: PropsWithChildren): JSX.Element {
     ? [
         { label: 'Home', path: shellBase, emoji: '⌂' },
         { label: 'Campaigns', path: `${shellBase}/campaigns`, emoji: '⌁' },
-        { label: 'Profile', path: '/app/profile', emoji: '☺' },
-      ]
-    : [
+        { label: 'Profile', path: '/business/profile', emoji: '☺' },
         { label: 'Home', path: shellBase, emoji: '⌂' },
         { label: 'Campaigns', path: `${shellBase}/campaigns`, emoji: '⌁' },
         { label: 'Notifications', path: `${shellBase}/notifications`, emoji: '◌' },
@@ -267,9 +266,11 @@ export function AppLayout({ children }: PropsWithChildren): JSX.Element {
                     <Link to="/help-center" className="block rounded-2xl border border-border px-3 py-2 text-sm text-foreground transition hover:border-accent/40 hover:text-accent">
                       Open help center
                     </Link>
-                    <Link to="/app/notifications" className="block rounded-2xl border border-border px-3 py-2 text-sm text-foreground transition hover:border-accent/40 hover:text-accent">
-                      View all notifications
-                    </Link>
+                    {!isBusinessShell ? (
+                      <Link to="/app/notifications" className="block rounded-2xl border border-border px-3 py-2 text-sm text-foreground transition hover:border-accent/40 hover:text-accent">
+                        View all notifications
+                      </Link>
+                    ) : null}
                   </div>
                 </div>
               </details>
@@ -288,7 +289,7 @@ export function AppLayout({ children }: PropsWithChildren): JSX.Element {
                   <p className="mt-2 text-sm font-medium text-foreground">{profileName}</p>
                   <p className="text-sm text-muted">{roleLabel}</p>
                   <div className="mt-4 grid gap-2">
-                    <Link to="/app/profile" className="rounded-2xl border border-border px-3 py-2 text-sm text-foreground transition hover:border-accent/40 hover:text-accent">
+                    <Link to={profilePath} className="rounded-2xl border border-border px-3 py-2 text-sm text-foreground transition hover:border-accent/40 hover:text-accent">
                       View profile
                     </Link>
                     <Link to={primaryAction.path} className="rounded-2xl border border-border px-3 py-2 text-sm text-foreground transition hover:border-accent/40 hover:text-accent">
