@@ -67,7 +67,7 @@ export function SupportTicketsPage(): JSX.Element {
   }), [tickets]);
 
   return (
-    <div className="page-transition space-y-6 p-6">
+    <div className="page-transition space-y-6">
       <Card className="border border-border bg-surface-elevated">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div>

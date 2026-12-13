@@ -226,7 +226,7 @@ export function CommunicationSystemPage(): JSX.Element {
   };
 
   return (
-    <div className="page-transition space-y-6 p-6">
+    <div className="page-transition space-y-6">
       {isLoading ? (
         <>
           <Card className="space-y-4">

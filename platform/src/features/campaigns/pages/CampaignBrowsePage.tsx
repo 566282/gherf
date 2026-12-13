@@ -43,7 +43,7 @@ export function CampaignBrowsePage() {
   const hasQuery = Boolean(query);
 
   return (
-    <div className="grid gap-6 p-6">
+    <div className="grid gap-6">
       <Card className="border border-border bg-surface/80">
         <p className="text-sm uppercase tracking-[0.24em] text-accent/80">Campaigns</p>
         <h1 className="mt-2 text-3xl font-semibold tracking-tight text-foreground">Browse campaigns</h1>

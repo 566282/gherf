@@ -15,7 +15,7 @@ export function CertificateVerificationPage(): JSX.Element {
   });
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
+    <div className="mx-auto max-w-3xl space-y-6 px-4 py-8 sm:px-6">
       <header className="space-y-2">
         <p className="text-xs uppercase tracking-[0.2em] text-muted">Public certificate verification</p>
         <h1 className="text-3xl font-semibold text-foreground">Verify a classroom certificate</h1>

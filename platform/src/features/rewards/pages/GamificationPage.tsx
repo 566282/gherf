@@ -398,7 +398,7 @@ export function GamificationPage() {
 
   if (isLoadingConfig) {
     return (
-      <div className="space-y-6 p-6">
+      <div className="space-y-6">
         <Skeleton className="h-56" />
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
           <Skeleton className="h-32" />
@@ -416,13 +416,13 @@ export function GamificationPage() {
 
   if (!profile) {
     return (
-      <div className="space-y-6 p-6">
+      <div className="space-y-6">
         <Card className="interactive-card">
-          <p className="text-sm uppercase tracking-[0.24em] text-mint">Gamification</p>
+          <p className="text-sm uppercase tracking-[0.24em] text-success">Gamification</p>
           <h1 className="mt-2 text-3xl font-bold text-foreground">Engagement systems</h1>
           <p className="mt-2 text-mist/80">Sign in to view daily login rewards, streaks, XP, and seasonal missions.</p>
           <div className="mt-4">
-            <Link to="/login" className="text-sm text-ember hover:underline">
+            <Link to="/login" className="text-sm text-accent hover:underline">
               Sign in to continue
             </Link>
           </div>
@@ -432,10 +432,10 @@ export function GamificationPage() {
   }
 
   return (
-    <div className="page-transition space-y-6 p-6">
+    <div className="page-transition space-y-6">
       <Card className="space-y-4 border border-foreground/10 bg-foreground/5">
         <div>
-          <p className="text-sm uppercase tracking-[0.24em] text-mint/70">Promotional wheel</p>
+          <p className="text-sm uppercase tracking-[0.24em] text-success/70">Promotional wheel</p>
           <h2 className="mt-2 text-2xl font-semibold text-foreground">Server-verified onboarding spin</h2>
           <p className="text-sm text-mist/75">Outcomes are generated server-side and can be reserved into the Reward Vault unlock flow.</p>
         </div>
@@ -468,9 +468,9 @@ export function GamificationPage() {
         {showConfetti ? <ConfettiBurst /> : null}
         <div className="relative flex flex-col gap-6 xl:flex-row xl:items-end xl:justify-between">
           <div className="max-w-3xl space-y-4">
-            <p className="text-sm uppercase tracking-[0.35em] text-ember/80">Gamification hub</p>
-            <h1 className="text-4xl font-bold text-foreground md:text-5xl">Daily login, streaks, XP, and rewards</h1>
-            <p className="text-base text-mist/80">
+            <p className="text-sm uppercase tracking-[0.35em] text-accent/80">Gamification hub</p>
+            <h1 className="text-4xl font-bold text-[hsl(210_40%_96%)] md:text-5xl">Daily login, streaks, XP, and rewards</h1>
+            <p className="text-base text-[hsl(210_40%_96%/0.8)]">
               {config.seasonName} is tuned around {config.seasonTheme.toLowerCase()}. Claim bonuses, climb levels, unlock achievements,
               and use your spins before the reset window.
             </p>
@@ -478,20 +478,20 @@ export function GamificationPage() {
 
           <div className="grid gap-3 sm:grid-cols-2 xl:w-[28rem] xl:grid-cols-2">
             <div className="rounded-2xl border border-foreground/10 bg-foreground/[0.04] p-4 shadow-soft">
-              <p className="text-sm text-mist/60">Current level</p>
-              <p className="mt-2 text-3xl font-bold text-foreground"><AnimatedCounter value={currentLevel} /></p>
+              <p className="text-sm text-[hsl(210_40%_96%/0.6)]">Current level</p>
+              <p className="mt-2 text-3xl font-bold text-[hsl(210_40%_96%)]"><AnimatedCounter value={currentLevel} /></p>
             </div>
             <div className="rounded-2xl border border-foreground/10 bg-foreground/[0.04] p-4 shadow-soft">
-              <p className="text-sm text-mist/60">XP to next level</p>
-              <p className="mt-2 text-3xl font-bold text-foreground"><AnimatedCounter value={config.xpPerLevel - xpIntoLevel} /></p>
+              <p className="text-sm text-[hsl(210_40%_96%/0.6)]">XP to next level</p>
+              <p className="mt-2 text-3xl font-bold text-[hsl(210_40%_96%)]"><AnimatedCounter value={config.xpPerLevel - xpIntoLevel} /></p>
             </div>
             <div className="rounded-2xl border border-foreground/10 bg-foreground/[0.04] p-4 shadow-soft">
-              <p className="text-sm text-mist/60">Streak</p>
-              <p className="mt-2 text-3xl font-bold text-foreground"><AnimatedCounter value={state.streak} /> days</p>
+              <p className="text-sm text-[hsl(210_40%_96%/0.6)]">Streak</p>
+              <p className="mt-2 text-3xl font-bold text-[hsl(210_40%_96%)]"><AnimatedCounter value={state.streak} /> days</p>
             </div>
             <div className="rounded-2xl border border-foreground/10 bg-foreground/[0.04] p-4 shadow-soft">
-              <p className="text-sm text-mist/60">Daily spins</p>
-              <p className="mt-2 text-3xl font-bold text-foreground"><AnimatedCounter value={state.spinTokens} /></p>
+              <p className="text-sm text-[hsl(210_40%_96%/0.6)]">Daily spins</p>
+              <p className="mt-2 text-3xl font-bold text-[hsl(210_40%_96%)]"><AnimatedCounter value={state.spinTokens} /></p>
             </div>
           </div>
         </div>
@@ -513,7 +513,7 @@ export function GamificationPage() {
 
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         <Card className="interactive-card">
-          <p className="text-sm uppercase tracking-[0.2em] text-mint/70">XP progress</p>
+          <p className="text-sm uppercase tracking-[0.2em] text-success/70">XP progress</p>
           <p className="mt-3 text-3xl font-bold text-foreground">{state.xp} XP</p>
           <div className="mt-4 flex items-center gap-4">
             <div className="flex h-16 w-16 items-center justify-center rounded-full" style={{ background: `conic-gradient(hsl(var(--color-ember)) ${xpProgress}%, rgba(255,255,255,0.12) ${xpProgress}% 100%)` }}>
@@ -530,17 +530,17 @@ export function GamificationPage() {
           </div>
         </Card>
         <Card className="interactive-card">
-          <p className="text-sm uppercase tracking-[0.2em] text-mint/70">Achievements</p>
+          <p className="text-sm uppercase tracking-[0.2em] text-success/70">Achievements</p>
           <p className="mt-3 text-3xl font-bold text-foreground">{unlockedAchievements}/{state.achievements.length}</p>
           <p className="mt-2 text-sm text-mist/70">Milestones unlocked this season.</p>
         </Card>
         <Card className="interactive-card">
-          <p className="text-sm uppercase tracking-[0.2em] text-mint/70">Leaderboard rank</p>
+          <p className="text-sm uppercase tracking-[0.2em] text-success/70">Leaderboard rank</p>
           <p className="mt-3 text-3xl font-bold text-foreground">#{userRank}</p>
           <p className="mt-2 text-sm text-mist/70">Compared against active seasonal players.</p>
         </Card>
         <Card className="interactive-card">
-          <p className="text-sm uppercase tracking-[0.2em] text-mint/70">Live modules</p>
+          <p className="text-sm uppercase tracking-[0.2em] text-success/70">Live modules</p>
           <p className="mt-3 text-3xl font-bold text-foreground"><AnimatedCounter value={enabledModules} /></p>
           <p className="mt-2 text-sm text-mist/70">Admin-enabled systems currently active.</p>
           <p className="mt-2 text-xs uppercase tracking-[0.2em] text-mist/50">Coverage {moduleCoverage}% | {daysRemaining} days left</p>
@@ -551,7 +551,7 @@ export function GamificationPage() {
         <Card className="interactive-card">
           <div className="flex items-center justify-between gap-3">
             <div>
-              <p className="text-sm uppercase tracking-[0.24em] text-mint/70">Engagement loop</p>
+              <p className="text-sm uppercase tracking-[0.24em] text-success/70">Engagement loop</p>
               <h2 className="mt-2 text-2xl font-semibold text-foreground">Daily login, streaks, and missions</h2>
             </div>
             <div className="rounded-xl border border-foreground/10 bg-foreground/5 px-4 py-2 text-sm text-mist/80 shadow-soft">
@@ -574,7 +574,7 @@ export function GamificationPage() {
               <p className="text-sm text-mist/60">Daily task plan</p>
               <p className="mt-2 text-xl font-semibold text-foreground">{effectiveDailyTaskPlan.title}</p>
               <p className="mt-1 text-sm text-mist/70">{effectiveDailyTaskPlan.description}</p>
-              <p className="mt-1 text-xs uppercase tracking-[0.2em] text-mint/70">Tailored for {profile?.levelLabel ?? 'Starter'} members</p>
+              <p className="mt-1 text-xs uppercase tracking-[0.2em] text-success/70">Tailored for {profile?.levelLabel ?? 'Starter'} members</p>
               <div className="mt-3 flex flex-wrap gap-2 text-xs text-mist/80">
                 <span className="rounded-full border border-foreground/10 bg-foreground/5 px-3 py-1">Mode: {effectiveDailyTaskPlan.mode}</span>
                 <span className="rounded-full border border-foreground/10 bg-foreground/5 px-3 py-1">Reward: {effectiveDailyTaskPlan.rewardLabel}</span>
@@ -651,7 +651,7 @@ export function GamificationPage() {
 
         <div className="space-y-6">
           <Card className="interactive-card">
-            <p className="text-sm uppercase tracking-[0.24em] text-mint/70">Lucky wheel and mystery rewards</p>
+            <p className="text-sm uppercase tracking-[0.24em] text-success/70">Lucky wheel and mystery rewards</p>
             <h2 className="mt-2 text-2xl font-semibold text-foreground">Chance-based bonuses</h2>
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
               <div className="rounded-2xl border border-foreground/10 bg-foreground/[0.04] p-4 shadow-soft">
@@ -687,7 +687,7 @@ export function GamificationPage() {
           </Card>
 
           <Card className="interactive-card">
-            <p className="text-sm uppercase tracking-[0.24em] text-mint/70">Seasonal event</p>
+            <p className="text-sm uppercase tracking-[0.24em] text-success/70">Seasonal event</p>
             <h2 className="mt-2 text-2xl font-semibold text-foreground">{config.seasonName}</h2>
             <p className="mt-2 text-sm text-mist/75">Theme: {config.seasonTheme}</p>
             <p className="mt-1 text-sm text-mist/75">Ends on: {config.seasonEndsOn}</p>
@@ -705,7 +705,7 @@ export function GamificationPage() {
           </Card>
 
           <Card className="interactive-card">
-            <p className="text-sm uppercase tracking-[0.24em] text-mint/70">Leaderboard</p>
+            <p className="text-sm uppercase tracking-[0.24em] text-success/70">Leaderboard</p>
             <h2 className="mt-2 text-2xl font-semibold text-foreground">Top players this season</h2>
             <div className="mt-4 space-y-3">
               {highlightedLeaderboard.map((entry) => (
@@ -721,7 +721,7 @@ export function GamificationPage() {
           </Card>
 
           <Card>
-            <p className="text-sm uppercase tracking-[0.24em] text-mint/70">Modules controlled by admin</p>
+            <p className="text-sm uppercase tracking-[0.24em] text-success/70">Modules controlled by admin</p>
             <div className="mt-4 space-y-3">
               {gamificationModules.map((module) => {
                 const moduleConfig = config.modules[module.id];
@@ -733,7 +733,7 @@ export function GamificationPage() {
                         <p className="font-medium text-foreground">{module.title}</p>
                         <p className="mt-1 text-sm text-mist/70">{module.description}</p>
                       </div>
-                      <span className={`rounded-full px-3 py-1 text-xs uppercase tracking-[0.18em] ${moduleConfig?.enabled ? 'border border-mint/40 bg-mint/10 text-mint' : 'border border-foreground/10 bg-foreground/5 text-mist/60'}`}>
+                      <span className={`rounded-full px-3 py-1 text-xs uppercase tracking-[0.18em] ${moduleConfig?.enabled ? 'border border-mint/40 bg-mint/10 text-success' : 'border border-foreground/10 bg-foreground/5 text-mist/60'}`}>
                         {moduleConfig?.enabled ? 'On' : 'Off'}
                       </span>
                     </div>

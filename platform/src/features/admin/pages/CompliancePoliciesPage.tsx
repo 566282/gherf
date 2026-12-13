@@ -163,7 +163,7 @@ export function CompliancePoliciesPage(): JSX.Element {
   };
 
   return (
-    <div className="space-y-6 p-6">
+    <div className="space-y-6">
       <Card className="border border-border bg-surface-elevated">
         <p className="text-sm uppercase tracking-[0.24em] text-accent/70">Phase 0</p>
         <h1 className="mt-2 text-3xl font-semibold text-foreground">Task compliance policy contract</h1>

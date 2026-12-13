@@ -56,7 +56,7 @@ export function P2PDisputesPage(): JSX.Element {
   };
 
   return (
-    <div className="space-y-6 p-6">
+    <div className="space-y-6">
       <Card className="border border-border bg-surface-elevated">
         <p className="text-sm uppercase tracking-[0.24em] text-accent/70">P2P disputes</p>
         <h1 className="mt-2 text-4xl font-semibold text-foreground">Dispute resolution queue</h1>

@@ -388,7 +388,7 @@ export function ClassroomCourseBuilderPage(): JSX.Element {
   const canBuild = Boolean(selectedCourseId);
 
   return (
-    <div className="space-y-6 p-6">
+    <div className="space-y-6">
       <header className="space-y-2">
         <p className="text-xs uppercase tracking-[0.2em] text-muted">Classroom course builder</p>
         <h1 className="text-3xl font-semibold text-foreground">Phased course authoring and reward pipeline</h1>

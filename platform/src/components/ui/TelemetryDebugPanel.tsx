@@ -49,7 +49,7 @@ export function TelemetryDebugPanel(): JSX.Element | null {
     <aside className="fixed bottom-4 right-4 z-50 w-[22rem] max-w-[calc(100vw-2rem)] rounded-2xl border border-foreground/15 bg-ink/95 p-3 text-xs text-mist shadow-2xl backdrop-blur">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <p className="text-[11px] uppercase tracking-[0.22em] text-mint/80">Telemetry</p>
+          <p className="text-[11px] uppercase tracking-[0.22em] text-success/80">Telemetry</p>
           <p className="mt-1 text-mist/80">{summary}</p>
         </div>
         <button
@@ -57,7 +57,7 @@ export function TelemetryDebugPanel(): JSX.Element | null {
           onClick={() => setExpanded((current) => !current)}
           aria-expanded={expanded}
           aria-controls="telemetry-debug-panel"
-          className="rounded-full border border-foreground/20 px-3 py-1 text-[11px] text-mist transition hover:border-mint/40 hover:text-mint"
+          className="rounded-full border border-foreground/20 px-3 py-1 text-[11px] text-mist transition hover:border-mint/40 hover:text-success"
         >
           {expanded ? 'Hide panel' : 'Show panel'}
         </button>
@@ -65,11 +65,11 @@ export function TelemetryDebugPanel(): JSX.Element | null {
 
       <div id="telemetry-debug-panel" className={`mt-3 space-y-2 ${expanded ? '' : 'hidden'}`}>
         <div className="flex items-center justify-between">
-          <p className="text-[11px] uppercase tracking-[0.2em] text-mint/70">Recent events</p>
+          <p className="text-[11px] uppercase tracking-[0.2em] text-success/70">Recent events</p>
           <button
             type="button"
             onClick={() => setRecords([])}
-            className="rounded-full border border-foreground/20 px-2 py-0.5 text-[10px] text-mist transition hover:border-mint/40 hover:text-mint"
+            className="rounded-full border border-foreground/20 px-2 py-0.5 text-[10px] text-mist transition hover:border-mint/40 hover:text-success"
           >
             Clear
           </button>

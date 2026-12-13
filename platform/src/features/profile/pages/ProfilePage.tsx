@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { AppPage } from '@/components/ui/AppPage';
 import { Card } from '@/components/ui/Card';
+import { PageHeader } from '@/components/ui/PageHeader';
 import { formatCurrency } from '@/lib/auth';
 import { useAuth } from '@/app/providers/AuthProvider';
 import { evaluateWithdrawalPolicy, resolveMembershipPlan } from '@/services/api/membership';
@@ -198,13 +200,15 @@ export function ProfilePage(): JSX.Element {
   };
 
   return (
-    <div className="space-y-6">
+    <AppPage>
       <Card className="border border-foreground/10 bg-foreground/5">
         <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
           <div>
-            <p className="text-sm uppercase tracking-[0.24em] text-mint/70">Account</p>
-            <h1 className="mt-2 text-3xl font-semibold tracking-tight text-foreground">{profile.fullName ?? 'Unnamed user'}</h1>
-            <p className="mt-2 text-mist/80">{profile.email}</p>
+            <PageHeader
+              eyebrow="Account"
+              title={profile.fullName ?? 'Unnamed user'}
+              description={profile.email}
+            />
             {isEarner ? (
               <div className="mt-4 flex flex-wrap gap-3">
                 <Link to="/app/wallet" className="rounded-full border border-foreground/10 bg-foreground/5 px-4 py-2 text-sm text-foreground transition hover:border-mint/30 hover:bg-mint/10">
@@ -266,7 +270,7 @@ export function ProfilePage(): JSX.Element {
             Refresh
           </button>
         </div>
-        {planMessage ? <p className="mt-3 text-sm text-mint">{planMessage}</p> : null}
+        {planMessage ? <p className="mt-3 text-sm text-success">{planMessage}</p> : null}
       </Card>
 
       <div className="grid gap-6 lg:grid-cols-3">
@@ -297,13 +301,13 @@ export function ProfilePage(): JSX.Element {
         <Card>
           <h2 className="text-xl font-semibold">Badges</h2>
           <div className="mt-4 flex flex-wrap gap-2">
-            {profile.badges.length ? profile.badges.map((badge) => <span key={badge} className="rounded-full bg-mint/15 px-3 py-1 text-sm text-mint">{badge}</span>) : <p className="text-sm text-mist/60">No badges yet.</p>}
+            {profile.badges.length ? profile.badges.map((badge) => <span key={badge} className="rounded-full bg-mint/15 px-3 py-1 text-sm text-success">{badge}</span>) : <p className="text-sm text-mist/60">No badges yet.</p>}
           </div>
         </Card>
         <Card>
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-xl font-semibold">Notifications</h2>
-            <Link to={`${shellBase}/notifications`} className="text-sm text-ember/90 hover:text-ember">Open inbox →</Link>
+            <Link to={`${shellBase}/notifications`} className="text-sm text-accent/90 hover:text-accent">Open inbox →</Link>
           </div>
           <ul className="mt-4 space-y-3 text-sm text-mist/80">
             {notifications.length ? notifications.map((item) => <li key={item.id} className="rounded-xl border border-foreground/10 bg-foreground/5 p-3"><p className="font-medium text-foreground">{item.title}</p><p>{item.message}</p></li>) : <li>No notifications yet.</li>}
@@ -315,8 +319,8 @@ export function ProfilePage(): JSX.Element {
             {rewards.length ? rewards.map((item) => <li key={item.id} className="rounded-xl border border-foreground/10 bg-foreground/5 p-3"><p className="font-medium text-foreground">{item.action}</p><p>{formatCurrency(item.amount, item.currency)}</p></li>) : <li>No reward activity yet.</li>}
           </ul>
           <div className="mt-4 flex flex-wrap gap-3">
-            {isEarner ? <Link to="/app/wallet" className="text-sm text-ember/90 hover:text-ember">Review wallet activity →</Link> : null}
-            <Link to="/help-center" className="text-sm text-ember/90 hover:text-ember">Open support center →</Link>
+            {isEarner ? <Link to="/app/wallet" className="text-sm text-accent/90 hover:text-accent">Review wallet activity →</Link> : null}
+            <Link to="/help-center" className="text-sm text-accent/90 hover:text-accent">Open support center →</Link>
           </div>
         </Card>
       </div>
@@ -328,8 +332,8 @@ export function ProfilePage(): JSX.Element {
         </ul>
         {isEarner ? (
           <div className="mt-4 flex flex-wrap gap-3">
-            <Link to="/app/wallet" className="text-sm text-ember/90 hover:text-ember">Open wallet →</Link>
-            <Link to="/app/tasks" className="text-sm text-ember/90 hover:text-ember">Resume tasks →</Link>
+            <Link to="/app/wallet" className="text-sm text-accent/90 hover:text-accent">Open wallet →</Link>
+            <Link to="/app/tasks" className="text-sm text-accent/90 hover:text-accent">Resume tasks →</Link>
           </div>
         ) : null}
       </Card>
@@ -337,7 +341,7 @@ export function ProfilePage(): JSX.Element {
       <Card>
         <h2 className="text-xl font-semibold">Security center</h2>
         <p className="mt-2 text-sm text-mist/70">Manage two-factor authentication and active device sessions.</p>
-        {securityMessage ? <p className="mt-3 text-sm text-mint">{securityMessage}</p> : null}
+        {securityMessage ? <p className="mt-3 text-sm text-success">{securityMessage}</p> : null}
 
         <div className="mt-6 grid gap-6 lg:grid-cols-2">
           <div className="rounded-xl border border-foreground/10 bg-foreground/5 p-4">
@@ -358,7 +362,7 @@ export function ProfilePage(): JSX.Element {
               </button>
             ) : (
               <div className="mt-4 space-y-3">
-                <div className="overflow-hidden rounded-lg border border-foreground/10 bg-white p-3">
+                <div className="overflow-hidden rounded-lg border border-foreground/10 bg-surface p-3">
                   {totpQrCode ? <div dangerouslySetInnerHTML={{ __html: totpQrCode }} /> : null}
                 </div>
                 <input className="input-base" placeholder="Enter 6-digit code" value={totpCode} onChange={(event) => setTotpCode(event.target.value)} />
@@ -388,6 +392,6 @@ export function ProfilePage(): JSX.Element {
           </div>
         </div>
       </Card>
-    </div>
+    </AppPage>
   );
 }

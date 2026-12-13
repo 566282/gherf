@@ -194,7 +194,7 @@ export function AnalyticsReportingPage(): JSX.Element {
 
   if (!report) {
     return (
-      <div className="space-y-6 p-6">
+      <div className="space-y-6">
         <Card>
           <h1 className="text-3xl font-bold text-foreground">Analytics and reporting</h1>
           <p className="mt-2 text-muted">{statusMessage}</p>
@@ -204,7 +204,7 @@ export function AnalyticsReportingPage(): JSX.Element {
   }
 
   return (
-    <div className="space-y-6 p-6">
+    <div className="space-y-6">
       <Card className="relative overflow-hidden border border-border bg-[radial-gradient(circle_at_top_left,hsl(var(--chart-1)/0.18),transparent_34%),linear-gradient(135deg,hsl(var(--color-surface))_0%,hsl(var(--color-surface-elevated))_100%)]">
         <div className="absolute inset-0 bg-[linear-gradient(120deg,transparent,hsl(var(--color-foreground)/0.03),transparent)]" />
         <div className="relative flex flex-col gap-6 xl:flex-row xl:items-end xl:justify-between">
@@ -375,7 +375,7 @@ export function AnalyticsReportingPage(): JSX.Element {
 
       <div className="grid gap-6 xl:grid-cols-2">
         <Card>
-          <p className="text-sm uppercase tracking-[0.24em] text-mint/70">Referral performance</p>
+          <p className="text-sm uppercase tracking-[0.24em] text-success/70">Referral performance</p>
           <h3 className="mt-2 text-xl font-semibold text-foreground">Referral growth, commissions, and risk controls</h3>
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
             <div className="rounded-xl border border-foreground/10 bg-foreground/5 p-3">
@@ -406,7 +406,7 @@ export function AnalyticsReportingPage(): JSX.Element {
         </Card>
 
         <Card>
-          <p className="text-sm uppercase tracking-[0.24em] text-mint/70">Referral backend</p>
+          <p className="text-sm uppercase tracking-[0.24em] text-success/70">Referral backend</p>
           <h3 className="mt-2 text-xl font-semibold text-foreground">Programs, leaderboard, and fraud signals</h3>
           <div className="mt-4 grid gap-4 lg:grid-cols-2">
             <div className="space-y-3 rounded-xl border border-foreground/10 bg-foreground/5 p-3">

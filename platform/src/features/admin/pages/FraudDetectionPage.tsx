@@ -244,7 +244,7 @@ export function FraudDetectionPage(): JSX.Element {
   }, [scoredUsers]);
 
   return (
-    <div className="space-y-6 p-6">
+    <div className="space-y-6">
       <Card className="overflow-hidden border border-foreground/5 bg-[radial-gradient(circle_at_top_right,_rgba(245,158,11,0.18),_transparent_32%),radial-gradient(circle_at_bottom_left,_rgba(16,185,129,0.16),_transparent_34%),linear-gradient(135deg,rgba(15,23,42,0.92),rgba(3,7,18,0.96))]">
         <div className="space-y-4">
           <p className="text-sm uppercase tracking-[0.35em] text-amber-300/80">Trust and safety</p>

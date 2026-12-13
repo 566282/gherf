@@ -61,7 +61,7 @@ function TogglePill({ active, children, onClick }: { active: boolean; children: 
     <button
       type="button"
       onClick={onClick}
-      className={`rounded-full border px-4 py-2 text-sm transition ${active ? 'border-ember bg-ember/15 text-ember' : 'border-foreground/10 bg-foreground/5 text-mist hover:border-ember/40'}`}
+      className={`rounded-full border px-4 py-2 text-sm transition ${active ? 'border-ember bg-ember/15 text-accent' : 'border-foreground/10 bg-foreground/5 text-mist hover:border-ember/40'}`}
     >
       {children}
     </button>
@@ -463,7 +463,7 @@ export function CampaignEditorPage() {
 
   if (loadingCampaign) {
     return (
-      <div className="p-6">
+      <div>
         <Card>
           <p className="text-mist">Loading campaign editor...</p>
         </Card>
@@ -473,11 +473,11 @@ export function CampaignEditorPage() {
 
   if (notFound) {
     return (
-      <div className="p-6">
+      <div>
         <Card className="space-y-4">
-          <h1 className="text-3xl font-bold text-ember">Campaign not found</h1>
+          <h1 className="text-3xl font-bold text-accent">Campaign not found</h1>
           <p className="text-mist">The campaign you requested does not exist or was removed.</p>
-          <Link to={`${campaignBasePath}/campaigns`} className="text-ember hover:text-[#ffb56b]">
+          <Link to={`${campaignBasePath}/campaigns`} className="text-accent hover:text-[#ffb56b]">
             Back to campaign management
           </Link>
         </Card>
@@ -948,7 +948,7 @@ export function CampaignEditorPage() {
                   <p><span className="text-mist/70">Age restriction:</span> <span className="font-medium text-foreground">{values.ageRestrictionMin ?? 'Any'} - {values.ageRestrictionMax ?? 'Any'}</span></p>
                   <p><span className="text-mist/70">Recurring:</span> <span className="font-medium text-foreground">{values.recurringEnabled ? `${values.recurringFrequency} every ${values.recurringInterval}` : 'Disabled'}</span></p>
                   <p><span className="text-mist/70">Attached tasks:</span> <span className="font-medium text-foreground">{taskDrafts.length}</span></p>
-                  <p><span className="text-mist/70">Status:</span> <span className={`font-medium ${values.status === 'draft' ? 'text-mint' : 'text-amber-300'}`}>{values.status}</span></p>
+                  <p><span className="text-mist/70">Status:</span> <span className={`font-medium ${values.status === 'draft' ? 'text-success' : 'text-amber-300'}`}>{values.status}</span></p>
                 </div>
               </div>
             </Card>
@@ -967,15 +967,15 @@ export function CampaignEditorPage() {
   })();
 
   return (
-    <div className="space-y-6 p-6">
+    <div className="space-y-6">
       <div>
         <div className="mb-4 flex items-center justify-between gap-2">
           <div>
-            <p className="text-sm uppercase tracking-[0.24em] text-mint/70">Campaign wizard</p>
+            <p className="text-sm uppercase tracking-[0.24em] text-success/70">Campaign wizard</p>
             <h1 className="text-3xl font-bold text-foreground">{id ? 'Edit campaign' : 'Create new campaign'}</h1>
           </div>
           <div className="text-sm text-mist">
-            {lastSavedTime && <span className="text-mint">✓ Saved at {lastSavedTime}</span>}
+            {lastSavedTime && <span className="text-success">✓ Saved at {lastSavedTime}</span>}
             {isDirty && autoSaveEnabled && <span className="text-blue-400">Saving...</span>}
           </div>
         </div>
@@ -997,13 +997,13 @@ export function CampaignEditorPage() {
       {stepContent}
 
       {saveError ? (
-        <div className="rounded-2xl border border-ember/40 bg-ember/10 p-4 text-sm text-ember">
+        <div className="rounded-2xl border border-ember/40 bg-ember/10 p-4 text-sm text-accent">
           {saveError}
         </div>
       ) : null}
 
       {mediaError ? (
-        <div className="rounded-2xl border border-ember/40 bg-ember/10 p-4 text-sm text-ember">
+        <div className="rounded-2xl border border-ember/40 bg-ember/10 p-4 text-sm text-accent">
           {mediaError}
         </div>
       ) : null}
@@ -1052,7 +1052,7 @@ export function CampaignEditorPage() {
         {mediaAssetsQuery.isLoading ? (
           <p className="text-sm text-mist">Loading your media gallery...</p>
         ) : mediaAssetsQuery.isError ? (
-          <p className="text-sm text-ember">
+          <p className="text-sm text-accent">
             {mediaAssetsQuery.error instanceof Error ? mediaAssetsQuery.error.message : 'Unable to load media gallery.'}
           </p>
         ) : (mediaAssetsQuery.data?.length ?? 0) === 0 ? (

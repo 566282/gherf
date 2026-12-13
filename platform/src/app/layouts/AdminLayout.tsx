@@ -86,7 +86,7 @@ export function AdminLayout() {
       ) : null}
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
         <AdminNavigation onOpenMenu={() => setDrawerOpen(true)} menuOpen={drawerOpen} />
-        <main id="main-content" data-admin-main="true" className="flex-1 overflow-auto">
+        <main id="main-content" data-admin-main="true" className="flex-1 overflow-auto px-4 py-6 sm:px-6 lg:px-8">
           <Outlet />
         </main>
       </div>

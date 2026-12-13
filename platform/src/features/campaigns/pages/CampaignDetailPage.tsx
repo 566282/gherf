@@ -40,7 +40,7 @@ export function CampaignDetailPage(): JSX.Element {
   const landingUrl = normalizeExternalUrl(campaign.landingUrl);
 
   return (
-    <div className="grid gap-6 p-6">
+    <div className="grid gap-6">
       <Card className="border border-border bg-surface/80">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>

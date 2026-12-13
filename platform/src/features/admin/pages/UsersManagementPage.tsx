@@ -128,7 +128,7 @@ export function UsersManagementPage(): JSX.Element {
   };
 
   return (
-    <div className="space-y-6 p-6">
+    <div className="space-y-6">
       <Card>
         <h1 className="text-3xl font-semibold tracking-tight text-foreground">Users management</h1>
         <p className="mt-2 text-mist/80">Suspend, ban, verify, edit, and rebalance user accounts from one place.</p>
@@ -246,7 +246,7 @@ export function UsersManagementPage(): JSX.Element {
                 {users.map((user) => (
                   <tr key={user.id} className="border-b border-foreground/5 text-mist/90">
                     <td className="py-4 pr-4">
-                      <button className="text-left text-foreground transition hover:text-ember" onClick={() => setSelectedUserId(user.id)}>
+                      <button className="text-left text-foreground transition hover:text-accent" onClick={() => setSelectedUserId(user.id)}>
                         <div className="font-medium">{user.fullName ?? 'Unnamed user'}</div>
                         <div className="text-xs text-mist/60">{user.email}</div>
                       </button>

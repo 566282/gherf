@@ -283,7 +283,7 @@ export function MerchantDashboardPage(): JSX.Element {
 
   if (!profile) {
     return (
-      <div className="space-y-6 p-6">
+      <div className="space-y-6">
         <Card>
           <h1 className="text-3xl font-semibold text-foreground">Merchant dashboard</h1>
           <p className="mt-2 text-muted">Sign in to view your P2P merchant dashboard.</p>
@@ -293,7 +293,7 @@ export function MerchantDashboardPage(): JSX.Element {
   }
 
   return (
-    <div className="space-y-6 p-6">
+    <div className="space-y-6">
       <TelemetryDebugPanel />
       <Card className="border border-border bg-surface-elevated">
         <p className="text-sm uppercase tracking-[0.24em] text-accent/70">P2P merchant</p>

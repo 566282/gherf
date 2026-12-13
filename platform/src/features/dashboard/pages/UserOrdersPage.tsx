@@ -436,7 +436,7 @@ export function UserOrdersPage(): JSX.Element {
 
   if (!profile) {
     return (
-      <div className="space-y-6 p-6">
+      <div className="space-y-6">
         <Card>
           <h1 className="text-3xl font-semibold text-foreground">Orders and payments</h1>
           <p className="mt-2 text-muted">Sign in to manage fiat purchases and P2P orders.</p>
@@ -446,7 +446,7 @@ export function UserOrdersPage(): JSX.Element {
   }
 
   return (
-    <div className="space-y-6 p-6">
+    <div className="space-y-6">
       <Card className="border border-border bg-surface-elevated">
         <p className="text-sm uppercase tracking-[0.24em] text-accent/70">Orders and payments</p>
         <h1 className="mt-2 text-4xl font-semibold text-foreground">Fiat purchase routing and P2P actions</h1>

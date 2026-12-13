@@ -87,7 +87,7 @@ export function NotificationHistoryPage(): JSX.Element {
 
   if (!profile) {
     return (
-      <div className="p-6">
+      <div className="space-y-6">
         <Card>
           <h1 className="text-3xl font-bold text-foreground">Notifications</h1>
           <p className="mt-2 text-mist/80">Sign in to view your notification history.</p>
@@ -97,11 +97,11 @@ export function NotificationHistoryPage(): JSX.Element {
   }
 
   return (
-    <div className="space-y-6 p-6">
+    <div className="space-y-6">
       <Card className="bg-[linear-gradient(135deg,rgba(12,16,22,0.98),rgba(19,24,32,0.96))]">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <p className="text-sm uppercase tracking-[0.24em] text-mint">Inbox</p>
+            <p className="text-sm uppercase tracking-[0.24em] text-success">Inbox</p>
             <h1 className="mt-2 text-3xl font-bold text-foreground">Notification history</h1>
             <p className="mt-2 max-w-2xl text-mist/80">
               Review withdrawal notices, approval updates, wallet events, and other account messages from the app.
@@ -109,15 +109,15 @@ export function NotificationHistoryPage(): JSX.Element {
           </div>
           <div className="grid grid-cols-3 gap-3 text-center text-sm text-mist/80">
             <div className="rounded-2xl border border-foreground/10 bg-foreground/[0.04] p-4">
-              <p className="text-xs uppercase tracking-[0.2em] text-mint/70">Total</p>
+              <p className="text-xs uppercase tracking-[0.2em] text-success/70">Total</p>
               <p className="mt-2 text-2xl font-semibold text-foreground">{stats.total}</p>
             </div>
             <div className="rounded-2xl border border-foreground/10 bg-foreground/[0.04] p-4">
-              <p className="text-xs uppercase tracking-[0.2em] text-mint/70">Unread</p>
+              <p className="text-xs uppercase tracking-[0.2em] text-success/70">Unread</p>
               <p className="mt-2 text-2xl font-semibold text-foreground">{stats.unread}</p>
             </div>
             <div className="rounded-2xl border border-foreground/10 bg-foreground/[0.04] p-4">
-              <p className="text-xs uppercase tracking-[0.2em] text-mint/70">Read</p>
+              <p className="text-xs uppercase tracking-[0.2em] text-success/70">Read</p>
               <p className="mt-2 text-2xl font-semibold text-foreground">{stats.read}</p>
             </div>
           </div>
@@ -186,7 +186,7 @@ export function NotificationHistoryPage(): JSX.Element {
                   <p className="text-lg font-semibold text-foreground">{item.title}</p>
                   <p className="mt-1 text-sm text-mist/80">{item.message}</p>
                 </div>
-                <div className="flex flex-col items-end gap-2 text-right text-xs uppercase tracking-[0.18em] text-mint/70">
+                <div className="flex flex-col items-end gap-2 text-right text-xs uppercase tracking-[0.18em] text-success/70">
                   <p>{item.isRead ? 'Read' : 'Unread'}</p>
                   <p className="normal-case tracking-normal text-mist/70">{formatTime(item.createdAt)}</p>
                   {!item.isRead ? (

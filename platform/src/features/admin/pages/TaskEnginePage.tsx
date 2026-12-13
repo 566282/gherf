@@ -271,7 +271,7 @@ export function TaskEnginePage(): JSX.Element {
   };
 
   return (
-    <div className="space-y-6 p-6">
+    <div className="space-y-6">
       <Card className="space-y-4 border border-border bg-surface-elevated p-6">
         <p className="text-sm uppercase tracking-[0.24em] text-accent/70">Universal task engine</p>
         <h1 className="text-3xl font-semibold text-foreground">Admin can create any task</h1>
@@ -523,7 +523,7 @@ export function TaskEnginePage(): JSX.Element {
           </div>
 
           <div className="space-y-2">
-            {savedMessage ? <p className="text-sm text-mint">{savedMessage}</p> : null}
+            {savedMessage ? <p className="text-sm text-success">{savedMessage}</p> : null}
             {formError ? <p className="text-sm text-rose-300">{formError}</p> : null}
             {blockingIssues.length ? (
               <div className="space-y-2 rounded-2xl border border-amber-500/20 bg-amber-500/10 p-4 text-sm text-amber-200">

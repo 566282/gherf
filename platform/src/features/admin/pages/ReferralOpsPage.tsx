@@ -294,7 +294,7 @@ export function ReferralOpsPage(): JSX.Element {
   };
 
   return (
-    <div className="page-transition space-y-6 p-6">
+    <div className="page-transition space-y-6">
       <Card className="border border-border bg-[radial-gradient(circle_at_top_left,hsl(var(--chart-1)/0.14),transparent_32%),linear-gradient(135deg,hsl(var(--color-surface))_0%,hsl(var(--color-surface-elevated))_100%)]">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-3xl space-y-3">

@@ -2,6 +2,7 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Card } from '@/components/ui/Card';
+import { PageHeader } from '@/components/ui/PageHeader';
 import { Button } from '@/components/ui/Button';
 import { useAuth } from '@/app/providers/AuthProvider';
 import {
@@ -36,7 +37,7 @@ function formatDate(value: string) {
 }
 
 function statusStyle(status: string) {
-  if (status === 'active') return 'badge bg-mint/20 text-mint';
+  if (status === 'active') return 'badge bg-mint/20 text-success';
   if (status === 'paused') return 'badge bg-amber-500/20 text-amber-300';
   if (status === 'scheduled') return 'badge bg-sky-500/20 text-sky-300';
   if (status === 'completed') return 'badge bg-emerald-500/20 text-emerald-300';
@@ -155,26 +156,22 @@ export function CampaignManagementPage() {
   const draftCampaigns = campaigns.filter((campaign) => campaign.status === 'draft').length;
 
   return (
-    <div className="p-6 space-y-6">
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-        <div className="space-y-2">
-          <p className="text-sm uppercase tracking-[0.3em] text-mint/70">Dynamic campaign engine</p>
-          <h1 className="text-3xl font-semibold tracking-tight text-foreground">Campaign management</h1>
-          <p className="max-w-3xl text-mist/80">
-            Every campaign rule, restriction, approval mode, and reward setting is stored in campaign configuration so
-            you can extend the engine without shipping code.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap gap-3">
-          <Button variant="ghost" onClick={() => void refetch()}>
-            Refresh
-          </Button>
-          <Button onClick={() => navigate(`${campaignBasePath}/campaigns/new?type=${firstCampaignType}`)}>
-            New campaign
-          </Button>
-        </div>
-      </div>
+    <div className="space-y-6">
+      <PageHeader
+        eyebrow="Dynamic campaign engine"
+        title="Campaign management"
+        description="Every campaign rule, restriction, approval mode, and reward setting is stored in campaign configuration so you can extend the engine without shipping code."
+        actions={
+          <>
+            <Button variant="ghost" onClick={() => void refetch()}>
+              Refresh
+            </Button>
+            <Button onClick={() => navigate(`${campaignBasePath}/campaigns/new?type=${firstCampaignType}`)}>
+              New campaign
+            </Button>
+          </>
+        }
+      />
 
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         <Card className="border border-foreground/5 bg-foreground/5">
@@ -201,7 +198,7 @@ export function CampaignManagementPage() {
             <h2 className="text-2xl font-semibold text-foreground">Campaign templates</h2>
             <p className="text-sm text-mist/80">Start from a preset, then tune the engine settings in the editor.</p>
           </div>
-          <Link to={`${campaignBasePath}/campaigns/new`} className="text-sm text-ember/90 hover:text-ember">
+          <Link to={`${campaignBasePath}/campaigns/new`} className="text-sm text-accent/90 hover:text-accent">
             Open blank editor
           </Link>
         </div>

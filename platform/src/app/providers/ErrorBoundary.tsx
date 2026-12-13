@@ -32,7 +32,7 @@ export class ErrorBoundary extends Component<PropsWithChildren, ErrorBoundarySta
           <Card className="max-w-xl w-full text-center space-y-6">
             <div className="space-y-2">
               <p className="text-sm uppercase tracking-[0.25em] text-mist">Application error</p>
-              <h1 className="text-3xl font-bold text-ember">Something went wrong</h1>
+              <h1 className="text-3xl font-bold text-accent">Something went wrong</h1>
               <p className="text-mist">
                 The app hit an unexpected error. Reload the page or return to the home screen.
               </p>
@@ -48,7 +48,7 @@ export class ErrorBoundary extends Component<PropsWithChildren, ErrorBoundarySta
               </button>
               <a
                 href="/"
-                className="inline-flex items-center justify-center rounded-xl border border-foreground/10 bg-foreground/5 px-5 py-3 text-mist transition-colors hover:border-ember/50 hover:text-ember"
+                className="inline-flex items-center justify-center rounded-xl border border-foreground/10 bg-foreground/5 px-5 py-3 text-mist transition-colors hover:border-ember/50 hover:text-accent"
               >
                 Go home
               </a>

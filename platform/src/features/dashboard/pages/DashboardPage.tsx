@@ -1,7 +1,9 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
+import { AppPage } from '@/components/ui/AppPage';
 import { Card } from '@/components/ui/Card';
+import { PageHeader } from '@/components/ui/PageHeader';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { RewardVaultWidget } from '@/components/ui/RewardVaultWidget';
 import { TelemetryDebugPanel } from '@/components/ui/TelemetryDebugPanel';
@@ -301,23 +303,20 @@ export function DashboardPage(): JSX.Element {
   const supportLabel = dashboardViewData.supportTickets.length ? 'Support inbox' : 'Support tickets';
 
   return (
-    <div className="space-y-6">
+    <AppPage>
       <TelemetryDebugPanel />
       {error ? (
         <Card className="border border-warning/30 bg-warning/10">
           <p className="text-sm font-medium text-warning">Some dashboard data is temporarily unavailable. Showing the latest available view.</p>
         </Card>
       ) : null}
-      {/* Header */}
       <Card>
-        <div className="flex items-center justify-between">
-          <div>
-            <p className="text-sm uppercase tracking-[0.24em] text-success">Dashboard</p>
-            <h1 className="mt-2 text-3xl font-semibold tracking-tight text-foreground">Earn at a glance</h1>
-            <p className="mt-2 max-w-2xl text-muted">
-              Track your earnings, complete recommended campaigns, and watch your wallet grow in real time.
-            </p>
-            <div className="mt-4 flex flex-wrap gap-3">
+        <PageHeader
+          eyebrow="Dashboard"
+          title="Earn at a glance"
+          description="Track your earnings, complete recommended campaigns, and watch your wallet grow in real time."
+          actions={
+            <>
               <Link to="/app/tasks" className="rounded-full border border-border bg-surface-elevated px-4 py-2 text-sm text-foreground transition hover:border-accent/40 hover:bg-accent-soft">
                 Resume last task
               </Link>
@@ -330,15 +329,15 @@ export function DashboardPage(): JSX.Element {
               <Link to="/app/profile" className="rounded-full border border-border bg-surface-elevated px-4 py-2 text-sm text-foreground transition hover:border-accent/40 hover:bg-accent-soft">
                 Open notifications inbox
               </Link>
-            </div>
-          </div>
-          <button
-            onClick={() => void refetch()}
-            className="rounded-xl border border-border bg-surface-elevated px-4 py-2 text-sm text-mist hover:border-accent/40 hover:text-success transition"
-          >
-            {isFetching ? 'Refreshing…' : '↻ Refresh'}
-          </button>
-        </div>
+              <button
+                onClick={() => void refetch()}
+                className="rounded-xl border border-border bg-surface-elevated px-4 py-2 text-sm text-mist transition hover:border-accent/40 hover:text-success"
+              >
+                {isFetching ? 'Refreshing…' : '↻ Refresh'}
+              </button>
+            </>
+          }
+        />
       </Card>
 
       {profile?.id ? <RewardVaultWidget userId={profile.id} /> : null}
@@ -694,6 +693,6 @@ export function DashboardPage(): JSX.Element {
           </div>
         </Card>
       </div>
-    </div>
+    </AppPage>
   );
 }

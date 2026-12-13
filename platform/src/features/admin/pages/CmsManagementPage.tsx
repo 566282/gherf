@@ -71,20 +71,20 @@ function HomeContentFields({ value, path = [], onChange }: { value: unknown; pat
     return <div className="grid gap-3 xl:grid-cols-2">{value.map((entry, index) => <div key={index} className="rounded-2xl border border-foreground/10 bg-black/10 p-4"><p className="mb-3 text-xs uppercase tracking-[0.18em] text-mist/50">Item {index + 1}</p><HomeContentFields value={entry} path={[...path, index]} onChange={onChange} /></div>)}</div>;
   }
   const objectEntries = Object.entries(value as Record<string, unknown>).filter(([key]) => !(path.length === 0 && key === 'pricing'));
-  return <div className="grid gap-3 xl:grid-cols-2">{objectEntries.map(([key, entry]) => <div key={key} className={typeof entry === 'object' ? 'xl:col-span-2' : ''}>{typeof entry === 'object' ? <p className="mb-3 text-sm font-medium text-mint/75">{fieldLabel(key)}</p> : null}<HomeContentFields value={entry} path={[...path, key]} onChange={onChange} /></div>)}</div>;
+  return <div className="grid gap-3 xl:grid-cols-2">{objectEntries.map(([key, entry]) => <div key={key} className={typeof entry === 'object' ? 'xl:col-span-2' : ''}>{typeof entry === 'object' ? <p className="mb-3 text-sm font-medium text-success/75">{fieldLabel(key)}</p> : null}<HomeContentFields value={entry} path={[...path, key]} onChange={onChange} /></div>)}</div>;
 }
 
 function HomeContentEditor({ content, onChange }: { content: CmsHomeContent; onChange: (content: CmsHomeContent) => void }): JSX.Element {
   return (
     <div className="mt-6 rounded-2xl border border-ember/20 bg-ember/5 p-5">
-      <p className="text-sm uppercase tracking-[0.24em] text-ember/80">Homepage extended content</p>
+      <p className="text-sm uppercase tracking-[0.24em] text-accent/80">Homepage extended content</p>
       <p className="mt-2 mb-3 text-sm text-mist/65">Navigation, metrics, sections, testimonials, FAQs, pricing, and footer content.</p>
       <p className="mb-5 text-xs uppercase tracking-[0.18em] text-mist/45">Pricing tables on custom pages stay independent; this one controls the homepage only.</p>
       <HomeContentFields value={content} onChange={(path, value) => onChange(updateNestedValue(content, path, value))} />
       <div className="mt-6 rounded-2xl border border-foreground/10 bg-black/10 p-4">
         <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
           <div>
-            <p className="text-sm uppercase tracking-[0.22em] text-mint/70">Homepage pricing table</p>
+            <p className="text-sm uppercase tracking-[0.22em] text-success/70">Homepage pricing table</p>
             <p className="mt-1 text-sm text-mist/65">Edit the pricing table shown on the homepage hero/content area.</p>
           </div>
         </div>
@@ -164,7 +164,7 @@ function PricingTableEditor({ value, onChange }: { value: CmsPricingTableBlock; 
         {value.tiers.map((tier, index) => (
           <div key={`${tier.name}-${index}`} className="rounded-2xl border border-foreground/10 bg-black/10 p-4">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-              <p className="text-sm uppercase tracking-[0.2em] text-mint/70">Tier {index + 1}</p>
+              <p className="text-sm uppercase tracking-[0.2em] text-success/70">Tier {index + 1}</p>
             </div>
             <div className="grid gap-3 xl:grid-cols-2">
               <label className="grid gap-2">
@@ -246,7 +246,7 @@ function CustomPageBlocksEditor({
   return (
     <div className="mt-5 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm uppercase tracking-[0.24em] text-mint/70">Page blocks</p>
+        <p className="text-sm uppercase tracking-[0.24em] text-success/70">Page blocks</p>
         <button
           type="button"
           className="rounded-xl border border-foreground/10 px-3 py-2 text-sm text-mist/80 hover:bg-foreground/5 disabled:opacity-50"
@@ -327,7 +327,7 @@ function CustomPageEditor({
     <Card className="border border-foreground/10 bg-foreground/5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="text-sm uppercase tracking-[0.24em] text-ember/70">Custom page</p>
+          <p className="text-sm uppercase tracking-[0.24em] text-accent/70">Custom page</p>
           <h3 className="mt-2 text-2xl font-semibold text-foreground">{page.title || 'Untitled page'}</h3>
         </div>
         <button type="button" className="rounded-xl border border-foreground/10 px-3 py-2 text-sm text-mist/80 hover:bg-foreground/5" onClick={onRemove}>
@@ -378,7 +378,7 @@ function CustomPageEditor({
       />
 
       <div className="mt-5 space-y-3">
-        <p className="text-sm uppercase tracking-[0.24em] text-mint/70">Content items</p>
+        <p className="text-sm uppercase tracking-[0.24em] text-success/70">Content items</p>
         <div className="grid gap-3 xl:grid-cols-2">
           {page.items.map((item, index) => (
             <div key={`${page.slug}-${index}`} className="rounded-2xl border border-foreground/10 bg-foreground/5 p-4">
@@ -435,7 +435,7 @@ function CustomPagesEditor({
     <Card className="border border-foreground/10 bg-foreground/5">
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div>
-          <p className="text-sm uppercase tracking-[0.24em] text-ember/70">Custom pages</p>
+          <p className="text-sm uppercase tracking-[0.24em] text-accent/70">Custom pages</p>
           <h2 className="mt-2 text-2xl font-semibold text-foreground">Create new public pages</h2>
           <p className="mt-2 max-w-3xl text-sm text-mist/70">These pages are stored in Supabase and can be routed at `/pages/:slug`.</p>
         </div>
@@ -505,7 +505,7 @@ function CmsSectionEditor({
     <Card className="interactive-card border border-foreground/5 bg-foreground/5">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
         <div>
-          <p className="text-sm uppercase tracking-[0.24em] text-ember/70">{getCmsPageLabel(pageKey)}</p>
+          <p className="text-sm uppercase tracking-[0.24em] text-accent/70">{getCmsPageLabel(pageKey)}</p>
           <h3 className="mt-2 text-2xl font-semibold text-foreground">{page.title}</h3>
           <p className="mt-2 max-w-3xl text-sm text-mist/70">{page.summary}</p>
         </div>
@@ -563,7 +563,7 @@ function CmsSectionEditor({
       </div>
 
       <div className="mt-5 space-y-3">
-        <p className="text-sm uppercase tracking-[0.24em] text-mint/70">Content items</p>
+        <p className="text-sm uppercase tracking-[0.24em] text-success/70">Content items</p>
         <div className="grid gap-3 xl:grid-cols-2">
           {page.items.map((item, index) => (
             <div key={`${pageKey}-${index}`} className="rounded-2xl border border-foreground/10 bg-foreground/5 p-4">
@@ -758,7 +758,7 @@ export function CmsManagementPage(): JSX.Element {
   };
 
   return (
-    <div className="page-transition space-y-8 p-6">
+    <div className="page-transition space-y-8">
       {isLoading ? (
         <>
           <Card className="space-y-4">
@@ -782,7 +782,7 @@ export function CmsManagementPage(): JSX.Element {
         <div className="absolute inset-0 bg-[linear-gradient(120deg,transparent,rgba(255,255,255,0.03),transparent)]" />
         <div className="relative flex flex-col gap-6 xl:flex-row xl:items-end xl:justify-between">
           <div className="max-w-4xl space-y-4">
-            <p className="text-sm uppercase tracking-[0.35em] text-ember/80">Phase 12 CMS</p>
+            <p className="text-sm uppercase tracking-[0.35em] text-accent/80">Phase 12 CMS</p>
             <h1 className="text-4xl font-bold text-foreground md:text-5xl">Go4Wealth content management</h1>
             <p className="max-w-3xl text-base text-mist/80">
               Edit the homepage, about, FAQ, contact, news, announcements, help center, privacy policy, terms, blog, SEO, meta tags, Open Graph, sitemap, robots, custom URLs, landing pages, advertiser pages, and user guides from one admin workspace.
@@ -816,7 +816,7 @@ export function CmsManagementPage(): JSX.Element {
             </div>
             <div className="rounded-2xl border border-foreground/10 bg-foreground/5 p-4">
               <p className="text-sm text-mist/60">Preview</p>
-              <Link to="/" className="mt-2 inline-flex text-sm font-medium text-ember hover:underline">
+              <Link to="/" className="mt-2 inline-flex text-sm font-medium text-accent hover:underline">
                 Open homepage
               </Link>
             </div>
@@ -827,7 +827,7 @@ export function CmsManagementPage(): JSX.Element {
       <Card>
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div>
-            <p className="text-sm uppercase tracking-[0.24em] text-ember/70">Publishing controls</p>
+            <p className="text-sm uppercase tracking-[0.24em] text-accent/70">Publishing controls</p>
             <h2 className="mt-2 text-3xl font-semibold text-foreground">Editable site-wide content</h2>
             <p className="mt-2 max-w-3xl text-mist/75">
               Each section below persists to Supabase-backed CMS storage, so administrators can update public-facing copy without a deploy.
@@ -863,7 +863,7 @@ export function CmsManagementPage(): JSX.Element {
       <Card>
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <p className="text-sm uppercase tracking-[0.24em] text-ember/70">Revision history</p>
+            <p className="text-sm uppercase tracking-[0.24em] text-accent/70">Revision history</p>
             <h2 className="mt-2 text-2xl font-semibold text-foreground">Traceable content changes</h2>
             <p className="mt-2 text-sm text-mist/70">Restore a recorded publication or scheduled revision as a new draft before releasing it again.</p>
           </div>
