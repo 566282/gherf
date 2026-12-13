@@ -1,11 +1,12 @@
 import type { PropsWithChildren } from 'react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import clsx from 'clsx';
 import { Button } from '@/components/ui/Button';
 import { useAuth } from '@/app/providers/AuthProvider';
 import { useLogout } from '@/hooks/useLogout';
 import { resolveOnboardingGate } from '@/services/api/onboardingGate';
+import { useCloseOpenDetails } from '@/hooks/useCloseOpenDetails';
 
 type NavItem = {
   label: string;
@@ -54,6 +55,8 @@ export function AppLayout({ children }: PropsWithChildren): JSX.Element {
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [onboardingBlockReason, setOnboardingBlockReason] = useState<string | null>(null);
+  const headerRef = useRef<HTMLElement>(null);
+  useCloseOpenDetails(headerRef);
 
   const isBusinessShell = location.pathname.startsWith('/business');
   const shellBase = isBusinessShell ? '/business' : '/app';
@@ -214,7 +217,7 @@ export function AppLayout({ children }: PropsWithChildren): JSX.Element {
         </aside>
 
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="sticky top-0 z-30 border-b border-border bg-background/80 backdrop-blur-xl">
+          <header ref={headerRef} className="sticky top-0 z-30 border-b border-border bg-background/80 backdrop-blur-xl">
             <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3 sm:px-6 lg:px-8">
               <button
                 type="button"
@@ -254,19 +257,10 @@ export function AppLayout({ children }: PropsWithChildren): JSX.Element {
                   {unreadNotifications > 0 ? <span className="ml-2 rounded-full bg-accent px-2 py-0.5 text-xs font-semibold text-accent-foreground">{unreadNotifications}</span> : null}
                 </summary>
                 <div className="absolute right-0 mt-2 w-80 rounded-3xl border border-border bg-surface p-4 shadow-2xl shadow-black/25">
-                  <p className="text-xs uppercase tracking-[0.28em] text-muted">Notifications</p>
-                  <p className="mt-2 text-sm text-foreground">{unreadNotifications > 0 ? `${unreadNotifications} unread updates` : 'No unread notifications'}</p>
-                  <div className="mt-4 space-y-3">
-                    <div className="rounded-2xl border border-border bg-surface-elevated p-3 text-sm text-foreground/85">
-                      New campaign approvals, payout events, and notification history appear here.
-                    </div>
-                    <Link to="/help-center" className="block rounded-2xl border border-border px-3 py-2 text-sm text-foreground transition hover:border-accent/40 hover:text-accent">
-                      Open help center
-                    </Link>
-                    <Link to={notificationsPath} className="block rounded-2xl border border-border px-3 py-2 text-sm text-foreground transition hover:border-accent/40 hover:text-accent">
-                      View all notifications
-                    </Link>
-                  </div>
+                  <p className="text-sm text-foreground">{unreadNotifications > 0 ? `${unreadNotifications} unread updates` : 'No unread notifications'}</p>
+                  <Link to={notificationsPath} className="mt-4 block rounded-2xl border border-border px-3 py-2 text-sm text-foreground transition hover:border-accent/40 hover:text-accent">
+                    View all notifications
+                  </Link>
                 </div>
               </details>
 

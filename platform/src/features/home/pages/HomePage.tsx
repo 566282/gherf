@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { Card } from '@/components/ui/Card';
@@ -7,8 +7,11 @@ import { buildDefaultCmsConfig, listCmsConfig } from '@/services/api/cms';
 import { defaultCustomizationConfig } from '@/lib/customization';
 import { listAdminConsoleConfig } from '@/services/api/admin';
 import { listCampaigns } from '@/services/api/campaigns';
+import { useCloseOpenDetails } from '@/hooks/useCloseOpenDetails';
 
 export function HomePage(): JSX.Element {
+  const headerRef = useRef<HTMLElement>(null);
+  useCloseOpenDetails(headerRef);
   const [query, setQuery] = useState('');
   const [siteName, setSiteName] = useState(buildDefaultCmsConfig().siteName);
   const [featuredItems, setFeaturedItems] = useState(buildDefaultCmsConfig().pages.home.items);
@@ -107,7 +110,7 @@ export function HomePage(): JSX.Element {
     <div className="relative isolate min-h-screen overflow-hidden bg-hero text-foreground">
       <div className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[32rem] bg-[radial-gradient(circle_at_top,hsl(var(--color-accent)_/_0.18),transparent_42%),radial-gradient(circle_at_30%_20%,hsl(var(--color-success)_/_0.12),transparent_30%)]" />
 
-      <header className="sticky top-0 z-40 border-b border-border/60 bg-background/80 backdrop-blur-xl">
+      <header ref={headerRef} className="sticky top-0 z-40 border-b border-border/60 bg-background/80 backdrop-blur-xl">
         <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3 sm:px-6 lg:px-8">
           <Link to="/" className="flex items-center gap-3 rounded-xl px-2 py-1 transition hover:bg-surface-elevated">
             <span className="grid h-10 w-10 place-items-center rounded-2xl bg-accent text-sm font-bold text-accent-foreground">{brandingMark}</span>
