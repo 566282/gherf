@@ -151,7 +151,7 @@ Comprehensive production-readiness review covering:
 
 ### What Needs Work Before Production
 
-❌ **Build-time environment variables** — GitHub Actions workflow does not pass `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` to the build. Without these as repository secrets, the deployed site will have empty env values.
+✅ **Build-time environment variables** — Resolved. `platform/.github/workflows/ci.yml` and `ci-deploy.yml` now pass `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` to the build. The values still must exist as repository secrets for `ci.yml` and repository variables for `ci-deploy.yml`.
 
 ❌ **Auth state convergence** — `src/hooks/useAuth.ts` reads from Zustand while `src/app/providers/AuthProvider.tsx` manages separate React state. They should use a single source of truth to prevent inconsistencies.
 
@@ -159,7 +159,7 @@ Comprehensive production-readiness review covering:
 
 ❌ **External error reporting** — `src/lib/logger.ts` only writes to console. Add a `VITE_ERROR_REPORTING_DSN` env var and hook up Sentry or Datadog inside `logError()`.
 
-❌ **Expanded test coverage** — Only 1 unit test. Critical paths need: auth flows, protected route redirects, form validation, RLS boundary tests.
+✅ **Expanded test coverage** — Resolved. `platform/src/test` now holds 64 test files and 179 tests. All 64 files pass and `tsc --noEmit` passes (checked December 13, 2026, after installing the `platform` dependencies from the lockfile). Live-database and RLS boundary behaviour is still not covered by these tests.
 
 ---
 
@@ -317,5 +317,5 @@ platform/
 
 ---
 
-**Last Updated**: July 3, 2026  
+**Last Updated**: August 4, 2026  
 **Lead Engineer**: Production Readiness Audit Team

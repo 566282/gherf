@@ -101,9 +101,9 @@ export type FraudRiskCheck = (typeof fraudRiskChecks)[number];
 const fraudRiskCheckReasons: Record<FraudRiskCheck, string> = {
   fraud_detection: 'Fraud detection is enabled for this flow.',
   duplicate_detection: 'Duplicate submissions or identities will be blocked.',
-  vpn_detection: 'VPN-based activity is blocked by policy.',
-  proxy_detection: 'Proxy-based activity is blocked by policy.',
-  bot_detection: 'Bot and automation signals are blocked by policy.',
+  vpn_detection: 'VPN signals send the profile to fraud review.',
+  proxy_detection: 'Proxy signals send the profile to fraud review.',
+  bot_detection: 'Bot and automation signals send the profile to fraud review or quarantine.',
 };
 
 export const fraudSignalLabels: Record<FraudSignalKey, string> = {
@@ -292,10 +292,18 @@ function signalPenalty(key: FraudSignalKey, user: FraudUserProfile, thresholds: 
   }
 }
 
+// Policy: the score is the sum of the active signal penalties, capped at 100.
+// With the seeded bands (review 45, quarantine 65, block 85), one signal or two
+// weak signals such as VPN plus a shared IP land in Review, which asks a human
+// to look. A VPN alone stays Monitor, because a privacy tool is not proof of
+// fraud. Block needs 85 or more, which takes several independent signals.
+// Change the weights only with a matching change to the seeded thresholds.
 export function evaluateFraudProfile(user: FraudUserProfile, thresholds: FraudThresholds): FraudAssessment {
   const activeSignals = activeSignalsForUser(user, thresholds);
   const penalty = activeSignals.reduce((total, key) => total + signalPenalty(key, user, thresholds), 0);
-  const score = Math.max(0, Math.round(100 - penalty));
+  // The score is a risk score: 0 is safe and 100 is the worst case, matching the
+  // threshold bands here and the labels on the fraud detection page.
+  const score = Math.min(100, Math.max(0, Math.round(penalty)));
 
   const decision: FraudDecision =
     score >= thresholds.block ? 'Block' : score >= thresholds.quarantine ? 'Quarantine' : score >= thresholds.review ? 'Review' : 'Monitor';

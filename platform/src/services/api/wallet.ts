@@ -841,7 +841,14 @@ export async function createWithdrawalRequest(userId: string, input: WithdrawalR
       throw refreshedRequestError ?? new Error('Unable to refresh withdrawal request after compliance precheck.');
     }
 
-    const requestLabel = finalRequestState;
+    const requestLabel =
+      finalRequestState === 'pending_compliance'
+        ? 'pending'
+        : finalRequestState === 'held_compliance'
+          ? 'on hold'
+          : finalRequestState === 'bypassed'
+            ? 'approved'
+            : finalRequestState;
 
     void Promise.all([
       notifySuperAdmins({

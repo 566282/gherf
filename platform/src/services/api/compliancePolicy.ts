@@ -346,6 +346,8 @@ export function mergeTaskCompliancePolicy(value: unknown): TaskCompliancePolicy 
   const riskWeightsInput = isRecord(riskInput.weights) ? riskInput.weights : {};
   const enforcementInput = isRecord(value.enforcement) ? value.enforcement : {};
 
+  const normalizedMethods = toVerificationMethodList(strategyInput.methods, defaults.verificationStrategy.methods);
+
   const policy: TaskCompliancePolicy = {
     schemaVersion: toStringValue(value.schemaVersion, defaults.schemaVersion),
     metadata: {
@@ -370,9 +372,9 @@ export function mergeTaskCompliancePolicy(value: unknown): TaskCompliancePolicy 
       appeal: parseTransitions(transitionsInput.appeal, canonicalAppealStates, defaults.transitions.appeal),
     },
     verificationStrategy: {
-      methods: toVerificationMethodList(strategyInput.methods, defaults.verificationStrategy.methods),
+      methods: normalizedMethods,
       platformMethodAllowList: parsePlatformMethodAllowList(strategyInput.platformMethodAllowList, defaults.verificationStrategy.platformMethodAllowList),
-      fallbackOrder: toVerificationMethodList(strategyInput.fallbackOrder, defaults.verificationStrategy.fallbackOrder),
+      fallbackOrder: toVerificationMethodList(strategyInput.fallbackOrder, normalizedMethods),
       randomAuditRatePercent: Math.max(0, Math.min(100, toNumber(strategyInput.randomAuditRatePercent, defaults.verificationStrategy.randomAuditRatePercent))),
       manualReview: {
         minRiskScore: Math.max(0, Math.min(100, toNumber((strategyInput.manualReview as Record<string, unknown> | undefined)?.minRiskScore, defaults.verificationStrategy.manualReview.minRiskScore))),
@@ -414,6 +416,25 @@ export function mergeTaskCompliancePolicy(value: unknown): TaskCompliancePolicy 
         : defaults.enforcement.rules,
     },
   };
+
+  // When the caller does not set a platform allow list, keep the default lists
+  // inside the declared method set. A list that the caller does set is left as is,
+  // so validation still reports methods that are not declared.
+  if (!isRecord(strategyInput.platformMethodAllowList)) {
+    const methodSet = new Set(policy.verificationStrategy.methods);
+    const allowList: Record<string, VerificationMethod[]> = {};
+
+    for (const [platform, methods] of Object.entries(policy.verificationStrategy.platformMethodAllowList)) {
+      const allowed = methods.filter((method) => methodSet.has(method));
+      if (allowed.length) {
+        allowList[platform] = allowed;
+      }
+    }
+
+    policy.verificationStrategy.platformMethodAllowList = Object.keys(allowList).length
+      ? allowList
+      : { default: [...policy.verificationStrategy.methods] };
+  }
 
   if (!policy.enforcement.rules.length) {
     policy.enforcement.rules = defaults.enforcement.rules;

@@ -363,7 +363,7 @@ export function BusinessDashboardPage() {
     staleTime: 60000,
   });
   const scopedBusinessId = liveMetrics?.business.businessId ?? onboardingState?.businessId ?? null;
-  const { data: loadedCampaigns = [], isLoading, error } = useQuery({
+  const { data: loadedCampaigns, isLoading, error } = useQuery({
     queryKey: ['business-campaigns', scopedBusinessId],
     queryFn: () => (scopedBusinessId ? listCampaignsScoped({ businessId: scopedBusinessId }) : Promise.resolve([])),
     enabled: Boolean(profile?.id),
@@ -379,7 +379,7 @@ export function BusinessDashboardPage() {
   };
 
   useEffect(() => {
-    setCampaigns(loadedCampaigns);
+    setCampaigns(loadedCampaigns ?? EMPTY_CAMPAIGNS);
   }, [loadedCampaigns]);
 
   useEffect(() => {

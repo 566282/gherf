@@ -2,10 +2,12 @@ import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { useLogout } from '@/hooks/useLogout';
 
-const navigateMock = vi.fn();
-const signOutMock = vi.fn();
-const clearSecuritySessionStateMock = vi.fn();
-const logErrorMock = vi.fn();
+const { navigateMock, signOutMock, clearSecuritySessionStateMock, logErrorMock } = vi.hoisted(() => ({
+  navigateMock: vi.fn(),
+  signOutMock: vi.fn(),
+  clearSecuritySessionStateMock: vi.fn(),
+  logErrorMock: vi.fn(),
+}));
 
 vi.mock('react-router-dom', async () => {
   const actual = await vi.importActual<typeof import('react-router-dom')>('react-router-dom');

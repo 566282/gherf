@@ -647,6 +647,15 @@ Sprint 3:
   - No traffic-splitting middleware currently consumes rollout flags at request boundaries.
   - Shadow-mode diff logging and automated rollback triggers are not yet integrated.
 
+### Correction (December 13, 2026)
+- The no-hardcode claim above is only partly true. The runtime still has constants:
+  - `platform/src/services/api/membership.ts` builds the 101 plans from the local `tierLabels` and `tierPrices` arrays, not from `membership_plan_catalog`.
+  - `evaluateMembershipRuleSet` returns fixed values (10% reward, 31-day cycle, 250k/500k caps, 1-2 hold days, 1.5-2% fee) instead of reading them from the database.
+  - `resolveMembershipPlan` clamps tiers to 0..100, so levels above 100 are not resolved.
+  - `platform/src/services/api/membershipAdmin.ts` is the only code that reads the `membership_plan_catalog` table.
+- What is verified: `tsc --noEmit` passes, and all 64 test files (179 tests) pass, including `membershipEngine.test.ts`, `membershipLifecycle.test.ts`, and `walletNotifications.test.ts` (December 13, 2026).
+- Live database state was not checked, so the claim that migration `039` seeded the full ladder in the live project is unverified.
+
 ### Verification Snapshot
 - Tests passed:
   - `membershipEngine.test.ts`

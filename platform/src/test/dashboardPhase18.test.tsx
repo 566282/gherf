@@ -37,9 +37,45 @@ vi.mock('@/app/providers/AuthProvider', () => ({
 
 vi.mock('@/services/api/campaigns', () => ({
   listCampaigns: campaignsState.listCampaigns,
+  listCampaignsScoped: campaignsState.listCampaigns,
   saveCampaign: campaignsState.saveCampaign,
   transitionCampaignStatus: campaignsState.transitionCampaignStatus,
   campaignToFormValues: campaignsState.campaignToFormValues,
+}));
+
+vi.mock('@/services/api/businessDashboardMetrics', () => ({
+  getBusinessDashboardMetrics: vi.fn().mockResolvedValue({
+    business: {
+      businessId: 'business-1',
+      name: 'Business One',
+      website: 'https://example.com',
+      contactEmail: 'business@example.com',
+      isRegistered: true,
+      isVerified: true,
+      verificationStatus: 'verified',
+      latestOnboardingRequestStatus: 'approved',
+      pendingRequirementCount: 0,
+      submittedRequirementCount: 0,
+      approvedRequirementCount: 1,
+      rejectedRequirementCount: 0,
+    },
+    reserve: { balance: 20000, pending: 1200, locked: 300 },
+    snapshot: { totalImpressions: 4200, totalClicks: 120, totalConversions: 42, roi: 12.5 },
+    trendSeries: [{ label: 'W1', spend: 1000, revenue: 1200, conversions: 4, ctr: 2.8 }],
+    spendingHistory: [{ label: 'W1', value: 1000 }],
+    heatmapCells: [{ day: 'Mon', segment: 'Awareness', value: 4 }],
+    geoRegions: [{ label: 'North America', value: 1000 }],
+    conversionSources: [
+      { id: 'campaign-1', title: 'Campaign 1', count: 4, value: 1000, channel: 'click advertisements', updatedAt: '2026-07-02T00:00:00.000Z' },
+    ],
+    activity: [{ id: 'activity-1', title: 'Budget updated', detail: 'Budget refreshed.', tone: 'info', createdAt: '2026-07-02T00:00:00.000Z' }],
+  }),
+}));
+
+vi.mock('@/services/api/businessVerification', () => ({
+  getMyBusinessOnboardingState: vi.fn().mockResolvedValue({ businessId: 'business-1', requirements: [] }),
+  listBusinessVerificationRequirementTemplates: vi.fn().mockResolvedValue([]),
+  submitBusinessOnboardingRequest: vi.fn().mockResolvedValue(undefined),
 }));
 
 vi.mock('@/services/api/fraud', () => ({
@@ -316,6 +352,7 @@ describe('Phase 18 dashboard behavior', () => {
     const depositButton = screen.getByRole('button', { name: 'Deposit funds' });
     expect(depositButton).toBeDisabled();
 
+    await screen.findByRole('option', { name: /Merchant One \(MRC-1001\)/ });
     const merchantSelect = screen.getByRole('combobox', { name: 'Select available P2P merchant payment account' });
     await user.selectOptions(merchantSelect, 'payment-account-1');
 

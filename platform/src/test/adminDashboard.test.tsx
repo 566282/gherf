@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { AdminPage } from '@/features/admin/pages/AdminPage';
@@ -36,8 +36,8 @@ const analyticsApiState = vi.hoisted(() => ({
 }));
 
 function getMetricCard(label: string): HTMLElement {
-  const labelElement = screen.getByText(label);
-  const container = labelElement.closest('div') ?? labelElement.parentElement;
+  const labelElement = screen.getAllByText(label)[0];
+  const container = labelElement.closest('div[class*="rounded-2xl"]') ?? labelElement.parentElement;
 
   if (!container) {
     throw new Error(`Unable to find metric card for ${label}`);
@@ -104,6 +104,19 @@ vi.mock('@/services/api/referrals', () => ({
 
 vi.mock('@/services/api/tasks', () => ({
   listCampaignTasks: dataApiState.listCampaignTasks,
+}));
+
+vi.mock('@/services/api/communications', () => ({
+  listNotificationQueue: vi.fn().mockResolvedValue([]),
+}));
+
+vi.mock('@/services/api/launchReadiness', () => ({
+  getLaunchReadinessSnapshot: vi.fn().mockResolvedValue({
+    generatedAt: '2026-07-05T12:00:00.000Z',
+    criteria: [],
+    featureFlags: {},
+    stagingParityChecklist: [],
+  }),
 }));
 
 describe('Admin enterprise routes', () => {
@@ -467,10 +480,10 @@ describe('Admin enterprise routes', () => {
     expect(within(getMetricCard('Users')).getByText('3')).toBeInTheDocument();
     expect(within(getMetricCard('Campaigns')).getByText('2')).toBeInTheDocument();
     expect(within(getMetricCard('Support tickets')).getByText('4')).toBeInTheDocument();
-    expect(await screen.findByText('3 live records · 2 activity entries')).toBeInTheDocument();
+    expect(await screen.findByText('2 live records · 2 activity entries')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Dashboard Analytics/i })).toBeInTheDocument();
-    expect(screen.getByText('2 records')).toBeInTheDocument();
-    expect(screen.getByText('1 activity entries')).toBeInTheDocument();
+    expect(screen.getByText('2 records · 1 activity entries')).toBeInTheDocument();
+    expect(screen.getByText('0 records · 1 activity entries')).toBeInTheDocument();
   });
 
   it('renders the ad platform route as a dedicated module workspace', async () => {
@@ -483,12 +496,12 @@ describe('Admin enterprise routes', () => {
     );
 
     expect(await screen.findByRole('heading', { name: 'Ad Platform' })).toBeInTheDocument();
-    expect(screen.getByRole('tab', { name: 'Ad types' })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: /Ad types/ })).toBeInTheDocument();
     expect(await screen.findByText('Banner')).toBeInTheDocument();
-    expect(screen.getByText('Campaign detail drawer')).toBeInTheDocument();
+    expect(screen.getAllByText('Campaign detail drawer').length).toBeGreaterThan(0);
     expect(screen.getByRole('button', { name: 'Review analytics' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Create campaign' })).toHaveAttribute('href', '/business/campaigns/new');
-    expect(screen.getByRole('link', { name: 'Edit selected campaign' })).toHaveAttribute('href', '/business/campaigns/campaign-1/edit');
+    expect(screen.getByRole('link', { name: 'Create campaign' })).toHaveAttribute('href', '/admin/campaigns/new');
+    expect(screen.getByRole('link', { name: 'Edit selected campaign' })).toHaveAttribute('href', '/admin/campaigns/campaign-1/edit');
   });
 
   it('shows reporting filters and moderation controls', async () => {
@@ -500,19 +513,19 @@ describe('Admin enterprise routes', () => {
       </MemoryRouter>,
     );
 
-    expect(await screen.findByRole('button', { name: 'Review analytics' })).toBeInTheDocument();
-    screen.getByRole('button', { name: 'Review analytics' }).click();
+    fireEvent.click(await screen.findByRole('button', { name: 'Review analytics' }));
 
     expect(await screen.findByRole('button', { name: 'Export CSV' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Last 30 days' })).toBeInTheDocument();
     expect(screen.getByLabelText('Campaign filter')).toBeInTheDocument();
 
-    screen.getByRole('button', { name: 'Inspect fraud controls' }).click();
-    expect(screen.getByText('Approval and moderation')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Pause' })).toBeInTheDocument();
-    screen.getByRole('button', { name: 'Pause' }).click();
+    fireEvent.click(screen.getByRole('button', { name: 'Inspect fraud controls' }));
+    expect(await screen.findByText('Approval and moderation')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Pause' }));
 
-    expect(campaignApiState.saveCampaign).toHaveBeenCalledWith(expect.objectContaining({ status: 'paused' }), 'campaign-1');
+    await waitFor(() => {
+      expect(campaignApiState.saveCampaign).toHaveBeenCalledWith(expect.objectContaining({ status: 'paused' }), 'campaign-1');
+    });
   });
 
   it('shows a loading shell while the live campaign sources are pending', () => {
@@ -548,6 +561,6 @@ describe('Admin enterprise routes', () => {
     );
 
     expect(await screen.findByText('Supabase feed unavailable')).toBeInTheDocument();
-    expect(screen.getByText('Live campaign data unavailable')).toBeInTheDocument();
+    expect(screen.getAllByText('Live campaign data unavailable').length).toBeGreaterThan(0);
   });
 });

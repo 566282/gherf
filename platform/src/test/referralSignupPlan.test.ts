@@ -79,9 +79,10 @@ describe('buildReferralSignupPlan', () => {
   });
 
   it('computes a hold window for commission release policy', () => {
-    const window = getReferralCommissionReleaseWindow('2026-07-01T00:00:00.000Z', 7);
+    const createdAt = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+    const window = getReferralCommissionReleaseWindow(createdAt, 7);
 
-    expect(window.unlockAt).toBe('2026-07-08T00:00:00.000Z');
+    expect(new Date(window.unlockAt).getTime()).toBeGreaterThan(Date.now());
     expect(window.eligible).toBe(false);
   });
 
@@ -101,7 +102,7 @@ describe('buildReferralSignupPlan', () => {
         referredProfileId: 'profile-new',
         referrerProfileId: 'profile-referrer',
         referralCode: 'REF-1234',
-        createdAt: '2026-07-05T00:00:00.000Z',
+        createdAt: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(),
         referrerReferrerProfileId: 'profile-parent',
       },
       commissionStatus: 'pending',

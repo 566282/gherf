@@ -54,7 +54,7 @@ function buildReport() {
 
 describe('AnalyticsReportingPage', () => {
   beforeEach(() => {
-    vi.useFakeTimers();
+    vi.useFakeTimers({ shouldAdvanceTime: true });
     analyticsApiState.listAnalyticsReport.mockResolvedValue(buildReport());
   });
 
@@ -66,7 +66,7 @@ describe('AnalyticsReportingPage', () => {
     render(<AnalyticsReportingPage />);
 
     expect(await screen.findByText('Enterprise analytics')).toBeInTheDocument();
-    expect(screen.getByText('Live dashboard')).toBeInTheDocument();
+    expect(screen.getAllByText('Live dashboard').length).toBeGreaterThan(0);
     expect(screen.getByText('Connected to Supabase and refreshed from production-backed analytics tables.')).toBeInTheDocument();
 
     await waitFor(() => expect(analyticsApiState.listAnalyticsReport).toHaveBeenCalledTimes(1));

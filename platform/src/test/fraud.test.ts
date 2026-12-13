@@ -73,7 +73,7 @@ const matrixCases: Array<{
       sharedIpAccounts: 4,
     },
     expectedSignals: ['VPN', 'Duplicate IP'],
-    expectedDecision: 'Block',
+    expectedDecision: 'Review',
   },
   {
     name: 'bot and rapid clicking',
@@ -85,7 +85,7 @@ const matrixCases: Array<{
       clicksPerMinute: 20,
     },
     expectedSignals: ['Bot', 'Rapid clicking'],
-    expectedDecision: 'Block',
+    expectedDecision: 'Quarantine',
   },
   {
     name: 'suspicious referrals and multiple accounts',
@@ -98,7 +98,7 @@ const matrixCases: Array<{
       suspiciousReferrals: true,
     },
     expectedSignals: ['Multiple accounts', 'Suspicious referrals'],
-    expectedDecision: 'Block',
+    expectedDecision: 'Quarantine',
   },
 ];
 
@@ -106,7 +106,7 @@ describe('evaluateFraudProfile', () => {
   it('keeps a low-risk user in monitor state', () => {
     const result = evaluateFraudProfile(safeUser, defaultFraudThresholds);
 
-    expect(result.score).toBe(100);
+    expect(result.score).toBe(0);
     expect(result.decision).toBe('Monitor');
     expect(result.activeSignals).toHaveLength(0);
   });
@@ -114,7 +114,7 @@ describe('evaluateFraudProfile', () => {
   it('flags multiple fraud signals and escalates the decision', () => {
     const result = evaluateFraudProfile(riskyUser, defaultFraudThresholds);
 
-    expect(result.score).toBeLessThan(defaultFraudThresholds.review);
+    expect(result.score).toBeGreaterThanOrEqual(defaultFraudThresholds.block);
     expect(result.decision).toBe('Block');
     expect(result.activeSignals).toEqual(
       expect.arrayContaining(['VPN', 'Proxy', 'Emulator', 'Bot', 'Multiple accounts', 'Duplicate IP', 'Device fingerprint', 'Rapid clicking', 'Fake watch time', 'Auto refresh', 'Automation', 'Suspicious referrals']),
@@ -122,18 +122,22 @@ describe('evaluateFraudProfile', () => {
   });
 
   it('responds to stricter thresholds by raising the decision band', () => {
+    const monitorResult = evaluateFraudProfile(boundaryUser, defaultFraudThresholds);
+
+    expect(monitorResult.score).toBe(18);
+    expect(monitorResult.decision).toBe('Monitor');
+
     const strictThresholds = {
       ...defaultFraudThresholds,
-      review: 80,
-      quarantine: 85,
-      block: 90,
-      watchTimeMinutes: 4,
+      review: 10,
+      quarantine: 14,
+      block: 18,
     };
 
     const result = evaluateFraudProfile(boundaryUser, strictThresholds);
 
-    expect(result.score).toBe(82);
-    expect(result.decision).toBe('Review');
+    expect(result.score).toBe(18);
+    expect(result.decision).toBe('Block');
   });
 
   it.each(matrixCases)('flags $name as a $expectedDecision decision', ({ user, expectedSignals, expectedDecision }) => {

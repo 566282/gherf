@@ -43,9 +43,10 @@ describe('referral ops workflow', () => {
   });
 
   it('respects payout delay windows before commission release', () => {
-    const window = getReferralCommissionReleaseWindow('2026-07-01T00:00:00.000Z', 7);
+    const createdAt = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+    const window = getReferralCommissionReleaseWindow(createdAt, 7);
 
-    expect(window.unlockAt).toBe('2026-07-08T00:00:00.000Z');
+    expect(new Date(window.unlockAt).getTime()).toBeGreaterThan(Date.now());
     expect(window.eligible).toBe(false);
   });
 

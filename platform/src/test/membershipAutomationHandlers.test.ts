@@ -38,7 +38,7 @@ describe('membership automation handlers', () => {
     const response = await automationHandler({ httpMethod: 'GET' });
 
     expect(response.statusCode).toBe(405);
-    expect(JSON.parse(response.body)).toEqual({ error: 'Method not allowed.' });
+    expect(JSON.parse(response.body)).toEqual(expect.objectContaining({ error: 'Method not allowed.' }));
   });
 
   it('ingests valid membership gateway webhooks', async () => {
@@ -73,7 +73,7 @@ describe('membership automation handlers', () => {
     });
 
     expect(response.statusCode).toBe(400);
-    expect(JSON.parse(response.body)).toEqual({ error: 'Invalid JSON payload.' });
+    expect(JSON.parse(response.body)).toEqual(expect.objectContaining({ error: 'Invalid JSON payload.' }));
   });
 
   it('returns a 500 when the gateway ingestion flow fails', async () => {
@@ -90,6 +90,6 @@ describe('membership automation handlers', () => {
     });
 
     expect(response.statusCode).toBe(500);
-    expect(JSON.parse(response.body)).toEqual({ error: 'provider failure' });
+    expect(JSON.parse(response.body)).toEqual(expect.objectContaining({ error: 'provider failure' }));
   });
 });

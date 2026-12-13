@@ -85,31 +85,31 @@ See [docs/SERVER_ENV_RUNTIME_GUIDE.md](docs/SERVER_ENV_RUNTIME_GUIDE.md) for:
 - ✅ Row-Level Security at database level
 
 ### Campaign Management
-- 🔲 Create/edit campaigns (with database-driven rules)
-- 🔲 Campaign status lifecycle management
-- 🔲 Task templates and generation
-- 🔲 Budget tracking and limits
+- ✅ Create/edit campaigns (with database-driven rules)
+- ✅ Campaign status lifecycle management
+- ✅ Task templates and generation
+- ✅ Budget tracking and limits
 
 ### User Experience
-- 🔲 Browse active campaigns
-- 🔲 Complete tasks and submit data
-- 🔲 Earn and track rewards
-- 🔲 View reward history and balance
-- 🔲 Daily login, streaks, XP, achievements, and seasonal rewards
+- ✅ Browse active campaigns
+- ✅ Complete tasks and submit data
+- ✅ Earn and track rewards
+- ✅ View reward history and balance
+- ✅ Daily login, streaks, XP, achievements, and seasonal rewards
 
 ### Admin Control Plane
-- 🔲 User management and role assignment
-- 🔲 Campaign moderation
-- 🔲 Submission review & approval
-- 🔲 Platform settings (all configurable, no code changes)
-- 🔲 Audit logs for compliance
-- 🔲 Gamification controls for daily login, streaks, XP, wheels, missions, and events
-- 🔲 Communication system (internal messaging, email/push/SMS templates, live announcements, promotional notifications)
+- ✅ User management and role assignment
+- ✅ Campaign moderation
+- ✅ Submission review & approval
+- ✅ Platform settings (admin-editable; a few risk thresholds and plan labels still live in code)
+- ✅ Audit logs for compliance
+- ✅ Gamification controls for daily login, streaks, XP, wheels, missions, and events
+- ✅ Communication system (internal messaging, email/push/SMS templates, live announcements, promotional notifications)
 
 ### Data-Driven Configurability
 - ✅ Campaign rules stored in database
-- ✅ All settings editable via admin UI
-- ✅ No hard-coded thresholds or limits
+- ✅ Settings editable via admin UI
+- ⚠️ Not every limit is data-driven yet. Fraud weights, plan labels and prices, and the membership rule evaluator still have constants in code.
 - ✅ Audit trail for all changes
 
 ## Testing
@@ -179,16 +179,18 @@ See `netlify.toml` for deployment configuration.
 
 - ✅ **Phase 0**: Tooling, build config, Tailwind, TypeScript, ESLint
 - ✅ **Phase 1**: Auth architecture, RBAC, database schema, RLS policies, protected routes
-- 🔲 **Phase 2**: Auth UI (login, signup, password reset)
-- 🔲 **Phase 3**: Campaign management UI
-- 🔲 **Phase 4**: Task completion & rewards mechanics
-- 🔲 **Phase 5**: Admin control plane & platform settings UI
-- 🔲 **Phase 8**: Gamification systems (daily login, streaks, achievements, XP, levels, leaderboards, lucky wheel, mystery rewards, missions, seasonal events, daily quests)
+- ✅ **Phase 2**: Auth UI (login, signup, password reset)
+- ✅ **Phase 3**: Campaign management UI
+- ✅ **Phase 4**: Task completion & rewards mechanics
+- ✅ **Phase 5**: Admin control plane & platform settings UI
+- ✅ **Phase 8**: Gamification systems (daily login, streaks, achievements, XP, levels, leaderboards, lucky wheel, mystery rewards, missions, seasonal events, daily quests)
 - ✅ **Phase 9**: Communication system (internal messaging, editable email/push/SMS templates, live announcements, promotional notifications)
 - ✅ **Phase 10**: Analytics & reporting dashboards (growth, revenue, campaign/reward/withdrawal/referral/geography/device/browser/funnel analytics with CSV/Excel/PDF exports)
 - ✅ **Phase 11**: Security hardening (RLS enforcement, rate limiting, CAPTCHA, CSRF, XSS/SQLi prevention, audit/session/device/IP monitoring, encryption controls, backup strategy)
 - ✅ **Phase 14**: Performance optimization (lazy loading + route preloading, static asset caching/CDN support, analytics caching, DB indexing/query tuning, compression, SEO/accessibility, Core Web Vitals instrumentation)
-- 🔲 **Phase 15**: Deployment & operations (Netlify, Supabase production, GitHub Actions, environment variables, monitoring, error logging, analytics, backups)
+- ✅ **Phase 15**: Deployment & operations (Netlify config, GitHub Actions, environment variables, monitoring, error logging, analytics). Production backups and live Supabase settings are not verified in this repository.
+
+Feature and phase status last checked against the code on December 13, 2026. ✅ means the code exists in this repository. It does not prove that every item works against the live Supabase project.
 
 ## Project Structure
 

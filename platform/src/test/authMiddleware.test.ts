@@ -113,8 +113,9 @@ describe('requireAuthMiddleware', () => {
     });
     const eq = vi.fn().mockReturnValue({ maybeSingle });
     const select = vi.fn().mockReturnValue({ eq });
+    const update = vi.fn().mockReturnValue({ eq: vi.fn().mockResolvedValue({ error: null }) });
 
-    mockFrom.mockReturnValue({ select });
+    mockFrom.mockReturnValue({ select, update });
 
     const loader = requireAuthMiddleware([UserRole.ADVERTISER, UserRole.CAMPAIGN_MANAGER]);
     const result = await loader({ request: new Request('https://example.com/business') } as never);

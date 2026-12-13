@@ -370,16 +370,18 @@ Date started: 2026-08-03
 | Phase | Status | Notes |
 | --- | --- | --- |
 | Phase 0 | Completed | Domain contract + policy DSL implemented with versioned persistence and admin editor. |
-| Phase 1 | Not started | Intentionally not started until Phase 0 exit criteria was completed and validated. |
-| Phase 2 | Not started | Waiting for Phase 1 completion. |
-| Phase 3 | Not started | Waiting for Phase 2 completion. |
-| Phase 4 | Not started | Waiting for Phase 3 completion. |
-| Phase 5 | Not started | Waiting for Phase 4 completion. |
-| Phase 6 | Not started | Waiting for Phase 5 completion. |
-| Phase 7 | Not started | Waiting for Phase 6 completion. |
-| Phase 8 | Not started | Waiting for Phase 7 completion. |
-| Phase 9 | Not started | Waiting for Phase 8 completion. |
-| Phase 10 | Not started | Waiting for Phase 9 completion. |
+| Phase 1 | Foundation implemented | Tables, RLS and services exist in migration `044_task_verification_phases_1_10_foundation.sql`. |
+| Phase 2 | Foundation implemented | Same migration. The Python/API signal workers are not wired to a live provider. |
+| Phase 3 | Foundation implemented | Same migration. |
+| Phase 4 | Foundation implemented | Same migration. |
+| Phase 5 | Foundation implemented | Same migration. |
+| Phase 6 | Foundation implemented | Same migration. |
+| Phase 7 | Foundation implemented | Same migration. |
+| Phase 8 | Foundation implemented | Same migration. The admin UI exists as `ComplianceDashboardPage.tsx`, `WithdrawalComplianceQueuePage.tsx`, and `AppealsManagementPage.tsx`. |
+| Phase 9 | Partially implemented | Notification templates and queue exist. Provider delivery is not verified. |
+| Phase 10 | Partially implemented | Hardening and backfill code exists. Live rollout is not verified. |
+
+> Status corrected on December 13, 2026. This table said "Not started" for Phases 1 to 10, but the migration and services above are in the repository. `tsc --noEmit` passes and all 64 test files (179 tests) pass. That check does not prove that the phases work against the live Supabase project.
 
 ### Phase 0 Completed Work
 

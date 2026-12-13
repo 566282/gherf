@@ -31,6 +31,7 @@ const supabaseState = vi.hoisted(() => ({
 }));
 
 const notificationState = vi.hoisted(() => ({
+  enqueueUserNotification: vi.fn(),
   notifySuperAdmins: vi.fn(),
   sendUserNotification: vi.fn(),
 }));
@@ -43,6 +44,7 @@ vi.mock('@/services/supabase/client', () => ({
 }));
 
 vi.mock('@/services/api/communications', () => ({
+  enqueueUserNotification: notificationState.enqueueUserNotification,
   notifySuperAdmins: notificationState.notifySuperAdmins,
   sendUserNotification: notificationState.sendUserNotification,
 }));
@@ -59,6 +61,8 @@ describe('withdrawal notifications', () => {
     supabaseState.single.mockReset();
     supabaseState.maybeSingle.mockReset();
     supabaseState.delete.mockReset();
+    notificationState.enqueueUserNotification.mockReset();
+    notificationState.enqueueUserNotification.mockResolvedValue(undefined);
     notificationState.notifySuperAdmins.mockReset();
     notificationState.sendUserNotification.mockReset();
 
@@ -294,8 +298,12 @@ describe('withdrawal notifications', () => {
   });
 
   it('holds withdrawals for paid users after four successful withdrawals', async () => {
-    supabaseState.in.mockResolvedValueOnce({ data: [], error: null });
-    supabaseState.in.mockResolvedValueOnce({ data: [{}, {}, {}, {}], error: null });
+    supabaseState.in.mockImplementation((column: string) =>
+      Promise.resolve({
+        data: column === 'status' ? [{}, {}, {}, {}] : [],
+        error: null,
+      }),
+    );
     supabaseState.single
       .mockResolvedValueOnce({ data: { wallet_balance: 500, full_name: 'Ada Example', email: 'ada@example.com', level_tier: 2, level_label: 'Balanced' }, error: null })
       .mockResolvedValueOnce({ data: { id: 'tx-3' }, error: null })
