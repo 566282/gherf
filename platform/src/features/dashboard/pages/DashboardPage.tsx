@@ -261,18 +261,18 @@ export function DashboardPage(): JSX.Element {
   const hasMoreActivity = filteredActivities.length > visibleActivityCount;
 
   const ticketStatusClass = (status: string): string => {
-    if (status === 'completed' || status === 'resolved' || status === 'closed') return 'text-mint';
-    if (status === 'processing' || status === 'waiting_on_you' || status === 'pending' || status === 'open') return 'text-ember';
-    return 'text-red-300';
+    if (status === 'completed' || status === 'resolved' || status === 'closed') return 'text-success';
+    if (status === 'processing' || status === 'waiting_on_you' || status === 'pending' || status === 'open') return 'text-accent';
+    return 'text-error';
   };
 
   if (!profile) {
     return (
       <div className="space-y-6">
-        <Card className="border border-white/10 bg-white/5">
-          <p className="text-sm uppercase tracking-[0.24em] text-mint/70">Dashboard</p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight text-white">Loading your dashboard...</h1>
-          <p className="mt-2 text-mist/80">We’re preparing your account overview and activity feed.</p>
+        <Card className="border border-border bg-surface-elevated">
+          <p className="text-sm uppercase tracking-[0.24em] text-success">Dashboard</p>
+          <h1 className="mt-2 text-3xl font-semibold tracking-tight text-foreground">Loading your dashboard...</h1>
+          <p className="mt-2 text-muted">We’re preparing your account overview and activity feed.</p>
         </Card>
       </div>
     );
@@ -304,37 +304,37 @@ export function DashboardPage(): JSX.Element {
     <div className="space-y-6">
       <TelemetryDebugPanel />
       {error ? (
-        <Card className="border border-amber-400/20 bg-amber-400/10">
-          <p className="text-sm font-medium text-amber-200">Some dashboard data is temporarily unavailable. Showing the latest available view.</p>
+        <Card className="border border-warning/30 bg-warning/10">
+          <p className="text-sm font-medium text-warning">Some dashboard data is temporarily unavailable. Showing the latest available view.</p>
         </Card>
       ) : null}
       {/* Header */}
       <Card>
         <div className="flex items-center justify-between">
           <div>
-            <p className="text-sm uppercase tracking-[0.24em] text-mint/70">Dashboard</p>
-            <h1 className="mt-2 text-3xl font-semibold tracking-tight text-white">Earn at a glance</h1>
-            <p className="mt-2 max-w-2xl text-mist/80">
+            <p className="text-sm uppercase tracking-[0.24em] text-success">Dashboard</p>
+            <h1 className="mt-2 text-3xl font-semibold tracking-tight text-foreground">Earn at a glance</h1>
+            <p className="mt-2 max-w-2xl text-muted">
               Track your earnings, complete recommended campaigns, and watch your wallet grow in real time.
             </p>
             <div className="mt-4 flex flex-wrap gap-3">
-              <Link to="/app/tasks" className="rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm text-white transition hover:border-mint/30 hover:bg-mint/10">
+              <Link to="/app/tasks" className="rounded-full border border-border bg-surface-elevated px-4 py-2 text-sm text-foreground transition hover:border-accent/40 hover:bg-accent-soft">
                 Resume last task
               </Link>
-              <Link to="/app/orders" className="rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm text-white transition hover:border-mint/30 hover:bg-mint/10">
+              <Link to="/app/orders" className="rounded-full border border-border bg-surface-elevated px-4 py-2 text-sm text-foreground transition hover:border-accent/40 hover:bg-accent-soft">
                 Open orders and payments
               </Link>
-              <Link to="/app/wallet" className="rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm text-white transition hover:border-mint/30 hover:bg-mint/10">
+              <Link to="/app/wallet" className="rounded-full border border-border bg-surface-elevated px-4 py-2 text-sm text-foreground transition hover:border-accent/40 hover:bg-accent-soft">
                 Claim reward
               </Link>
-              <Link to="/app/profile" className="rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm text-white transition hover:border-mint/30 hover:bg-mint/10">
+              <Link to="/app/profile" className="rounded-full border border-border bg-surface-elevated px-4 py-2 text-sm text-foreground transition hover:border-accent/40 hover:bg-accent-soft">
                 Open notifications inbox
               </Link>
             </div>
           </div>
           <button
             onClick={() => void refetch()}
-            className="rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm text-mist hover:border-mint/30 hover:text-mint transition"
+            className="rounded-xl border border-border bg-surface-elevated px-4 py-2 text-sm text-mist hover:border-accent/40 hover:text-success transition"
           >
             {isFetching ? 'Refreshing…' : '↻ Refresh'}
           </button>
@@ -345,45 +345,45 @@ export function DashboardPage(): JSX.Element {
 
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-6">
         <Link to="/app/profile" className="group block h-full">
-          <Card className="h-full border border-white/10 bg-white/5 transition group-hover:border-mint/30 group-hover:bg-mint/10">
-            <p className="text-xs uppercase tracking-[0.2em] text-mint/70">Profile</p>
-            <p className="mt-2 text-2xl font-bold text-white">Account</p>
-            <p className="mt-3 text-sm text-ember/90 transition group-hover:text-ember">Open profile →</p>
+          <Card className="h-full border border-border bg-surface-elevated transition group-hover:border-accent/40 group-hover:bg-accent-soft">
+            <p className="text-xs uppercase tracking-[0.2em] text-success">Profile</p>
+            <p className="mt-2 text-2xl font-bold text-foreground">Account</p>
+            <p className="mt-3 text-sm text-accent transition group-hover:text-accent">Open profile →</p>
           </Card>
         </Link>
         <Link to="/app/wallet" className="group block h-full">
-          <Card className="h-full border border-white/10 bg-white/5 transition group-hover:border-mint/30 group-hover:bg-mint/10">
-            <p className="text-xs uppercase tracking-[0.2em] text-mint/70">Wallet</p>
-            <p className="mt-2 text-2xl font-bold text-white">{formatCurrency(dashboardViewData.walletBalance)}</p>
-            <p className="mt-3 text-sm text-ember/90 transition group-hover:text-ember">View wallet →</p>
+          <Card className="h-full border border-border bg-surface-elevated transition group-hover:border-accent/40 group-hover:bg-accent-soft">
+            <p className="text-xs uppercase tracking-[0.2em] text-success">Wallet</p>
+            <p className="mt-2 text-2xl font-bold text-foreground">{formatCurrency(dashboardViewData.walletBalance)}</p>
+            <p className="mt-3 text-sm text-accent transition group-hover:text-accent">View wallet →</p>
           </Card>
         </Link>
         <Link to="/app/tasks" className="group block h-full">
-          <Card className="h-full border border-white/10 bg-white/5 transition group-hover:border-mint/30 group-hover:bg-mint/10">
-            <p className="text-xs uppercase tracking-[0.2em] text-mint/70">Task center</p>
-            <p className="mt-2 text-2xl font-bold text-white">{dashboardViewData.completedTasks}</p>
-            <p className="mt-3 text-sm text-ember/90 transition group-hover:text-ember">Open tasks →</p>
+          <Card className="h-full border border-border bg-surface-elevated transition group-hover:border-accent/40 group-hover:bg-accent-soft">
+            <p className="text-xs uppercase tracking-[0.2em] text-success">Task center</p>
+            <p className="mt-2 text-2xl font-bold text-foreground">{dashboardViewData.completedTasks}</p>
+            <p className="mt-3 text-sm text-accent transition group-hover:text-accent">Open tasks →</p>
           </Card>
         </Link>
         <Link to="/app/wallet" className="group block h-full">
-          <Card className="h-full border border-white/10 bg-white/5 transition group-hover:border-mint/30 group-hover:bg-mint/10">
-            <p className="text-xs uppercase tracking-[0.2em] text-mint/70">Rewards</p>
-            <p className="mt-2 text-2xl font-bold text-white">{formatCurrency(dashboardData.pendingRewards)}</p>
-            <p className="mt-3 text-sm text-ember/90 transition group-hover:text-ember">Check earnings →</p>
+          <Card className="h-full border border-border bg-surface-elevated transition group-hover:border-accent/40 group-hover:bg-accent-soft">
+            <p className="text-xs uppercase tracking-[0.2em] text-success">Rewards</p>
+            <p className="mt-2 text-2xl font-bold text-foreground">{formatCurrency(dashboardData.pendingRewards)}</p>
+            <p className="mt-3 text-sm text-accent transition group-hover:text-accent">Check earnings →</p>
           </Card>
         </Link>
         <Link to="/app/gamification" className="group block h-full">
-          <Card className="h-full border border-white/10 bg-white/5 transition group-hover:border-mint/30 group-hover:bg-mint/10">
-            <p className="text-xs uppercase tracking-[0.2em] text-mint/70">Gamification</p>
-            <p className="mt-2 text-2xl font-bold text-white">Level {profile.levelTier}</p>
-            <p className="mt-3 text-sm text-ember/90 transition group-hover:text-ember">View achievements →</p>
+          <Card className="h-full border border-border bg-surface-elevated transition group-hover:border-accent/40 group-hover:bg-accent-soft">
+            <p className="text-xs uppercase tracking-[0.2em] text-success">Gamification</p>
+            <p className="mt-2 text-2xl font-bold text-foreground">Level {profile.levelTier}</p>
+            <p className="mt-3 text-sm text-accent transition group-hover:text-accent">View achievements →</p>
           </Card>
         </Link>
         <Link to="/help-center" className="group block h-full">
-          <Card className="h-full border border-white/10 bg-white/5 transition group-hover:border-mint/30 group-hover:bg-mint/10">
-            <p className="text-xs uppercase tracking-[0.2em] text-mint/70">Support</p>
-            <p className="mt-2 text-2xl font-bold text-white">{dashboardData.supportTickets.length}</p>
-            <p className="mt-3 text-sm text-ember/90 transition group-hover:text-ember">Open help center →</p>
+          <Card className="h-full border border-border bg-surface-elevated transition group-hover:border-accent/40 group-hover:bg-accent-soft">
+            <p className="text-xs uppercase tracking-[0.2em] text-success">Support</p>
+            <p className="mt-2 text-2xl font-bold text-foreground">{dashboardData.supportTickets.length}</p>
+            <p className="mt-3 text-sm text-accent transition group-hover:text-accent">Open help center →</p>
           </Card>
         </Link>
       </div>
@@ -391,24 +391,24 @@ export function DashboardPage(): JSX.Element {
       {/* Key metrics row */}
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         <Card>
-          <p className="text-xs uppercase tracking-[0.2em] text-mint/70">Lifetime earnings</p>
-          <p className="mt-2 text-3xl font-bold text-white">{formatCurrency(dashboardData.currentEarnings)}</p>
-          <p className="mt-1 text-xs text-mist/70">All wallet credits</p>
+          <p className="text-xs uppercase tracking-[0.2em] text-success">Lifetime earnings</p>
+          <p className="mt-2 text-3xl font-bold text-foreground">{formatCurrency(dashboardData.currentEarnings)}</p>
+          <p className="mt-1 text-xs text-muted">All wallet credits</p>
         </Card>
         <Card>
-          <p className="text-xs uppercase tracking-[0.2em] text-mint/70">Pending rewards</p>
-          <p className="mt-2 text-3xl font-bold text-ember">{formatCurrency(dashboardData.pendingRewards)}</p>
-          <p className="mt-1 text-xs text-mist/70">Awaiting approval</p>
+          <p className="text-xs uppercase tracking-[0.2em] text-success">Pending rewards</p>
+          <p className="mt-2 text-3xl font-bold text-accent">{formatCurrency(dashboardData.pendingRewards)}</p>
+          <p className="mt-1 text-xs text-muted">Awaiting approval</p>
         </Card>
         <Card>
-          <p className="text-xs uppercase tracking-[0.2em] text-mint/70">Tasks completed</p>
-          <p className="mt-2 text-3xl font-bold text-white">{dashboardData.completedTasks}</p>
-          <p className="mt-1 text-xs text-mist/70">Approved and claimed rewards</p>
+          <p className="text-xs uppercase tracking-[0.2em] text-success">Tasks completed</p>
+          <p className="mt-2 text-3xl font-bold text-foreground">{dashboardData.completedTasks}</p>
+          <p className="mt-1 text-xs text-muted">Approved and claimed rewards</p>
         </Card>
         <Card>
-          <p className="text-xs uppercase tracking-[0.2em] text-mint/70">Wallet balance</p>
-          <p className="mt-2 text-3xl font-bold text-mint">{formatCurrency(dashboardData.walletBalance)}</p>
-          <Link to="/app/wallet" className="mt-1 text-xs text-ember/90 hover:text-ember">
+          <p className="text-xs uppercase tracking-[0.2em] text-success">Wallet balance</p>
+          <p className="mt-2 text-3xl font-bold text-success">{formatCurrency(dashboardData.walletBalance)}</p>
+          <Link to="/app/wallet" className="mt-1 text-xs text-accent hover:text-accent">
             View details →
           </Link>
         </Card>
@@ -418,25 +418,25 @@ export function DashboardPage(): JSX.Element {
         <Card>
           <div className="flex items-center justify-between gap-3">
             <div>
-              <h2 className="text-lg font-semibold text-white">{supportLabel}</h2>
-              <p className="text-sm text-mist/70">Your latest support replies.</p>
+              <h2 className="text-lg font-semibold text-foreground">{supportLabel}</h2>
+              <p className="text-sm text-muted">Your latest support replies.</p>
             </div>
-            <Link to="/help-center" className="text-sm text-ember/90 hover:text-ember">Help center →</Link>
+            <Link to="/help-center" className="text-sm text-accent hover:text-accent">Help center →</Link>
           </div>
           <div className="mt-4 space-y-3">
             {dashboardData.supportTickets.length ? dashboardData.supportTickets.map((ticket) => (
-              <div key={ticket.id} className="rounded-lg border border-white/10 bg-white/5 p-3">
+              <div key={ticket.id} className="rounded-lg border border-border bg-surface-elevated p-3">
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <p className="text-sm font-medium text-white">{ticket.subject}</p>
-                    <p className="text-xs text-mist/70">{ticket.category} · {ticket.priority}</p>
-                    <p className="text-xs text-mist/70">Updated {formatRelativeTime(ticket.updatedAt)}</p>
+                    <p className="text-sm font-medium text-foreground">{ticket.subject}</p>
+                    <p className="text-xs text-muted">{ticket.category} · {ticket.priority}</p>
+                    <p className="text-xs text-muted">Updated {formatRelativeTime(ticket.updatedAt)}</p>
                   </div>
                   <span className={`text-xs uppercase tracking-[0.18em] ${ticketStatusClass(ticket.status)}`}>{ticket.status.replace(/_/g, ' ')}</span>
                 </div>
               </div>
             )) : (
-              <div className="rounded-lg border border-dashed border-white/10 bg-white/5 p-4 text-sm text-mist/70">
+              <div className="rounded-lg border border-dashed border-border bg-surface-elevated p-4 text-sm text-muted">
                 No support tickets yet.
               </div>
             )}
@@ -444,21 +444,21 @@ export function DashboardPage(): JSX.Element {
         </Card>
 
         <Card>
-          <h2 className="text-lg font-semibold text-white">Campaign history</h2>
+          <h2 className="text-lg font-semibold text-foreground">Campaign history</h2>
           <div className="mt-4 space-y-3">
             {dashboardData.campaignHistory.length ? dashboardData.campaignHistory.map((campaign) => (
-              <div key={campaign.id} className="flex items-center justify-between rounded-lg border border-white/10 bg-white/5 p-3">
+              <div key={campaign.id} className="flex items-center justify-between rounded-lg border border-border bg-surface-elevated p-3">
                 <div>
-                  <p className="text-sm font-medium text-white">{campaign.title}</p>
-                  <p className="text-xs text-mist/70">Completed {formatRelativeTime(campaign.completedAt)}</p>
+                  <p className="text-sm font-medium text-foreground">{campaign.title}</p>
+                  <p className="text-xs text-muted">Completed {formatRelativeTime(campaign.completedAt)}</p>
                 </div>
                 <div className="text-right">
-                  <p className="text-sm font-medium text-mint">+{formatCurrency(campaign.reward)}</p>
+                  <p className="text-sm font-medium text-success">+{formatCurrency(campaign.reward)}</p>
                   <p className={`text-xs uppercase tracking-[0.18em] ${ticketStatusClass(campaign.status)}`}>{campaign.status}</p>
                 </div>
               </div>
             )) : (
-              <div className="rounded-lg border border-dashed border-white/10 bg-white/5 p-4 text-sm text-mist/70">
+              <div className="rounded-lg border border-dashed border-border bg-surface-elevated p-4 text-sm text-muted">
                 No campaign history yet.
               </div>
             )}
@@ -466,26 +466,26 @@ export function DashboardPage(): JSX.Element {
         </Card>
 
         <Card>
-          <h2 className="text-lg font-semibold text-white">Withdrawal requests</h2>
+          <h2 className="text-lg font-semibold text-foreground">Withdrawal requests</h2>
           <div className="mt-4 space-y-3">
             {dashboardData.withdrawalRequests.length ? dashboardData.withdrawalRequests.map((request) => (
-              <div key={request.id} className="flex items-center justify-between rounded-lg border border-white/10 bg-white/5 p-3">
+              <div key={request.id} className="flex items-center justify-between rounded-lg border border-border bg-surface-elevated p-3">
                 <div>
-                  <p className="text-sm font-medium text-white">{request.method}</p>
-                  <p className="text-xs text-mist/70">Requested {formatRelativeTime(request.createdAt)}</p>
+                  <p className="text-sm font-medium text-foreground">{request.method}</p>
+                  <p className="text-xs text-muted">Requested {formatRelativeTime(request.createdAt)}</p>
                 </div>
                 <div className="text-right">
-                  <p className="text-sm font-medium text-white">{formatCurrency(request.amount)}</p>
+                  <p className="text-sm font-medium text-foreground">{formatCurrency(request.amount)}</p>
                   <p className={`text-xs uppercase tracking-[0.18em] ${ticketStatusClass(request.status)}`}>{request.status}</p>
                 </div>
               </div>
             )) : (
-              <div className="rounded-lg border border-dashed border-white/10 bg-white/5 p-4 text-sm text-mist/70">
+              <div className="rounded-lg border border-dashed border-border bg-surface-elevated p-4 text-sm text-muted">
                 No withdrawal requests yet.
               </div>
             )}
           </div>
-          <Link to="/app/wallet" className="mt-4 inline-block text-sm text-ember/90 hover:text-ember">Manage withdrawals →</Link>
+          <Link to="/app/wallet" className="mt-4 inline-block text-sm text-accent hover:text-accent">Manage withdrawals →</Link>
         </Card>
       </div>
 
@@ -493,8 +493,8 @@ export function DashboardPage(): JSX.Element {
       <Card>
         <div className="flex items-center justify-between gap-3">
           <div>
-            <h2 className="text-lg font-semibold text-white">More insights</h2>
-            <p className="text-sm text-mist/70">Notifications, leaderboard, referrals, and progress snapshots.</p>
+            <h2 className="text-lg font-semibold text-foreground">More insights</h2>
+            <p className="text-sm text-muted">Notifications, leaderboard, referrals, and progress snapshots.</p>
           </div>
           <button
             type="button"
@@ -510,7 +510,7 @@ export function DashboardPage(): JSX.Element {
             }}
             aria-expanded={insightsExpanded}
             aria-controls="dashboard-insights-panel"
-            className="rounded-full border border-white/10 px-3 py-1.5 text-sm text-mist transition hover:border-mint/30 hover:text-mint"
+            className="rounded-full border border-border px-3 py-1.5 text-sm text-mist transition hover:border-accent/40 hover:text-success"
           >
             {insightsExpanded ? 'Collapse' : 'Expand'}
           </button>
@@ -520,69 +520,69 @@ export function DashboardPage(): JSX.Element {
       <div id="dashboard-insights-panel" className={`grid gap-6 xl:grid-cols-3 ${insightsExpanded ? '' : 'hidden'}`}>
         <Card>
           <div className="flex items-center justify-between">
-            <h2 className="text-lg font-semibold text-white">Notifications</h2>
-            <span className="rounded-full bg-ember/20 px-2 py-1 text-xs text-ember">{dashboardData.notificationCount}</span>
+            <h2 className="text-lg font-semibold text-foreground">Notifications</h2>
+            <span className="rounded-full bg-accent/20 px-2 py-1 text-xs text-accent">{dashboardData.notificationCount}</span>
           </div>
           <div className="mt-4 space-y-3">
             {dashboardData.recentNotifications.length ? dashboardData.recentNotifications.map((notification) => (
-              <div key={notification.id} className="rounded-lg border border-white/10 bg-white/5 p-3">
+              <div key={notification.id} className="rounded-lg border border-border bg-surface-elevated p-3">
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <p className="text-sm font-medium text-white">{notification.title}</p>
-                    <p className="text-xs text-mist/70">{notification.message}</p>
-                    <p className="text-xs text-mist/70">{formatRelativeTime(notification.createdAt)}</p>
+                    <p className="text-sm font-medium text-foreground">{notification.title}</p>
+                    <p className="text-xs text-muted">{notification.message}</p>
+                    <p className="text-xs text-muted">{formatRelativeTime(notification.createdAt)}</p>
                   </div>
-                  <span className={`text-xs uppercase tracking-[0.18em] ${notification.isRead ? 'text-mist/50' : 'text-mint'}`}>
+                  <span className={`text-xs uppercase tracking-[0.18em] ${notification.isRead ? 'text-muted' : 'text-success'}`}>
                     {notification.type}
                   </span>
                 </div>
               </div>
             )) : (
-              <div className="rounded-lg border border-dashed border-white/10 bg-white/5 p-4 text-sm text-mist/70">
+              <div className="rounded-lg border border-dashed border-border bg-surface-elevated p-4 text-sm text-muted">
                 No notifications yet.
               </div>
             )}
           </div>
-          <Link to="/app/profile" className="mt-4 inline-block text-sm text-ember/90 hover:text-ember">Open profile notifications →</Link>
+          <Link to="/app/profile" className="mt-4 inline-block text-sm text-accent hover:text-accent">Open profile notifications →</Link>
         </Card>
 
         <Card>
-          <h2 className="text-lg font-semibold text-white">Leaderboard</h2>
+          <h2 className="text-lg font-semibold text-foreground">Leaderboard</h2>
           <div className="mt-4 space-y-3">
-            <div className="rounded-lg border border-white/10 bg-white/5 p-3">
-              <p className="text-xs uppercase tracking-[0.2em] text-mint/70">Season</p>
-              <p className="mt-2 text-sm font-medium text-white">{dashboardData.leaderboardSnapshot.seasonName}</p>
-              <p className="text-xs text-mist/70">{dashboardData.leaderboardSnapshot.seasonTheme}</p>
+            <div className="rounded-lg border border-border bg-surface-elevated p-3">
+              <p className="text-xs uppercase tracking-[0.2em] text-success">Season</p>
+              <p className="mt-2 text-sm font-medium text-foreground">{dashboardData.leaderboardSnapshot.seasonName}</p>
+              <p className="text-xs text-muted">{dashboardData.leaderboardSnapshot.seasonTheme}</p>
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
-              <div className="rounded-lg border border-white/10 bg-white/5 p-3">
-                <p className="text-xs uppercase tracking-[0.2em] text-mint/70">Modules</p>
-                <p className="mt-2 text-2xl font-bold text-white">{dashboardData.leaderboardSnapshot.activeModules}/{dashboardData.leaderboardSnapshot.totalModules}</p>
+              <div className="rounded-lg border border-border bg-surface-elevated p-3">
+                <p className="text-xs uppercase tracking-[0.2em] text-success">Modules</p>
+                <p className="mt-2 text-2xl font-bold text-foreground">{dashboardData.leaderboardSnapshot.activeModules}/{dashboardData.leaderboardSnapshot.totalModules}</p>
               </div>
-              <div className="rounded-lg border border-white/10 bg-white/5 p-3">
-                <p className="text-xs uppercase tracking-[0.2em] text-mint/70">Ends</p>
-                <p className="mt-2 text-sm font-medium text-white">{formatDate(dashboardData.leaderboardSnapshot.seasonEndsOn)}</p>
-                <p className="text-xs text-mist/70">{dashboardData.leaderboardSnapshot.leaderboardsEnabled ? 'Leaderboard active' : 'Leaderboard paused'}</p>
+              <div className="rounded-lg border border-border bg-surface-elevated p-3">
+                <p className="text-xs uppercase tracking-[0.2em] text-success">Ends</p>
+                <p className="mt-2 text-sm font-medium text-foreground">{formatDate(dashboardData.leaderboardSnapshot.seasonEndsOn)}</p>
+                <p className="text-xs text-muted">{dashboardData.leaderboardSnapshot.leaderboardsEnabled ? 'Leaderboard active' : 'Leaderboard paused'}</p>
               </div>
             </div>
           </div>
-          <Link to="/app/gamification" className="mt-4 inline-block text-sm text-ember/90 hover:text-ember">View full leaderboard →</Link>
+          <Link to="/app/gamification" className="mt-4 inline-block text-sm text-accent hover:text-accent">View full leaderboard →</Link>
         </Card>
 
         <Card>
-          <h2 className="text-lg font-semibold text-white">Referral performance</h2>
+          <h2 className="text-lg font-semibold text-foreground">Referral performance</h2>
           <div className="mt-4 space-y-3">
             <div className="flex items-baseline justify-between">
-              <span className="text-sm text-mist/80">Active referrals</span>
-              <span className="text-2xl font-bold text-mint">{dashboardData.referralCount}</span>
+              <span className="text-sm text-muted">Active referrals</span>
+              <span className="text-2xl font-bold text-success">{dashboardData.referralCount}</span>
             </div>
             <div className="flex items-baseline justify-between">
-              <span className="text-sm text-mist/80">Referral earnings</span>
-              <span className="text-2xl font-bold text-white">{formatCurrency(dashboardData.referralEarnings)}</span>
+              <span className="text-sm text-muted">Referral earnings</span>
+              <span className="text-2xl font-bold text-foreground">{formatCurrency(dashboardData.referralEarnings)}</span>
             </div>
             <Link
               to="/app/profile"
-              className="mt-4 inline-block text-sm text-ember/90 hover:text-ember transition"
+              className="mt-4 inline-block text-sm text-accent hover:text-accent transition"
             >
               Share referral link →
             </Link>
@@ -595,12 +595,12 @@ export function DashboardPage(): JSX.Element {
         <Card>
           <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
             <div>
-              <h2 className="text-lg font-semibold text-white">History search</h2>
-              <p className="text-sm text-mist/70">Search and filter recent activity across the user dashboard.</p>
+              <h2 className="text-lg font-semibold text-foreground">History search</h2>
+              <p className="text-sm text-muted">Search and filter recent activity across the user dashboard.</p>
             </div>
             <div className="grid gap-3 sm:grid-cols-2 lg:w-[30rem]">
               <label className="grid gap-1">
-                <span className="text-xs uppercase tracking-[0.18em] text-mint/70">Search</span>
+                <span className="text-xs uppercase tracking-[0.18em] text-success">Search</span>
                 <input
                   type="search"
                   value={activityQuery}
@@ -609,18 +609,18 @@ export function DashboardPage(): JSX.Element {
                     setVisibleActivityCount(ACTIVITY_BATCH_SIZE);
                   }}
                   placeholder="Find an activity"
-                  className="input-base bg-white/5"
+                  className="input-base bg-surface-elevated"
                 />
               </label>
               <label className="grid gap-1">
-                <span className="text-xs uppercase tracking-[0.18em] text-mint/70">Filter</span>
+                <span className="text-xs uppercase tracking-[0.18em] text-success">Filter</span>
                 <select
                   value={activityFilter}
                   onChange={(event) => {
                     setActivityFilter(event.target.value as typeof activityFilter);
                     setVisibleActivityCount(ACTIVITY_BATCH_SIZE);
                   }}
-                  className="input-base bg-white/5"
+                  className="input-base bg-surface-elevated"
                 >
                   <option value="all">All types</option>
                   <option value="earn">Earnings</option>
@@ -632,29 +632,29 @@ export function DashboardPage(): JSX.Element {
           </div>
           <div className="mt-4 space-y-3">
             {activitySlice.length ? activitySlice.map((activity) => (
-              <div key={activity.id} className="flex items-center justify-between border-t border-white/10 pt-3 first:border-t-0 first:pt-0">
+              <div key={activity.id} className="flex items-center justify-between border-t border-border pt-3 first:border-t-0 first:pt-0">
                 <div className="flex items-center gap-3">
                   <div
                     className={`h-2 w-2 rounded-full ${
-                      activity.type === 'earn' ? 'bg-mint' : activity.type === 'task' ? 'bg-blue-500' : 'bg-ember'
+                      activity.type === 'earn' ? 'bg-mint' : activity.type === 'task' ? 'bg-info' : 'bg-ember'
                     }`}
                   />
                   <div>
-                    <p className="text-sm text-white">{activity.title}</p>
-                    <p className="text-xs text-mist/70">{formatTimeAgo(activity.time)}</p>
+                    <p className="text-sm text-foreground">{activity.title}</p>
+                    <p className="text-xs text-muted">{formatTimeAgo(activity.time)}</p>
                   </div>
                 </div>
-                <span className="text-sm font-medium text-mint">+{formatCurrency(activity.amount)}</span>
+                <span className="text-sm font-medium text-success">+{formatCurrency(activity.amount)}</span>
               </div>
             )) : (
-              <p className="text-sm text-mist/60">
+              <p className="text-sm text-muted">
                 {filteredActivities.length
                   ? 'No activity matches the current search.'
                   : 'No activity yet. Complete a task or earn a reward to populate this feed.'}
               </p>
             )}
           </div>
-          <div className="mt-4 flex items-center justify-between gap-3 border-t border-white/10 pt-4 text-sm text-mist/70">
+          <div className="mt-4 flex items-center justify-between gap-3 border-t border-border pt-4 text-sm text-muted">
             <span>
               Showing {Math.min(activitySlice.length, filteredActivities.length)} of {filteredActivities.length}
             </span>
@@ -670,7 +670,7 @@ export function DashboardPage(): JSX.Element {
                       metadata: { batchSize: ACTIVITY_BATCH_SIZE },
                     });
                   }}
-                  className="rounded-full border border-white/10 px-3 py-1.5 text-sm hover:border-mint/30 hover:text-mint"
+                  className="rounded-full border border-border px-3 py-1.5 text-sm hover:border-accent/40 hover:text-success"
                 >
                   Show more
                 </button>
@@ -685,7 +685,7 @@ export function DashboardPage(): JSX.Element {
                       action: 'show_less_activity',
                     });
                   }}
-                  className="rounded-full border border-white/10 px-3 py-1.5 text-sm hover:border-mint/30 hover:text-mint"
+                  className="rounded-full border border-border px-3 py-1.5 text-sm hover:border-accent/40 hover:text-success"
                 >
                   Show less
                 </button>

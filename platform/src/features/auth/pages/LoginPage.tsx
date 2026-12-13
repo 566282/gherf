@@ -180,7 +180,7 @@ export function LoginPage(): JSX.Element {
 
         {loginMode === 'password' ? <form role="tabpanel" id="login-panel-password" aria-labelledby="login-tab-password" onSubmit={(event) => { void onSubmit(event); }} className="mt-6 space-y-4" noValidate>
           <label className="grid gap-2" htmlFor="login-email">
-            <span className="text-sm text-mist/70">Email address</span>
+            <span className="text-sm text-muted">Email address</span>
             <input
               id="login-email"
               className="input-base"
@@ -197,7 +197,7 @@ export function LoginPage(): JSX.Element {
             {(touched.email || error) && fieldErrors.email ? <p id="login-email-error" className="form-error">{fieldErrors.email}</p> : null}
           </label>
           <label className="grid gap-2" htmlFor="login-password">
-            <span className="text-sm text-mist/70">Password</span>
+            <span className="text-sm text-muted">Password</span>
             <input
               id="login-password"
               className="input-base"
@@ -213,7 +213,7 @@ export function LoginPage(): JSX.Element {
             <p id="login-password-hint" className="form-hint">Passwords are case sensitive.</p>
             {(touched.password || error) && fieldErrors.password ? <p id="login-password-error" className="form-error">{fieldErrors.password}</p> : null}
           </label>
-          <label className="flex items-center gap-2 text-sm text-mist/80">
+          <label className="flex items-center gap-2 text-sm text-muted">
             <input type="checkbox" checked={rememberLogin} onChange={(event) => setRememberLogin(event.target.checked)} />
             Remember this login for 7 days
           </label>
@@ -222,7 +222,7 @@ export function LoginPage(): JSX.Element {
           <Button type="submit" fullWidth disabled={isSubmitting}>{isSubmitting ? 'Signing in...' : 'Sign in'}</Button>
         </form> : <div role="tabpanel" id="login-panel-phone" aria-labelledby="login-tab-phone" className="mt-6 space-y-4">
           <label className="grid gap-2" htmlFor="login-phone">
-            <span className="text-sm text-mist/70">Phone (E.164)</span>
+            <span className="text-sm text-muted">Phone (E.164)</span>
             <input
               id="login-phone"
               className="input-base"
@@ -233,7 +233,7 @@ export function LoginPage(): JSX.Element {
           </label>
           {otpRequested ? (
             <label className="grid gap-2" htmlFor="login-otp-code">
-              <span className="text-sm text-mist/70">OTP code</span>
+              <span className="text-sm text-muted">OTP code</span>
               <input
                 id="login-otp-code"
                 className="input-base"
@@ -243,7 +243,7 @@ export function LoginPage(): JSX.Element {
               />
             </label>
           ) : null}
-          <label className="flex items-center gap-2 text-sm text-mist/80">
+          <label className="flex items-center gap-2 text-sm text-muted">
             <input type="checkbox" checked={rememberLogin} onChange={(event) => setRememberLogin(event.target.checked)} />
             Remember this login for 7 days
           </label>
@@ -269,9 +269,9 @@ export function LoginPage(): JSX.Element {
           <Button type="button" variant="ghost" fullWidth onClick={() => void signInWithApple().catch(() => setError('Apple sign-in is unavailable right now.'))}>
             Continue with Apple
           </Button>
-          <div className="flex items-center justify-between text-sm text-mist/75">
-            <Link to="/signup" className="transition hover:text-ember">Create account</Link>
-            <Link to="/forgot-password" className="transition hover:text-ember">Forgot password?</Link>
+          <div className="flex items-center justify-between text-sm text-muted">
+            <Link to="/signup" className="transition hover:text-accent">Create account</Link>
+            <Link to="/forgot-password" className="transition hover:text-accent">Forgot password?</Link>
           </div>
         </div>
     </AuthShell>

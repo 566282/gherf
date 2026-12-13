@@ -58,8 +58,8 @@ export function ProfilePage(): JSX.Element {
 
   if (!profile) {
     return (
-      <Card className="border border-white/10 bg-white/5">
-        <h1 className="text-2xl font-semibold tracking-tight text-white">Profile</h1>
+      <Card className="border border-foreground/10 bg-foreground/5">
+        <h1 className="text-2xl font-semibold tracking-tight text-foreground">Profile</h1>
         <p className="mt-2 text-mist/80">Sign in to view your account profile.</p>
       </Card>
     );
@@ -199,27 +199,27 @@ export function ProfilePage(): JSX.Element {
 
   return (
     <div className="space-y-6">
-      <Card className="border border-white/10 bg-white/5">
+      <Card className="border border-foreground/10 bg-foreground/5">
         <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
           <div>
             <p className="text-sm uppercase tracking-[0.24em] text-mint/70">Account</p>
-            <h1 className="mt-2 text-3xl font-semibold tracking-tight text-white">{profile.fullName ?? 'Unnamed user'}</h1>
+            <h1 className="mt-2 text-3xl font-semibold tracking-tight text-foreground">{profile.fullName ?? 'Unnamed user'}</h1>
             <p className="mt-2 text-mist/80">{profile.email}</p>
             {isEarner ? (
               <div className="mt-4 flex flex-wrap gap-3">
-                <Link to="/app/wallet" className="rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm text-white transition hover:border-mint/30 hover:bg-mint/10">
+                <Link to="/app/wallet" className="rounded-full border border-foreground/10 bg-foreground/5 px-4 py-2 text-sm text-foreground transition hover:border-mint/30 hover:bg-mint/10">
                   Open wallet
                 </Link>
-                <Link to={`${shellBase}/notifications`} className="rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm text-white transition hover:border-mint/30 hover:bg-mint/10">
+                <Link to={`${shellBase}/notifications`} className="rounded-full border border-foreground/10 bg-foreground/5 px-4 py-2 text-sm text-foreground transition hover:border-mint/30 hover:bg-mint/10">
                   View notifications
                 </Link>
-                <Link to="/app/tasks" className="rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm text-white transition hover:border-mint/30 hover:bg-mint/10">
+                <Link to="/app/tasks" className="rounded-full border border-foreground/10 bg-foreground/5 px-4 py-2 text-sm text-foreground transition hover:border-mint/30 hover:bg-mint/10">
                   Resume tasks
                 </Link>
-                <Link to="/app/onboarding" className="rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm text-white transition hover:border-mint/30 hover:bg-mint/10">
+                <Link to="/app/onboarding" className="rounded-full border border-foreground/10 bg-foreground/5 px-4 py-2 text-sm text-foreground transition hover:border-mint/30 hover:bg-mint/10">
                   Task onboarding
                 </Link>
-                <Link to="/app/gamification" className="rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm text-white transition hover:border-mint/30 hover:bg-mint/10">
+                <Link to="/app/gamification" className="rounded-full border border-foreground/10 bg-foreground/5 px-4 py-2 text-sm text-foreground transition hover:border-mint/30 hover:bg-mint/10">
                   View leaderboard
                 </Link>
               </div>
@@ -239,7 +239,7 @@ export function ProfilePage(): JSX.Element {
           </label>
           <div className="grid gap-2">
             <span className="text-sm text-mist/80">Security</span>
-            <div className="rounded-xl border border-white/10 bg-white/5 p-4 text-sm text-mist/80">
+            <div className="rounded-xl border border-foreground/10 bg-foreground/5 p-4 text-sm text-mist/80">
               <p>Email verified: {profile.isEmailVerified ? 'Yes' : 'No'}</p>
               <p>Two-factor enabled: {profile.twoFactorEnabled ? 'Yes' : 'No'}</p>
               <p>Level: {profile.levelLabel}</p>
@@ -247,12 +247,12 @@ export function ProfilePage(): JSX.Element {
           </div>
         </div>
         <div className="mt-4 flex flex-wrap gap-3">
-          <button className="rounded-xl bg-ember px-4 py-2 font-medium text-ink shadow-[0_10px_30px_rgba(201,130,78,0.2)] disabled:opacity-60" onClick={() => void handleSave()} disabled={saving}>
+          <button className="rounded-xl bg-ember px-4 py-2 font-medium text-accent-foreground shadow-[0_10px_30px_rgba(201,130,78,0.2)] disabled:opacity-60" onClick={() => void handleSave()} disabled={saving}>
             {saving ? 'Saving...' : 'Save profile'}
           </button>
           {nextTierCandidates.map((plan) => (
-            <div key={plan.level} className="flex flex-col gap-1 rounded-xl border border-white/10 px-4 py-2 text-mist">
-              <button className="text-left hover:text-white" onClick={() => void handleUpgradePlan(plan.level)}>
+            <div key={plan.level} className="flex flex-col gap-1 rounded-xl border border-foreground/10 px-4 py-2 text-mist">
+              <button className="text-left hover:text-foreground" onClick={() => void handleUpgradePlan(plan.level)}>
                 Upgrade to Tier {plan.level} ({plan.label})
               </button>
               <p className="text-xs text-mist/70">
@@ -262,7 +262,7 @@ export function ProfilePage(): JSX.Element {
               </p>
             </div>
           ))}
-          <button className="rounded-xl border border-white/10 px-4 py-2 text-mist hover:bg-white/5" onClick={() => void refreshProfile()}>
+          <button className="rounded-xl border border-foreground/10 px-4 py-2 text-mist hover:bg-foreground/5" onClick={() => void refreshProfile()}>
             Refresh
           </button>
         </div>
@@ -306,13 +306,13 @@ export function ProfilePage(): JSX.Element {
             <Link to={`${shellBase}/notifications`} className="text-sm text-ember/90 hover:text-ember">Open inbox →</Link>
           </div>
           <ul className="mt-4 space-y-3 text-sm text-mist/80">
-            {notifications.length ? notifications.map((item) => <li key={item.id} className="rounded-xl border border-white/10 bg-white/5 p-3"><p className="font-medium text-white">{item.title}</p><p>{item.message}</p></li>) : <li>No notifications yet.</li>}
+            {notifications.length ? notifications.map((item) => <li key={item.id} className="rounded-xl border border-foreground/10 bg-foreground/5 p-3"><p className="font-medium text-foreground">{item.title}</p><p>{item.message}</p></li>) : <li>No notifications yet.</li>}
           </ul>
         </Card>
         <Card>
           <h2 className="text-xl font-semibold">Reward history</h2>
           <ul className="mt-4 space-y-3 text-sm text-mist/80">
-            {rewards.length ? rewards.map((item) => <li key={item.id} className="rounded-xl border border-white/10 bg-white/5 p-3"><p className="font-medium text-white">{item.action}</p><p>{formatCurrency(item.amount, item.currency)}</p></li>) : <li>No reward activity yet.</li>}
+            {rewards.length ? rewards.map((item) => <li key={item.id} className="rounded-xl border border-foreground/10 bg-foreground/5 p-3"><p className="font-medium text-foreground">{item.action}</p><p>{formatCurrency(item.amount, item.currency)}</p></li>) : <li>No reward activity yet.</li>}
           </ul>
           <div className="mt-4 flex flex-wrap gap-3">
             {isEarner ? <Link to="/app/wallet" className="text-sm text-ember/90 hover:text-ember">Review wallet activity →</Link> : null}
@@ -324,7 +324,7 @@ export function ProfilePage(): JSX.Element {
       <Card>
         <h2 className="text-xl font-semibold">Wallet activity</h2>
         <ul className="mt-4 space-y-3 text-sm text-mist/80">
-          {walletActivity.length ? walletActivity.map((item) => <li key={item.id} className="flex items-center justify-between rounded-xl border border-white/10 bg-white/5 p-3"><span>{item.note ?? 'Wallet update'}</span><span>{formatCurrency(item.amount)} · {formatCurrency(item.balanceAfter)}</span></li>) : <li>No wallet transactions yet.</li>}
+          {walletActivity.length ? walletActivity.map((item) => <li key={item.id} className="flex items-center justify-between rounded-xl border border-foreground/10 bg-foreground/5 p-3"><span>{item.note ?? 'Wallet update'}</span><span>{formatCurrency(item.amount)} · {formatCurrency(item.balanceAfter)}</span></li>) : <li>No wallet transactions yet.</li>}
         </ul>
         {isEarner ? (
           <div className="mt-4 flex flex-wrap gap-3">
@@ -340,45 +340,45 @@ export function ProfilePage(): JSX.Element {
         {securityMessage ? <p className="mt-3 text-sm text-mint">{securityMessage}</p> : null}
 
         <div className="mt-6 grid gap-6 lg:grid-cols-2">
-          <div className="rounded-xl border border-white/10 bg-white/5 p-4">
-            <h3 className="text-lg font-semibold text-white">Two-factor authentication</h3>
+          <div className="rounded-xl border border-foreground/10 bg-foreground/5 p-4">
+            <h3 className="text-lg font-semibold text-foreground">Two-factor authentication</h3>
             <ul className="mt-3 space-y-2 text-sm text-mist/80">
               {mfaFactors.length === 0 ? <li>No factors enrolled.</li> : mfaFactors.map((factor) => (
-                <li key={factor.id} className="flex items-center justify-between gap-3 rounded-lg border border-white/10 bg-black/10 px-3 py-2">
+                <li key={factor.id} className="flex items-center justify-between gap-3 rounded-lg border border-foreground/10 bg-black/10 px-3 py-2">
                   <span>{factor.friendlyName ?? factor.factorType} · {factor.status}</span>
-                  <button className="rounded-lg border border-white/15 px-2 py-1 text-xs hover:bg-white/10" onClick={() => void handleDisableMfa(factor.id)}>
+                  <button className="rounded-lg border border-foreground/15 px-2 py-1 text-xs hover:bg-foreground/10" onClick={() => void handleDisableMfa(factor.id)}>
                     Remove
                   </button>
                 </li>
               ))}
             </ul>
             {!totpFactorId ? (
-              <button className="mt-4 rounded-xl bg-ember px-4 py-2 font-medium text-ink shadow-[0_10px_30px_rgba(201,130,78,0.2)]" onClick={() => void handleStartTotpEnrollment()}>
+              <button className="mt-4 rounded-xl bg-ember px-4 py-2 font-medium text-accent-foreground shadow-[0_10px_30px_rgba(201,130,78,0.2)]" onClick={() => void handleStartTotpEnrollment()}>
                 Add authenticator app
               </button>
             ) : (
               <div className="mt-4 space-y-3">
-                <div className="overflow-hidden rounded-lg border border-white/10 bg-white p-3">
+                <div className="overflow-hidden rounded-lg border border-foreground/10 bg-white p-3">
                   {totpQrCode ? <div dangerouslySetInnerHTML={{ __html: totpQrCode }} /> : null}
                 </div>
                 <input className="input-base" placeholder="Enter 6-digit code" value={totpCode} onChange={(event) => setTotpCode(event.target.value)} />
-                <button className="rounded-xl border border-white/10 px-4 py-2 text-mist hover:bg-white/5" onClick={() => void handleVerifyTotp()}>
+                <button className="rounded-xl border border-foreground/10 px-4 py-2 text-mist hover:bg-foreground/5" onClick={() => void handleVerifyTotp()}>
                   Verify and enable 2FA
                 </button>
               </div>
             )}
           </div>
 
-          <div className="rounded-xl border border-white/10 bg-white/5 p-4">
-            <h3 className="text-lg font-semibold text-white">Active sessions</h3>
+          <div className="rounded-xl border border-foreground/10 bg-foreground/5 p-4">
+            <h3 className="text-lg font-semibold text-foreground">Active sessions</h3>
             <ul className="mt-3 space-y-2 text-sm text-mist/80">
               {deviceSessions.length === 0 ? <li>No active sessions recorded.</li> : deviceSessions.map((session) => (
-                <li key={session.id} className="rounded-lg border border-white/10 bg-black/10 p-3">
-                  <p className="text-white">{session.isCurrentSession ? 'Current device' : 'Device session'}{session.isTrusted ? ' · trusted' : ''}</p>
+                <li key={session.id} className="rounded-lg border border-foreground/10 bg-black/10 p-3">
+                  <p className="text-foreground">{session.isCurrentSession ? 'Current device' : 'Device session'}{session.isTrusted ? ' · trusted' : ''}</p>
                   <p className="text-xs text-mist/70">Last seen: {new Date(session.lastSeenAt).toLocaleString()}</p>
                   <p className="text-xs text-mist/70">Expires: {new Date(session.expiresAt).toLocaleString()}</p>
                   {!session.isCurrentSession && !session.isRevoked ? (
-                    <button className="mt-2 rounded-lg border border-white/15 px-2 py-1 text-xs hover:bg-white/10" onClick={() => void handleRevokeSession(session.sessionId)}>
+                    <button className="mt-2 rounded-lg border border-foreground/15 px-2 py-1 text-xs hover:bg-foreground/10" onClick={() => void handleRevokeSession(session.sessionId)}>
                       Revoke
                     </button>
                   ) : null}

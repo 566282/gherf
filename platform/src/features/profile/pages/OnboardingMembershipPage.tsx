@@ -91,7 +91,7 @@ export function OnboardingMembershipPage(): JSX.Element {
   if (!profile) {
     return (
       <Card>
-        <h1 className="text-2xl font-semibold text-white">Choose membership plan</h1>
+        <h1 className="text-2xl font-semibold text-foreground">Choose membership plan</h1>
         <p className="mt-2 text-mist/80">Sign in to continue.</p>
       </Card>
     );
@@ -99,22 +99,22 @@ export function OnboardingMembershipPage(): JSX.Element {
 
   return (
     <div className="space-y-6 p-6">
-      <Card className="border border-white/10 bg-white/5">
+      <Card className="border border-foreground/10 bg-foreground/5">
         <p className="text-sm uppercase tracking-[0.24em] text-mint/70">Onboarding checklist</p>
-        <h1 className="mt-2 text-3xl font-semibold text-white">Choose your membership plan</h1>
+        <h1 className="mt-2 text-3xl font-semibold text-foreground">Choose your membership plan</h1>
         <p className="mt-2 text-sm text-mist/80">
           New accounts start on Free. Select a paid plan to open P2P merchant payment details and continue onboarding.
         </p>
       </Card>
 
-      <Card className="space-y-4 border border-white/10 bg-white/5">
-        <div className="rounded-xl border border-white/10 bg-white/5 p-4">
+      <Card className="space-y-4 border border-foreground/10 bg-foreground/5">
+        <div className="rounded-xl border border-foreground/10 bg-foreground/5 p-4">
           <p className="text-xs uppercase tracking-[0.2em] text-mint/75">Membership settlement status</p>
           {upgradeRequests.length ? (
             <ul className="mt-3 space-y-2 text-sm text-mist/85">
               {upgradeRequests.map((request) => (
-                <li key={request.id} className="rounded-lg border border-white/10 bg-black/10 p-3">
-                  <p className="font-medium text-white">{formatUpgradeStatus(request.status)} · Tier {request.target_tier}</p>
+                <li key={request.id} className="rounded-lg border border-foreground/10 bg-black/10 p-3">
+                  <p className="font-medium text-foreground">{formatUpgradeStatus(request.status)} · Tier {request.target_tier}</p>
                   <p className="mt-1 text-xs text-mist/70">
                     Requested: {formatUpgradeTime(request.created_at ?? null)}
                     {request.settled_at ? ` · Settled: ${formatUpgradeTime(request.settled_at)}` : ''}
@@ -128,17 +128,17 @@ export function OnboardingMembershipPage(): JSX.Element {
           )}
 
           <div className="mt-3 flex flex-wrap gap-3">
-            <Link to="/app/orders?source=membership-onboarding" className="rounded-xl border border-white/10 px-4 py-2 text-sm text-mist hover:bg-white/5">
+            <Link to="/app/orders?source=membership-onboarding" className="rounded-xl border border-foreground/10 px-4 py-2 text-sm text-mist hover:bg-foreground/5">
               Open payment details
             </Link>
           </div>
         </div>
 
         {plans.map((plan) => (
-          <div key={plan.id} className="flex flex-col gap-3 rounded-xl border border-white/10 bg-white/5 p-4 md:flex-row md:items-center md:justify-between">
+          <div key={plan.id} className="flex flex-col gap-3 rounded-xl border border-foreground/10 bg-foreground/5 p-4 md:flex-row md:items-center md:justify-between">
             <div>
               <p className="text-sm uppercase tracking-[0.2em] text-mint/75">Tier {plan.level}</p>
-              <h2 className="mt-1 text-xl font-semibold text-white">{plan.label}</h2>
+              <h2 className="mt-1 text-xl font-semibold text-foreground">{plan.label}</h2>
               <p className="mt-1 text-sm text-mist/80">
                 {plan.currency} {plan.price.toLocaleString()} / {plan.durationDays} days
               </p>
@@ -152,8 +152,8 @@ export function OnboardingMembershipPage(): JSX.Element {
         {!plans.length ? <p className="text-sm text-mist/80">{statusMessage}</p> : null}
 
         <div className="flex flex-wrap gap-3">
-          <Link to="/app/onboarding" className="rounded-xl border border-white/10 px-4 py-2 text-sm text-mist hover:bg-white/5">Back to onboarding</Link>
-          <Link to="/app/profile" className="rounded-xl border border-white/10 px-4 py-2 text-sm text-mist hover:bg-white/5">Open profile</Link>
+          <Link to="/app/onboarding" className="rounded-xl border border-foreground/10 px-4 py-2 text-sm text-mist hover:bg-foreground/5">Back to onboarding</Link>
+          <Link to="/app/profile" className="rounded-xl border border-foreground/10 px-4 py-2 text-sm text-mist hover:bg-foreground/5">Open profile</Link>
         </div>
 
         {statusMessage ? <p className="text-sm text-mint">{statusMessage}</p> : null}

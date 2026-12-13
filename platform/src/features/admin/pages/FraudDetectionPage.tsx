@@ -245,20 +245,20 @@ export function FraudDetectionPage(): JSX.Element {
 
   return (
     <div className="space-y-6 p-6">
-      <Card className="overflow-hidden border border-white/5 bg-[radial-gradient(circle_at_top_right,_rgba(245,158,11,0.18),_transparent_32%),radial-gradient(circle_at_bottom_left,_rgba(16,185,129,0.16),_transparent_34%),linear-gradient(135deg,rgba(15,23,42,0.92),rgba(3,7,18,0.96))]">
+      <Card className="overflow-hidden border border-foreground/5 bg-[radial-gradient(circle_at_top_right,_rgba(245,158,11,0.18),_transparent_32%),radial-gradient(circle_at_bottom_left,_rgba(16,185,129,0.16),_transparent_34%),linear-gradient(135deg,rgba(15,23,42,0.92),rgba(3,7,18,0.96))]">
         <div className="space-y-4">
           <p className="text-sm uppercase tracking-[0.35em] text-amber-300/80">Trust and safety</p>
           <div className="max-w-4xl space-y-3">
-            <h1 className="text-4xl font-semibold tracking-tight text-white md:text-5xl">Fraud prevention engine</h1>
+            <h1 className="text-4xl font-semibold tracking-tight text-foreground md:text-5xl">Fraud prevention engine</h1>
             <p className="text-base text-slate-300">
               Score live user profiles, surface suspicious behavior in real time, and tune enforcement thresholds without leaving
               the admin console. This covers VPN, proxy, emulator, bot, duplicate IP, device fingerprint, rapid
               clicking, fake watch time, auto refresh, automation, multiple accounts, and suspicious referral loops.
             </p>
           </div>
-          <div className="rounded-2xl border border-white/10 bg-black/20 p-4 text-sm text-slate-300">
+          <div className="rounded-2xl border border-foreground/10 bg-black/20 p-4 text-sm text-slate-300">
             <p>Backend status</p>
-            <p className="mt-1 text-white">{syncMessage}</p>
+            <p className="mt-1 text-foreground">{syncMessage}</p>
             {saveMessage ? <p className="mt-1 text-emerald-300">{saveMessage}</p> : null}
             {rollbackMessage ? <p className="mt-1 text-amber-300">{rollbackMessage}</p> : null}
           </div>
@@ -266,22 +266,22 @@ export function FraudDetectionPage(): JSX.Element {
       </Card>
 
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-        <Card className="border border-white/5 bg-white/5">
+        <Card className="border border-foreground/5 bg-foreground/5">
           <p className="text-sm text-slate-400">Users scored</p>
-          <p className="mt-2 text-3xl font-bold text-white">{scoredUsers.length}</p>
+          <p className="mt-2 text-3xl font-bold text-foreground">{scoredUsers.length}</p>
           <p className="mt-1 text-xs text-slate-400">Live profiles are re-evaluated when thresholds change.</p>
         </Card>
-        <Card className="border border-white/5 bg-white/5">
+        <Card className="border border-foreground/5 bg-foreground/5">
           <p className="text-sm text-slate-400">Average score</p>
           <p className={`mt-2 text-3xl font-bold ${scoreTone(stats.average, thresholds)}`}>{formatScore(stats.average)}</p>
           <p className="mt-1 text-xs text-slate-400">Lower is safer, higher is more suspicious.</p>
         </Card>
-        <Card className="border border-white/5 bg-white/5">
+        <Card className="border border-foreground/5 bg-foreground/5">
           <p className="text-sm text-slate-400">Quarantined</p>
           <p className="mt-2 text-3xl font-bold text-amber-300">{stats.quarantined}</p>
           <p className="mt-1 text-xs text-slate-400">Scores between quarantine and block thresholds.</p>
         </Card>
-        <Card className="border border-white/5 bg-white/5">
+        <Card className="border border-foreground/5 bg-foreground/5">
           <p className="text-sm text-slate-400">Blocked</p>
           <p className="mt-2 text-3xl font-bold text-rose-300">{stats.blocked}</p>
           <p className="mt-1 text-xs text-slate-400">Scores above the block threshold are auto-blocked.</p>
@@ -289,10 +289,10 @@ export function FraudDetectionPage(): JSX.Element {
       </div>
 
       <div className="grid gap-6 xl:grid-cols-[1.1fr_0.9fr]">
-        <Card className="space-y-4 border border-white/5 bg-white/5">
+        <Card className="space-y-4 border border-foreground/5 bg-foreground/5">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
-              <h2 className="text-2xl font-bold text-white">Threshold controls</h2>
+              <h2 className="text-2xl font-bold text-foreground">Threshold controls</h2>
               <p className="text-sm text-slate-400">Adjust the policy without redeploying the engine.</p>
             </div>
             <div className="flex flex-wrap gap-3">
@@ -439,36 +439,36 @@ export function FraudDetectionPage(): JSX.Element {
           </div>
 
           <div className="grid gap-3 md:grid-cols-3">
-            <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
+            <div className="rounded-2xl border border-foreground/10 bg-foreground/5 p-4">
               <p className="text-xs uppercase tracking-[0.2em] text-slate-400">Review band</p>
-              <p className="mt-2 text-lg font-semibold text-white">{thresholds.review}+ risk score</p>
+              <p className="mt-2 text-lg font-semibold text-foreground">{thresholds.review}+ risk score</p>
               <p className="mt-1 text-sm text-slate-400">Send to a manual reviewer.</p>
             </div>
-            <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
+            <div className="rounded-2xl border border-foreground/10 bg-foreground/5 p-4">
               <p className="text-xs uppercase tracking-[0.2em] text-slate-400">Quarantine band</p>
-              <p className="mt-2 text-lg font-semibold text-white">{thresholds.quarantine}+ risk score</p>
+              <p className="mt-2 text-lg font-semibold text-foreground">{thresholds.quarantine}+ risk score</p>
               <p className="mt-1 text-sm text-slate-400">Pause rewards and investigate.</p>
             </div>
-            <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
+            <div className="rounded-2xl border border-foreground/10 bg-foreground/5 p-4">
               <p className="text-xs uppercase tracking-[0.2em] text-slate-400">Block band</p>
-              <p className="mt-2 text-lg font-semibold text-white">{thresholds.block}+ risk score</p>
+              <p className="mt-2 text-lg font-semibold text-foreground">{thresholds.block}+ risk score</p>
               <p className="mt-1 text-sm text-slate-400">Reject or freeze the account.</p>
             </div>
           </div>
         </Card>
 
-        <Card className="space-y-4 border border-white/5 bg-white/5">
+        <Card className="space-y-4 border border-foreground/5 bg-foreground/5">
           <div>
-            <h2 className="text-2xl font-bold text-white">Detection coverage</h2>
+            <h2 className="text-2xl font-bold text-foreground">Detection coverage</h2>
             <p className="text-sm text-slate-400">The engine continuously scores these signals for every profile.</p>
           </div>
 
           <div className="grid gap-3 sm:grid-cols-2">
             {fraudSignalDefinitions.map((signal) => (
-              <div key={signal.key} className="rounded-2xl border border-white/10 bg-slate-950/40 p-4">
+              <div key={signal.key} className="rounded-2xl border border-foreground/10 bg-slate-950/40 p-4">
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <p className="font-semibold text-white">{signal.label}</p>
+                    <p className="font-semibold text-foreground">{signal.label}</p>
                     <p className="text-xs uppercase tracking-[0.2em] text-slate-500">{signal.category}</p>
                   </div>
                   <span className="rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-1 text-xs text-emerald-300">
@@ -481,10 +481,10 @@ export function FraudDetectionPage(): JSX.Element {
             ))}
           </div>
 
-          <div className="rounded-2xl border border-white/10 bg-slate-950/40 p-4">
+          <div className="rounded-2xl border border-foreground/10 bg-slate-950/40 p-4">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <h3 className="text-lg font-semibold text-white">Policy preview</h3>
+                <h3 className="text-lg font-semibold text-foreground">Policy preview</h3>
                 <p className="text-sm text-slate-400">How the current thresholds score live users before you save them.</p>
               </div>
               <p className="text-xs uppercase tracking-[0.2em] text-slate-500">Live with current policy</p>
@@ -492,16 +492,16 @@ export function FraudDetectionPage(): JSX.Element {
 
             <div className="mt-4 space-y-3">
               {previewExplanations.map(({ user, explanation }) => (
-                <div key={user.id} className="rounded-2xl border border-white/10 bg-black/20 p-4">
+                <div key={user.id} className="rounded-2xl border border-foreground/10 bg-black/20 p-4">
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
-                      <p className="font-semibold text-white">{user.name}</p>
+                      <p className="font-semibold text-foreground">{user.name}</p>
                       <p className="text-xs text-slate-400">
 
-                <div className="rounded-2xl border border-white/10 bg-slate-950/40 p-4">
+                <div className="rounded-2xl border border-foreground/10 bg-slate-950/40 p-4">
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
-                      <h3 className="text-lg font-semibold text-white">Policy audit trail</h3>
+                      <h3 className="text-lg font-semibold text-foreground">Policy audit trail</h3>
                       <p className="text-sm text-slate-400">Saved threshold changes and the reason the admin provided when they were written.</p>
                     </div>
                     <span className="text-xs uppercase tracking-[0.2em] text-slate-500">admin_action_audit</span>
@@ -510,10 +510,10 @@ export function FraudDetectionPage(): JSX.Element {
                   <div className="mt-4 space-y-3">
                     {recentPolicyEvents.length ? (
                       recentPolicyEvents.map((entry) => (
-                        <div key={entry.id} className="rounded-2xl border border-white/10 bg-black/20 p-4">
+                        <div key={entry.id} className="rounded-2xl border border-foreground/10 bg-black/20 p-4">
                           <div className="flex flex-wrap items-start justify-between gap-3">
                             <div>
-                              <p className="font-semibold text-white">{entry.action.split('_').join(' ')}</p>
+                              <p className="font-semibold text-foreground">{entry.action.split('_').join(' ')}</p>
                               <p className="text-xs uppercase tracking-[0.2em] text-slate-500">{entry.resourceId}</p>
                             </div>
                             <p className="text-xs text-slate-400">{entry.createdAt ? formatTime(entry.createdAt) : 'Unknown time'}</p>
@@ -533,7 +533,7 @@ export function FraudDetectionPage(): JSX.Element {
                         </div>
                       ))
                     ) : (
-                      <p className="rounded-2xl border border-white/10 bg-black/20 p-4 text-sm text-slate-400">
+                      <p className="rounded-2xl border border-foreground/10 bg-black/20 p-4 text-sm text-slate-400">
                         No fraud policy audit events are available yet.
                       </p>
                     )}
@@ -568,26 +568,26 @@ export function FraudDetectionPage(): JSX.Element {
         </Card>
       </div>
 
-      <Card className="space-y-4 border border-white/5 bg-white/5">
+      <Card className="space-y-4 border border-foreground/5 bg-foreground/5">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h2 className="text-2xl font-bold text-white">User risk ledger</h2>
+            <h2 className="text-2xl font-bold text-foreground">User risk ledger</h2>
             <p className="text-sm text-slate-400">Every live user profile gets a fraud score and enforcement decision.</p>
           </div>
           <div className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
-            <div className="rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-center">
+            <div className="rounded-xl border border-foreground/10 bg-foreground/5 px-3 py-2 text-center">
               <p className="text-slate-400">Monitor</p>
               <p className="font-semibold text-emerald-300">{stats.monitored}</p>
             </div>
-            <div className="rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-center">
+            <div className="rounded-xl border border-foreground/10 bg-foreground/5 px-3 py-2 text-center">
               <p className="text-slate-400">Review</p>
               <p className="font-semibold text-sky-300">{stats.underReview}</p>
             </div>
-            <div className="rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-center">
+            <div className="rounded-xl border border-foreground/10 bg-foreground/5 px-3 py-2 text-center">
               <p className="text-slate-400">Quarantine</p>
               <p className="font-semibold text-amber-300">{stats.quarantined}</p>
             </div>
-            <div className="rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-center">
+            <div className="rounded-xl border border-foreground/10 bg-foreground/5 px-3 py-2 text-center">
               <p className="text-slate-400">Block</p>
               <p className="font-semibold text-rose-300">{stats.blocked}</p>
             </div>
@@ -595,7 +595,7 @@ export function FraudDetectionPage(): JSX.Element {
         </div>
 
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-white/10 text-left text-sm">
+          <table className="min-w-full divide-y divide-foreground/10 text-left text-sm">
             <thead className="text-xs uppercase tracking-[0.2em] text-slate-400">
               <tr>
                 <th className="px-4 py-3">User</th>
@@ -606,11 +606,11 @@ export function FraudDetectionPage(): JSX.Element {
                 <th className="px-4 py-3">Last seen</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/5">
+            <tbody className="divide-y divide-foreground/5">
               {scoredUsers.map((user) => (
                 <tr key={user.id} className="align-top">
                   <td className="px-4 py-4">
-                    <p className="font-medium text-white">{user.name}</p>
+                    <p className="font-medium text-foreground">{user.name}</p>
                     <p className="text-xs text-slate-400">{user.email}</p>
                   </td>
                   <td className="px-4 py-4 text-slate-300">

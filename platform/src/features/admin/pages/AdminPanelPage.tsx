@@ -630,7 +630,7 @@ export function AdminPanelPage() {
 
   return (
     <div className="space-y-8 p-6">
-      <Card className="relative overflow-hidden border border-white/10 bg-[radial-gradient(circle_at_top_left,rgba(255,156,76,0.2),transparent_36%),linear-gradient(135deg,rgba(10,12,16,0.95),rgba(20,24,31,0.98))]">
+      <Card className="relative overflow-hidden border border-foreground/10 bg-[radial-gradient(circle_at_top_left,rgba(255,156,76,0.2),transparent_36%),linear-gradient(135deg,rgba(10,12,16,0.95),rgba(20,24,31,0.98))]">
         <div className="absolute inset-0 bg-[linear-gradient(120deg,transparent,rgba(255,255,255,0.03),transparent)]" />
         <div className="relative flex flex-col gap-6 xl:flex-row xl:items-end xl:justify-between">
           <div className="max-w-4xl space-y-4">

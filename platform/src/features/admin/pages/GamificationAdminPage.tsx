@@ -188,13 +188,13 @@ export function GamificationAdminPage() {
 
   return (
     <div className="page-transition space-y-6 p-6">
-      <Card className="relative overflow-hidden border border-white/10 bg-[radial-gradient(circle_at_top_left,rgba(51,196,255,0.16),transparent_32%),linear-gradient(135deg,rgba(12,16,22,0.96),rgba(22,27,36,0.98))]">
+      <Card className="relative overflow-hidden border border-foreground/10 bg-[radial-gradient(circle_at_top_left,rgba(51,196,255,0.16),transparent_32%),linear-gradient(135deg,rgba(12,16,22,0.96),rgba(22,27,36,0.98))]">
         <div className="absolute inset-0 bg-[linear-gradient(120deg,transparent,rgba(255,255,255,0.03),transparent)]" />
         {showConfetti ? <ConfettiBurst /> : null}
         <div className="relative flex flex-col gap-6 xl:flex-row xl:items-end xl:justify-between">
           <div className="max-w-3xl space-y-4">
             <p className="text-sm uppercase tracking-[0.35em] text-mint/80">Admin controls</p>
-            <h1 className="text-4xl font-bold text-white md:text-5xl">Gamification configuration</h1>
+            <h1 className="text-4xl font-bold text-foreground md:text-5xl">Gamification configuration</h1>
             <p className="text-base text-mist/80">
               Admin owns the daily login rules, streak tuning, XP growth, leaderboards, wheel bonuses, mystery rewards, missions, and seasonal event cadence.
             </p>
@@ -202,49 +202,49 @@ export function GamificationAdminPage() {
           </div>
 
           <div className="grid gap-3 sm:grid-cols-2 xl:w-[28rem] xl:grid-cols-2">
-            <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
+            <div className="rounded-2xl border border-foreground/10 bg-foreground/5 p-4">
               <p className="text-sm text-mist/60">Active modules</p>
               <div className="mt-2 flex items-center gap-4">
                 <div className="flex h-16 w-16 items-center justify-center rounded-full" style={{ background: `conic-gradient(hsl(var(--color-success)) ${moduleCoverage}%, rgba(255,255,255,0.12) ${moduleCoverage}% 100%)` }}>
-                  <div className="flex h-11 w-11 items-center justify-center rounded-full bg-surface text-lg font-bold text-white">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-full bg-surface text-lg font-bold text-foreground">
                     <AnimatedCounter value={moduleCoverage} />
                   </div>
                 </div>
                 <div>
-                  <p className="text-3xl font-bold text-white">
+                  <p className="text-3xl font-bold text-foreground">
                     <AnimatedCounter value={activeModules} />
                   </p>
                   <p className="text-xs uppercase tracking-[0.2em] text-mist/50">of {gamificationModules.length}</p>
                 </div>
               </div>
             </div>
-            <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
+            <div className="rounded-2xl border border-foreground/10 bg-foreground/5 p-4">
               <p className="text-sm text-mist/60">XP per level</p>
-              <p className="mt-2 text-3xl font-bold text-white"><AnimatedCounter value={config.xpPerLevel} /></p>
+              <p className="mt-2 text-3xl font-bold text-foreground"><AnimatedCounter value={config.xpPerLevel} /></p>
             </div>
-            <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
+            <div className="rounded-2xl border border-foreground/10 bg-foreground/5 p-4">
               <p className="text-sm text-mist/60">Wheel spins per day</p>
-              <p className="mt-2 text-3xl font-bold text-white"><AnimatedCounter value={config.maxDailyWheelSpins} /></p>
+              <p className="mt-2 text-3xl font-bold text-foreground"><AnimatedCounter value={config.maxDailyWheelSpins} /></p>
             </div>
-            <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
+            <div className="rounded-2xl border border-foreground/10 bg-foreground/5 p-4">
               <p className="text-sm text-mist/60">Season end</p>
-              <p className="mt-2 text-3xl font-bold text-white">{daysRemaining}d</p>
+              <p className="mt-2 text-3xl font-bold text-foreground">{daysRemaining}d</p>
               <p className="text-xs uppercase tracking-[0.2em] text-mist/50">Countdown to wrap-up</p>
             </div>
           </div>
         </div>
       </Card>
 
-      {statusMessage ? <p className="rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-mist/80">{statusMessage}</p> : null}
+      {statusMessage ? <p className="rounded-xl border border-foreground/10 bg-foreground/5 px-4 py-3 text-sm text-mist/80">{statusMessage}</p> : null}
 
       <div className="grid gap-6 xl:grid-cols-[1.05fr_0.95fr]">
         <Card>
           <div className="flex items-center justify-between gap-3">
             <div>
               <p className="text-sm uppercase tracking-[0.24em] text-mint/70">Global tuning</p>
-              <h2 className="mt-2 text-2xl font-semibold text-white">Season and reward controls</h2>
+              <h2 className="mt-2 text-2xl font-semibold text-foreground">Season and reward controls</h2>
             </div>
-            <div className="rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm text-mist/80">
+            <div className="rounded-xl border border-foreground/10 bg-foreground/5 px-4 py-2 text-sm text-mist/80">
               Reset hour {String(config.dailyResetHour).padStart(2, '0')}:00
             </div>
           </div>
@@ -307,11 +307,11 @@ export function GamificationAdminPage() {
             </label>
           </div>
 
-          <div className="mt-6 rounded-2xl border border-white/10 bg-white/5 p-4">
+          <div className="mt-6 rounded-2xl border border-foreground/10 bg-foreground/5 p-4">
             <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
               <div>
                 <p className="text-sm uppercase tracking-[0.24em] text-mint/70">Daily task plan</p>
-                <h3 className="mt-1 text-xl font-semibold text-white">Customize the daily quest experience</h3>
+                <h3 className="mt-1 text-xl font-semibold text-foreground">Customize the daily quest experience</h3>
                 <p className="mt-1 text-sm text-mist/70">Plan presets tune the quest for starter, balanced, premium, or custom engagement tiers.</p>
               </div>
               <label className="grid gap-2 min-w-[12rem]">
@@ -378,19 +378,19 @@ export function GamificationAdminPage() {
 
         <Card>
           <p className="text-sm uppercase tracking-[0.24em] text-mint/70">Module controls</p>
-          <h2 className="mt-2 text-2xl font-semibold text-white">Enable or tune each engagement system</h2>
+          <h2 className="mt-2 text-2xl font-semibold text-foreground">Enable or tune each engagement system</h2>
           <div className="mt-4 space-y-3">
             {gamificationModules.map((module) => {
               const moduleConfig = config.modules[module.id];
 
               return (
-                <div key={module.id} className="rounded-2xl border border-white/10 bg-white/5 p-4">
+                <div key={module.id} className="rounded-2xl border border-foreground/10 bg-foreground/5 p-4">
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <p className="font-medium text-white">{module.title}</p>
+                      <p className="font-medium text-foreground">{module.title}</p>
                       <p className="mt-1 text-sm text-mist/70">{module.description}</p>
                     </div>
-                    <label className="flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-2 text-sm text-mist/80">
+                    <label className="flex items-center gap-2 rounded-full border border-foreground/10 bg-foreground/5 px-3 py-2 text-sm text-mist/80">
                       <input
                         type="checkbox"
                         checked={moduleConfig?.enabled ?? false}

@@ -42,13 +42,13 @@ export class ErrorBoundary extends Component<PropsWithChildren, ErrorBoundarySta
               <button
                 type="button"
                 onClick={this.handleReload}
-                className="inline-flex items-center justify-center rounded-xl bg-mint px-5 py-3 font-medium text-ink transition-colors hover:bg-[#74bea7]"
+                className="inline-flex items-center justify-center rounded-xl bg-mint px-5 py-3 font-medium text-accent-foreground transition-colors hover:bg-[#74bea7]"
               >
                 Reload page
               </button>
               <a
                 href="/"
-                className="inline-flex items-center justify-center rounded-xl border border-white/10 bg-white/5 px-5 py-3 text-mist transition-colors hover:border-ember/50 hover:text-ember"
+                className="inline-flex items-center justify-center rounded-xl border border-foreground/10 bg-foreground/5 px-5 py-3 text-mist transition-colors hover:border-ember/50 hover:text-ember"
               >
                 Go home
               </a>

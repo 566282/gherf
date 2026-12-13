@@ -49,7 +49,7 @@ function statusClass(status: string): string {
     return 'border-rose-500/20 bg-rose-500/10 text-rose-300';
   }
 
-  return 'border-white/10 bg-white/5 text-mist/80';
+  return 'border-foreground/10 bg-foreground/5 text-mist/80';
 }
 
 function toCsv(rows: Array<Record<string, string | number | null | undefined>>): string {

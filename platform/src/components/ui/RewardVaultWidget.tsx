@@ -91,11 +91,11 @@ export function RewardVaultWidget({ userId }: RewardVaultWidgetProps): JSX.Eleme
   };
 
   return (
-    <section className="rounded-2xl border border-white/10 bg-white/5 p-4">
+    <section className="rounded-2xl border border-foreground/10 bg-foreground/5 p-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className="text-xs uppercase tracking-[0.2em] text-mint/70">Reward vault</p>
-          <h3 className="mt-1 text-lg font-semibold text-white">Pending promotional rewards</h3>
+          <h3 className="mt-1 text-lg font-semibold text-foreground">Pending promotional rewards</h3>
           <p className="text-sm text-mist/75">{loading ? 'Loading...' : `${pendingCount} pending · $${totalPending.toFixed(2)} reserved`}</p>
         </div>
         <div className="flex gap-2">
@@ -122,9 +122,9 @@ export function RewardVaultWidget({ userId }: RewardVaultWidgetProps): JSX.Eleme
       {openPanel ? (
         <div className="fixed inset-0 z-50">
           <button type="button" onClick={() => setOpenPanel(false)} className="absolute inset-0 bg-black/50" aria-label="Close reward vault panel" />
-          <aside className={`absolute ${isMobile ? 'bottom-0 left-0 right-0 max-h-[85vh] rounded-t-3xl' : 'right-0 top-0 h-full w-[32rem]'} overflow-y-auto border border-white/10 bg-slate-950 p-5 shadow-2xl`}>
+          <aside className={`absolute ${isMobile ? 'bottom-0 left-0 right-0 max-h-[85vh] rounded-t-3xl' : 'right-0 top-0 h-full w-[32rem]'} overflow-y-auto border border-foreground/10 bg-slate-950 p-5 shadow-2xl`}>
             <div className="flex items-center justify-between gap-3">
-              <h4 className="text-xl font-semibold text-white">Reward vault details</h4>
+              <h4 className="text-xl font-semibold text-foreground">Reward vault details</h4>
               <Button type="button" variant="ghost" onClick={() => setOpenPanel(false)}>
                 Close
               </Button>
@@ -132,10 +132,10 @@ export function RewardVaultWidget({ userId }: RewardVaultWidgetProps): JSX.Eleme
 
             <div className="mt-4 space-y-4">
               {reservations.length ? reservations.map((reservation) => (
-                <article key={reservation.reservationId} className="rounded-xl border border-white/10 bg-white/5 p-4">
+                <article key={reservation.reservationId} className="rounded-xl border border-foreground/10 bg-foreground/5 p-4">
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <p className="text-sm font-semibold text-white">{reservation.currency} {reservation.amount.toFixed(2)}</p>
+                      <p className="text-sm font-semibold text-foreground">{reservation.currency} {reservation.amount.toFixed(2)}</p>
                       <p className="text-xs text-mist/70">Status: {reservation.status.replace(/_/g, ' ')}</p>
                       <p className="text-xs text-mist/70">Expires in {formatCountdown(reservation.expiresAt)}</p>
                     </div>
@@ -150,7 +150,7 @@ export function RewardVaultWidget({ userId }: RewardVaultWidgetProps): JSX.Eleme
 
                   <ul className="mt-3 space-y-2 text-xs">
                     {reservation.requirements.map((requirement) => (
-                      <li key={requirement.key} className="flex items-center justify-between rounded-lg border border-white/10 px-2 py-1 text-mist/80">
+                      <li key={requirement.key} className="flex items-center justify-between rounded-lg border border-foreground/10 px-2 py-1 text-mist/80">
                         <span>{blockingStepLabel(requirement.key)}</span>
                         <span>{requirement.completed}/{requirement.required} · {requirement.status}</span>
                       </li>
@@ -166,8 +166,8 @@ export function RewardVaultWidget({ userId }: RewardVaultWidgetProps): JSX.Eleme
               <h5 className="text-sm uppercase tracking-[0.2em] text-mint/70">Event timeline</h5>
               <div className="mt-2 space-y-2">
                 {history.length ? history.map((event) => (
-                  <div key={event.id} className="rounded-lg border border-white/10 bg-white/5 px-3 py-2">
-                    <p className="text-xs font-semibold text-white">{event.event_type.replace(/_/g, ' ')}</p>
+                  <div key={event.id} className="rounded-lg border border-foreground/10 bg-foreground/5 px-3 py-2">
+                    <p className="text-xs font-semibold text-foreground">{event.event_type.replace(/_/g, ' ')}</p>
                     <p className="text-xs text-mist/70">{new Date(event.created_at).toLocaleString()}</p>
                   </div>
                 )) : (

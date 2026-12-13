@@ -68,7 +68,7 @@ function HomeContentFields({ value, path = [], onChange }: { value: unknown; pat
     if (value.every((entry) => typeof entry === 'string')) {
       return <label className="grid gap-2"><span className="text-xs uppercase tracking-[0.16em] text-mist/55">{fieldLabel(String(path[path.length - 1]))}</span><textarea className="input-base min-h-28" value={(value as string[]).join('\n')} onChange={(event) => onChange(path, event.target.value.split('\n').map((entry) => entry.trim()).filter(Boolean))} /><span className="form-hint">One entry per line.</span></label>;
     }
-    return <div className="grid gap-3 xl:grid-cols-2">{value.map((entry, index) => <div key={index} className="rounded-2xl border border-white/10 bg-black/10 p-4"><p className="mb-3 text-xs uppercase tracking-[0.18em] text-mist/50">Item {index + 1}</p><HomeContentFields value={entry} path={[...path, index]} onChange={onChange} /></div>)}</div>;
+    return <div className="grid gap-3 xl:grid-cols-2">{value.map((entry, index) => <div key={index} className="rounded-2xl border border-foreground/10 bg-black/10 p-4"><p className="mb-3 text-xs uppercase tracking-[0.18em] text-mist/50">Item {index + 1}</p><HomeContentFields value={entry} path={[...path, index]} onChange={onChange} /></div>)}</div>;
   }
   const objectEntries = Object.entries(value as Record<string, unknown>).filter(([key]) => !(path.length === 0 && key === 'pricing'));
   return <div className="grid gap-3 xl:grid-cols-2">{objectEntries.map(([key, entry]) => <div key={key} className={typeof entry === 'object' ? 'xl:col-span-2' : ''}>{typeof entry === 'object' ? <p className="mb-3 text-sm font-medium text-mint/75">{fieldLabel(key)}</p> : null}<HomeContentFields value={entry} path={[...path, key]} onChange={onChange} /></div>)}</div>;
@@ -81,7 +81,7 @@ function HomeContentEditor({ content, onChange }: { content: CmsHomeContent; onC
       <p className="mt-2 mb-3 text-sm text-mist/65">Navigation, metrics, sections, testimonials, FAQs, pricing, and footer content.</p>
       <p className="mb-5 text-xs uppercase tracking-[0.18em] text-mist/45">Pricing tables on custom pages stay independent; this one controls the homepage only.</p>
       <HomeContentFields value={content} onChange={(path, value) => onChange(updateNestedValue(content, path, value))} />
-      <div className="mt-6 rounded-2xl border border-white/10 bg-black/10 p-4">
+      <div className="mt-6 rounded-2xl border border-foreground/10 bg-black/10 p-4">
         <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
           <div>
             <p className="text-sm uppercase tracking-[0.22em] text-mint/70">Homepage pricing table</p>
@@ -144,7 +144,7 @@ function duplicatePricingTableBlock(block: CmsCustomPageBlock): CmsCustomPageBlo
 
 function PricingTableEditor({ value, onChange }: { value: CmsPricingTableBlock; onChange: (value: CmsPricingTableBlock) => void }): JSX.Element {
   return (
-    <div className="grid gap-4 rounded-2xl border border-white/10 bg-white/5 p-4">
+    <div className="grid gap-4 rounded-2xl border border-foreground/10 bg-foreground/5 p-4">
       <div className="grid gap-4 xl:grid-cols-2">
         <label className="grid gap-2">
           <span className="text-sm text-mist/70">Badge</span>
@@ -162,7 +162,7 @@ function PricingTableEditor({ value, onChange }: { value: CmsPricingTableBlock; 
 
       <div className="space-y-3">
         {value.tiers.map((tier, index) => (
-          <div key={`${tier.name}-${index}`} className="rounded-2xl border border-white/10 bg-black/10 p-4">
+          <div key={`${tier.name}-${index}`} className="rounded-2xl border border-foreground/10 bg-black/10 p-4">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
               <p className="text-sm uppercase tracking-[0.2em] text-mint/70">Tier {index + 1}</p>
             </div>
@@ -249,7 +249,7 @@ function CustomPageBlocksEditor({
         <p className="text-sm uppercase tracking-[0.24em] text-mint/70">Page blocks</p>
         <button
           type="button"
-          className="rounded-xl border border-white/10 px-3 py-2 text-sm text-mist/80 hover:bg-white/5 disabled:opacity-50"
+          className="rounded-xl border border-foreground/10 px-3 py-2 text-sm text-mist/80 hover:bg-foreground/5 disabled:opacity-50"
           onClick={() => onBlocksChange([...blocks, createPricingTableBlock()])}
         >
           Add pricing table
@@ -259,7 +259,7 @@ function CustomPageBlocksEditor({
       {blocks.length === 0 ? <p className="text-sm text-mist/60">No blocks yet. Add the pricing table to place it on this page.</p> : null}
 
       {blocks.map((block, index) => (
-        <div key={block.id} className="rounded-2xl border border-white/10 bg-white/5 p-4">
+        <div key={block.id} className="rounded-2xl border border-foreground/10 bg-foreground/5 p-4">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <p className="text-xs uppercase tracking-[0.2em] text-mist/50">{block.type === 'pricingTable' ? 'Pricing table' : block.type}</p>
@@ -268,7 +268,7 @@ function CustomPageBlocksEditor({
             <div className="flex flex-wrap gap-2">
               <button
                 type="button"
-                className="rounded-xl border border-white/10 px-3 py-2 text-sm text-mist/80 hover:bg-white/5 disabled:opacity-50"
+                className="rounded-xl border border-foreground/10 px-3 py-2 text-sm text-mist/80 hover:bg-foreground/5 disabled:opacity-50"
                 onClick={() => moveBlock(index, -1)}
                 disabled={index === 0}
               >
@@ -276,7 +276,7 @@ function CustomPageBlocksEditor({
               </button>
               <button
                 type="button"
-                className="rounded-xl border border-white/10 px-3 py-2 text-sm text-mist/80 hover:bg-white/5 disabled:opacity-50"
+                className="rounded-xl border border-foreground/10 px-3 py-2 text-sm text-mist/80 hover:bg-foreground/5 disabled:opacity-50"
                 onClick={() => moveBlock(index, 1)}
                 disabled={index === blocks.length - 1}
               >
@@ -284,14 +284,14 @@ function CustomPageBlocksEditor({
               </button>
               <button
                 type="button"
-                className="rounded-xl border border-white/10 px-3 py-2 text-sm text-mist/80 hover:bg-white/5"
+                className="rounded-xl border border-foreground/10 px-3 py-2 text-sm text-mist/80 hover:bg-foreground/5"
                 onClick={() => onBlocksChange([...blocks.slice(0, index + 1), duplicatePricingTableBlock(block), ...blocks.slice(index + 1)])}
               >
                 Duplicate
               </button>
               <button
                 type="button"
-                className="rounded-xl border border-white/10 px-3 py-2 text-sm text-mist/80 hover:bg-white/5"
+                className="rounded-xl border border-foreground/10 px-3 py-2 text-sm text-mist/80 hover:bg-foreground/5"
                 onClick={() => onBlocksChange(blocks.filter((_, currentIndex) => currentIndex !== index))}
               >
                 Remove
@@ -324,13 +324,13 @@ function CustomPageEditor({
   onRemove: () => void;
 }): JSX.Element {
   return (
-    <Card className="border border-white/10 bg-white/5">
+    <Card className="border border-foreground/10 bg-foreground/5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="text-sm uppercase tracking-[0.24em] text-ember/70">Custom page</p>
-          <h3 className="mt-2 text-2xl font-semibold text-white">{page.title || 'Untitled page'}</h3>
+          <h3 className="mt-2 text-2xl font-semibold text-foreground">{page.title || 'Untitled page'}</h3>
         </div>
-        <button type="button" className="rounded-xl border border-white/10 px-3 py-2 text-sm text-mist/80 hover:bg-white/5" onClick={onRemove}>
+        <button type="button" className="rounded-xl border border-foreground/10 px-3 py-2 text-sm text-mist/80 hover:bg-foreground/5" onClick={onRemove}>
           Remove
         </button>
       </div>
@@ -381,7 +381,7 @@ function CustomPageEditor({
         <p className="text-sm uppercase tracking-[0.24em] text-mint/70">Content items</p>
         <div className="grid gap-3 xl:grid-cols-2">
           {page.items.map((item, index) => (
-            <div key={`${page.slug}-${index}`} className="rounded-2xl border border-white/10 bg-white/5 p-4">
+            <div key={`${page.slug}-${index}`} className="rounded-2xl border border-foreground/10 bg-foreground/5 p-4">
               <div className="grid gap-3">
                 <label className="grid gap-2">
                   <span className="text-xs uppercase tracking-[0.2em] text-mist/50">Item label</span>
@@ -432,16 +432,16 @@ function CustomPagesEditor({
   };
 
   return (
-    <Card className="border border-white/10 bg-white/5">
+    <Card className="border border-foreground/10 bg-foreground/5">
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div>
           <p className="text-sm uppercase tracking-[0.24em] text-ember/70">Custom pages</p>
-          <h2 className="mt-2 text-2xl font-semibold text-white">Create new public pages</h2>
+          <h2 className="mt-2 text-2xl font-semibold text-foreground">Create new public pages</h2>
           <p className="mt-2 max-w-3xl text-sm text-mist/70">These pages are stored in Supabase and can be routed at `/pages/:slug`.</p>
         </div>
         <button
           type="button"
-          className="rounded-xl bg-ember px-4 py-2 font-medium text-ink shadow-[0_10px_30px_rgba(201,130,78,0.2)]"
+          className="rounded-xl bg-ember px-4 py-2 font-medium text-accent-foreground shadow-[0_10px_30px_rgba(201,130,78,0.2)]"
           onClick={() => onChange([...pages, createCustomPageDraft(existingSlugs)])}
         >
           Add page
@@ -502,14 +502,14 @@ function CmsSectionEditor({
   onHomeContentChange: (content: CmsHomeContent) => void;
 }) {
   return (
-    <Card className="interactive-card border border-white/5 bg-white/5">
+    <Card className="interactive-card border border-foreground/5 bg-foreground/5">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
         <div>
           <p className="text-sm uppercase tracking-[0.24em] text-ember/70">{getCmsPageLabel(pageKey)}</p>
-          <h3 className="mt-2 text-2xl font-semibold text-white">{page.title}</h3>
+          <h3 className="mt-2 text-2xl font-semibold text-foreground">{page.title}</h3>
           <p className="mt-2 max-w-3xl text-sm text-mist/70">{page.summary}</p>
         </div>
-        <span className="rounded-full border border-white/10 bg-white/5 px-3 py-2 text-xs uppercase tracking-[0.2em] text-mist/60">
+        <span className="rounded-full border border-foreground/10 bg-foreground/5 px-3 py-2 text-xs uppercase tracking-[0.2em] text-mist/60">
           {page.items.length} items
         </span>
       </div>
@@ -566,7 +566,7 @@ function CmsSectionEditor({
         <p className="text-sm uppercase tracking-[0.24em] text-mint/70">Content items</p>
         <div className="grid gap-3 xl:grid-cols-2">
           {page.items.map((item, index) => (
-            <div key={`${pageKey}-${index}`} className="rounded-2xl border border-white/10 bg-white/5 p-4">
+            <div key={`${pageKey}-${index}`} className="rounded-2xl border border-foreground/10 bg-foreground/5 p-4">
               <div className="grid gap-3">
                 <label className="grid gap-2">
                   <span className="text-xs uppercase tracking-[0.2em] text-mist/50">Item label</span>
@@ -778,43 +778,43 @@ export function CmsManagementPage(): JSX.Element {
           <Skeleton className="h-[46rem]" />
         </>
       ) : null}
-      <Card className="relative overflow-hidden border border-white/10 bg-[radial-gradient(circle_at_top_left,rgba(255,156,76,0.18),transparent_34%),linear-gradient(135deg,rgba(10,12,16,0.97),rgba(20,24,31,0.98))]">
+      <Card className="relative overflow-hidden border border-foreground/10 bg-[radial-gradient(circle_at_top_left,rgba(255,156,76,0.18),transparent_34%),linear-gradient(135deg,rgba(10,12,16,0.97),rgba(20,24,31,0.98))]">
         <div className="absolute inset-0 bg-[linear-gradient(120deg,transparent,rgba(255,255,255,0.03),transparent)]" />
         <div className="relative flex flex-col gap-6 xl:flex-row xl:items-end xl:justify-between">
           <div className="max-w-4xl space-y-4">
             <p className="text-sm uppercase tracking-[0.35em] text-ember/80">Phase 12 CMS</p>
-            <h1 className="text-4xl font-bold text-white md:text-5xl">Go4Wealth content management</h1>
+            <h1 className="text-4xl font-bold text-foreground md:text-5xl">Go4Wealth content management</h1>
             <p className="max-w-3xl text-base text-mist/80">
               Edit the homepage, about, FAQ, contact, news, announcements, help center, privacy policy, terms, blog, SEO, meta tags, Open Graph, sitemap, robots, custom URLs, landing pages, advertiser pages, and user guides from one admin workspace.
             </p>
           </div>
 
           <div className="grid gap-3 sm:grid-cols-2 xl:w-[32rem] xl:grid-cols-3">
-            <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
+            <div className="rounded-2xl border border-foreground/10 bg-foreground/5 p-4">
               <p className="text-sm text-mist/60">Site name</p>
-              <p className="mt-2 text-2xl font-semibold text-white">{config.siteName}</p>
+              <p className="mt-2 text-2xl font-semibold text-foreground">{config.siteName}</p>
             </div>
-            <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
+            <div className="rounded-2xl border border-foreground/10 bg-foreground/5 p-4">
               <p className="text-sm text-mist/60">Pages</p>
-              <p className="mt-2 text-3xl font-bold text-white">{summary.pages}</p>
+              <p className="mt-2 text-3xl font-bold text-foreground">{summary.pages}</p>
             </div>
-            <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
+            <div className="rounded-2xl border border-foreground/10 bg-foreground/5 p-4">
               <p className="text-sm text-mist/60">Highlights</p>
-              <p className="mt-2 text-3xl font-bold text-white">{summary.totalHighlights}</p>
+              <p className="mt-2 text-3xl font-bold text-foreground">{summary.totalHighlights}</p>
             </div>
-            <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
+            <div className="rounded-2xl border border-foreground/10 bg-foreground/5 p-4">
               <p className="text-sm text-mist/60">Content items</p>
-              <p className="mt-2 text-3xl font-bold text-white">{summary.totalItems}</p>
+              <p className="mt-2 text-3xl font-bold text-foreground">{summary.totalItems}</p>
             </div>
-            <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
+            <div className="rounded-2xl border border-foreground/10 bg-foreground/5 p-4">
               <p className="text-sm text-mist/60">Custom pages</p>
-              <p className="mt-2 text-3xl font-bold text-white">{summary.customPages}</p>
+              <p className="mt-2 text-3xl font-bold text-foreground">{summary.customPages}</p>
             </div>
-            <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
+            <div className="rounded-2xl border border-foreground/10 bg-foreground/5 p-4">
               <p className="text-sm text-mist/60">Editing mode</p>
-              <p className="mt-2 text-2xl font-semibold text-white">Admin controlled</p>
+              <p className="mt-2 text-2xl font-semibold text-foreground">Admin controlled</p>
             </div>
-            <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
+            <div className="rounded-2xl border border-foreground/10 bg-foreground/5 p-4">
               <p className="text-sm text-mist/60">Preview</p>
               <Link to="/" className="mt-2 inline-flex text-sm font-medium text-ember hover:underline">
                 Open homepage
@@ -828,7 +828,7 @@ export function CmsManagementPage(): JSX.Element {
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div>
             <p className="text-sm uppercase tracking-[0.24em] text-ember/70">Publishing controls</p>
-            <h2 className="mt-2 text-3xl font-semibold text-white">Editable site-wide content</h2>
+            <h2 className="mt-2 text-3xl font-semibold text-foreground">Editable site-wide content</h2>
             <p className="mt-2 max-w-3xl text-mist/75">
               Each section below persists to Supabase-backed CMS storage, so administrators can update public-facing copy without a deploy.
             </p>
@@ -848,7 +848,7 @@ export function CmsManagementPage(): JSX.Element {
         </div>
 
         <p className="mt-4 text-sm text-mist/70">{statusMessage}</p>
-        <div className="mt-4 flex flex-wrap items-end gap-3 rounded-xl border border-white/10 bg-white/5 p-4">
+        <div className="mt-4 flex flex-wrap items-end gap-3 rounded-xl border border-foreground/10 bg-foreground/5 p-4">
           <label className="grid gap-2">
             <span className="text-xs uppercase tracking-[0.2em] text-mist/60">Schedule publication</span>
             <input className="input-base" type="datetime-local" value={scheduledPublishAt} onChange={(event) => setScheduledPublishAt(event.target.value)} />
@@ -864,7 +864,7 @@ export function CmsManagementPage(): JSX.Element {
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <p className="text-sm uppercase tracking-[0.24em] text-ember/70">Revision history</p>
-            <h2 className="mt-2 text-2xl font-semibold text-white">Traceable content changes</h2>
+            <h2 className="mt-2 text-2xl font-semibold text-foreground">Traceable content changes</h2>
             <p className="mt-2 text-sm text-mist/70">Restore a recorded publication or scheduled revision as a new draft before releasing it again.</p>
           </div>
           <label className="grid gap-2">
@@ -877,9 +877,9 @@ export function CmsManagementPage(): JSX.Element {
         <div className="mt-5 space-y-2">
           {revisions.length === 0 ? <p className="text-sm text-mist/60">No revisions recorded for this page yet.</p> : null}
           {revisions.map((revision) => (
-            <div key={revision.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/5 p-3">
+            <div key={revision.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-foreground/10 bg-foreground/5 p-3">
               <div>
-                <p className="text-sm font-medium text-white">Version {revision.version} · {revision.status}</p>
+                <p className="text-sm font-medium text-foreground">Version {revision.version} · {revision.status}</p>
                 <p className="text-xs text-mist/60">{revision.changeSummary || 'Content change'} · {new Date(revision.createdAt).toLocaleString()}</p>
               </div>
               <Button variant="ghost" onClick={() => void handleRollback(revision.id)}>Restore as draft</Button>
@@ -903,7 +903,7 @@ export function CmsManagementPage(): JSX.Element {
       />
 
       <div className="space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/5 px-4 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-foreground/10 bg-foreground/5 px-4 py-3">
           <p className="text-xs uppercase tracking-[0.2em] text-mist/60">Section visibility</p>
           <div className="flex flex-wrap gap-2">
             <Button variant="ghost" onClick={expandAllSections}>Expand all sections</Button>
@@ -915,18 +915,18 @@ export function CmsManagementPage(): JSX.Element {
           <div key={pageKey} className="space-y-2">
             <button
               type="button"
-              className="flex w-full flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/5 px-3 py-3 text-left transition hover:bg-white/10"
+              className="flex w-full flex-wrap items-center justify-between gap-3 rounded-xl border border-foreground/10 bg-foreground/5 px-3 py-3 text-left transition hover:bg-foreground/10"
               onClick={() => toggleSection(pageKey)}
               aria-expanded={expandedSections[pageKey]}
               aria-controls={`cms-section-${pageKey}`}
             >
               <span className="flex flex-wrap items-center gap-2 text-xs uppercase tracking-[0.18em] text-mist/60">
                 <span>{getCmsPageLabel(pageKey)}</span>
-                <span className="rounded-full border border-white/10 px-2 py-1">{documentStates[pageKey]?.status ?? 'draft'}</span>
+                <span className="rounded-full border border-foreground/10 px-2 py-1">{documentStates[pageKey]?.status ?? 'draft'}</span>
                 <span>v{documentStates[pageKey]?.version ?? 0}</span>
                 {documentStates[pageKey]?.scheduledPublishAt ? <span>scheduled {new Date(documentStates[pageKey].scheduledPublishAt as string).toLocaleString()}</span> : null}
               </span>
-              <span className="rounded-full border border-white/10 px-3 py-1 text-xs uppercase tracking-[0.18em] text-mist/60">
+              <span className="rounded-full border border-foreground/10 px-3 py-1 text-xs uppercase tracking-[0.18em] text-mist/60">
                 {expandedSections[pageKey] ? 'Collapse' : 'Expand'}
               </span>
             </button>

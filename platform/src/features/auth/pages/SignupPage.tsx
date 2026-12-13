@@ -148,15 +148,15 @@ export function SignupPage(): JSX.Element {
           <div className="mt-6 space-y-5" aria-live="polite">
             <div className="rounded-2xl border border-success/30 bg-success/10 p-4">
               <p className="text-sm uppercase tracking-[0.2em] text-success/80">Registration complete</p>
-              <p className="mt-2 text-base font-medium text-white">{successMessage}</p>
-              <p className="mt-2 text-sm text-mist/80">
-                Signed up as <span className="font-semibold text-white">{registeredRole === 'advertiser' ? 'Advertiser' : 'User'}</span> with <span className="font-semibold text-white">{registeredEmail}</span>.
+              <p className="mt-2 text-base font-medium text-foreground">{successMessage}</p>
+              <p className="mt-2 text-sm text-muted">
+                Signed up as <span className="font-semibold text-foreground">{registeredRole === 'advertiser' ? 'Advertiser' : 'User'}</span> with <span className="font-semibold text-foreground">{registeredEmail}</span>.
               </p>
             </div>
 
-            <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
-              <h2 className="text-sm uppercase tracking-[0.2em] text-mint/80">{roleOnboardingSummary.heading}</h2>
-              <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm text-mist/85">
+            <div className="rounded-2xl border border-border bg-surface-elevated p-4">
+              <h2 className="text-sm uppercase tracking-[0.2em] text-success">{roleOnboardingSummary.heading}</h2>
+              <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm text-muted">
                 {roleOnboardingSummary.steps.map((step) => (
                   <li key={step}>{step}</li>
                 ))}
@@ -164,8 +164,8 @@ export function SignupPage(): JSX.Element {
             </div>
 
             {emailConfirmationRequired ? (
-              <div className="rounded-2xl border border-white/10 bg-white/5 p-4 text-sm text-mist/85">
-                <p className="font-medium text-white">No email yet?</p>
+              <div className="rounded-2xl border border-border bg-surface-elevated p-4 text-sm text-muted">
+                <p className="font-medium text-foreground">No email yet?</p>
                 <p className="mt-2">Check your spam or promotions folder, then resend the confirmation email if needed.</p>
               </div>
             ) : null}
@@ -189,7 +189,7 @@ export function SignupPage(): JSX.Element {
         ) : (
         <form onSubmit={handleSubmit} className="mt-6 grid gap-4 md:grid-cols-2" noValidate>
           <label className="grid gap-2 md:col-span-2" htmlFor="signup-full-name">
-            <span className="text-sm text-mist/70">Full name</span>
+            <span className="text-sm text-muted">Full name</span>
             <input
               id="signup-full-name"
               className="input-base"
@@ -205,7 +205,7 @@ export function SignupPage(): JSX.Element {
             {(touched.fullName || message) && fieldErrors.fullName ? <p id="signup-full-name-error" className="form-error">{fieldErrors.fullName}</p> : null}
           </label>
           <label className="grid gap-2 md:col-span-2" htmlFor="signup-email">
-            <span className="text-sm text-mist/70">Email address</span>
+            <span className="text-sm text-muted">Email address</span>
             <input
               id="signup-email"
               className="input-base"
@@ -222,7 +222,7 @@ export function SignupPage(): JSX.Element {
             {(touched.email || message) && fieldErrors.email ? <p id="signup-email-error" className="form-error">{fieldErrors.email}</p> : null}
           </label>
           <label className="grid gap-2" htmlFor="signup-referral">
-            <span className="text-sm text-mist/70">Referral code</span>
+            <span className="text-sm text-muted">Referral code</span>
             <input
               id="signup-referral"
               className="input-base"
@@ -233,7 +233,7 @@ export function SignupPage(): JSX.Element {
             <p className="form-hint">Optional. Leave blank if you were not referred.</p>
           </label>
           <label className="grid gap-2" htmlFor="signup-role">
-            <span className="text-sm text-mist/70">Role</span>
+            <span className="text-sm text-muted">Role</span>
             <select id="signup-role" className="input-base" value={role} onChange={(e) => setRole(e.target.value as AppRole)}>
             {roleOptions.map((option) => (
               <option key={option.value} value={option.value}>{option.label}</option>
@@ -242,7 +242,7 @@ export function SignupPage(): JSX.Element {
             <p className="form-hint">Choose the account experience you need on day one.</p>
           </label>
           <label className="grid gap-2" htmlFor="signup-password">
-            <span className="text-sm text-mist/70">Password</span>
+            <span className="text-sm text-muted">Password</span>
             <input
               id="signup-password"
               className="input-base"
@@ -259,7 +259,7 @@ export function SignupPage(): JSX.Element {
             {(touched.password || message) && fieldErrors.password ? <p id="signup-password-error" className="form-error">{fieldErrors.password}</p> : null}
           </label>
           <label className="grid gap-2" htmlFor="signup-confirm-password">
-            <span className="text-sm text-mist/70">Confirm password</span>
+            <span className="text-sm text-muted">Confirm password</span>
             <input
               id="signup-confirm-password"
               className="input-base"
@@ -284,7 +284,7 @@ export function SignupPage(): JSX.Element {
           </div>
         </form>
         )}
-        <p className="mt-4 text-sm text-mist/70">Already have an account? <Link to="/login" className="text-ember/90 transition hover:text-ember">Sign in</Link></p>
+        <p className="mt-4 text-sm text-muted">Already have an account? <Link to="/login" className="text-accent transition hover:text-accent">Sign in</Link></p>
     </AuthShell>
   );
 }

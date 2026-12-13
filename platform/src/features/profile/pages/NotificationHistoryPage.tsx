@@ -89,7 +89,7 @@ export function NotificationHistoryPage(): JSX.Element {
     return (
       <div className="p-6">
         <Card>
-          <h1 className="text-3xl font-bold text-white">Notifications</h1>
+          <h1 className="text-3xl font-bold text-foreground">Notifications</h1>
           <p className="mt-2 text-mist/80">Sign in to view your notification history.</p>
         </Card>
       </div>
@@ -102,29 +102,29 @@ export function NotificationHistoryPage(): JSX.Element {
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <p className="text-sm uppercase tracking-[0.24em] text-mint">Inbox</p>
-            <h1 className="mt-2 text-3xl font-bold text-white">Notification history</h1>
+            <h1 className="mt-2 text-3xl font-bold text-foreground">Notification history</h1>
             <p className="mt-2 max-w-2xl text-mist/80">
               Review withdrawal notices, approval updates, wallet events, and other account messages from the app.
             </p>
           </div>
           <div className="grid grid-cols-3 gap-3 text-center text-sm text-mist/80">
-            <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-4">
+            <div className="rounded-2xl border border-foreground/10 bg-foreground/[0.04] p-4">
               <p className="text-xs uppercase tracking-[0.2em] text-mint/70">Total</p>
-              <p className="mt-2 text-2xl font-semibold text-white">{stats.total}</p>
+              <p className="mt-2 text-2xl font-semibold text-foreground">{stats.total}</p>
             </div>
-            <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-4">
+            <div className="rounded-2xl border border-foreground/10 bg-foreground/[0.04] p-4">
               <p className="text-xs uppercase tracking-[0.2em] text-mint/70">Unread</p>
-              <p className="mt-2 text-2xl font-semibold text-white">{stats.unread}</p>
+              <p className="mt-2 text-2xl font-semibold text-foreground">{stats.unread}</p>
             </div>
-            <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-4">
+            <div className="rounded-2xl border border-foreground/10 bg-foreground/[0.04] p-4">
               <p className="text-xs uppercase tracking-[0.2em] text-mint/70">Read</p>
-              <p className="mt-2 text-2xl font-semibold text-white">{stats.read}</p>
+              <p className="mt-2 text-2xl font-semibold text-foreground">{stats.read}</p>
             </div>
           </div>
         </div>
       </Card>
 
-      <Card className="bg-white/5">
+      <Card className="bg-foreground/5">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <label className="min-w-0 flex-1">
             <span className="sr-only">Search notifications</span>
@@ -135,7 +135,7 @@ export function NotificationHistoryPage(): JSX.Element {
                 setPage(1);
               }}
               placeholder="Search notification titles or messages"
-              className="input-base w-full bg-white/5"
+              className="input-base w-full bg-foreground/5"
             />
           </label>
           <div className="flex flex-wrap items-center gap-3">
@@ -145,7 +145,7 @@ export function NotificationHistoryPage(): JSX.Element {
                 setFilter('unread');
                 setPage(1);
               }}
-              className="rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm text-white transition hover:border-mint/30 hover:bg-mint/10"
+              className="rounded-full border border-foreground/10 bg-foreground/5 px-4 py-2 text-sm text-foreground transition hover:border-mint/30 hover:bg-mint/10"
             >
               Unread only
             </button>
@@ -157,12 +157,12 @@ export function NotificationHistoryPage(): JSX.Element {
                 setFilter(option);
                 setPage(1);
               }}
-              className={option === filter ? 'rounded-full bg-ember px-4 py-2 text-sm font-medium text-ink' : 'rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm text-white'}
+              className={option === filter ? 'rounded-full bg-ember px-4 py-2 text-sm font-medium text-accent-foreground' : 'rounded-full border border-foreground/10 bg-foreground/5 px-4 py-2 text-sm text-foreground'}
             >
               {option.charAt(0).toUpperCase() + option.slice(1)}
             </button>
           ))}
-          <Link to={profilePath} className="rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm text-white transition hover:border-mint/30 hover:bg-mint/10">
+          <Link to={profilePath} className="rounded-full border border-foreground/10 bg-foreground/5 px-4 py-2 text-sm text-foreground transition hover:border-mint/30 hover:bg-mint/10">
             Back to profile
           </Link>
           </div>
@@ -172,7 +172,7 @@ export function NotificationHistoryPage(): JSX.Element {
           <button
             type="button"
             onClick={() => void handleMarkPageAsRead()}
-            className="rounded-full border border-white/10 bg-white/5 px-4 py-2 text-sm text-white transition hover:border-mint/30 hover:bg-mint/10"
+            className="rounded-full border border-foreground/10 bg-foreground/5 px-4 py-2 text-sm text-foreground transition hover:border-mint/30 hover:bg-mint/10"
           >
             Mark page as read
           </button>
@@ -180,10 +180,10 @@ export function NotificationHistoryPage(): JSX.Element {
 
         <div className="mt-6 space-y-3">
           {pageItems.length ? pageItems.map((item) => (
-            <article key={item.id} className={`rounded-2xl border p-4 ${item.isRead ? 'border-white/10 bg-white/[0.04]' : 'border-mint/30 bg-mint/5'}`}>
+            <article key={item.id} className={`rounded-2xl border p-4 ${item.isRead ? 'border-foreground/10 bg-foreground/[0.04]' : 'border-mint/30 bg-mint/5'}`}>
               <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
                 <div>
-                  <p className="text-lg font-semibold text-white">{item.title}</p>
+                  <p className="text-lg font-semibold text-foreground">{item.title}</p>
                   <p className="mt-1 text-sm text-mist/80">{item.message}</p>
                 </div>
                 <div className="flex flex-col items-end gap-2 text-right text-xs uppercase tracking-[0.18em] text-mint/70">
@@ -193,7 +193,7 @@ export function NotificationHistoryPage(): JSX.Element {
                     <button
                       type="button"
                       onClick={() => void handleMarkAsRead(item.id)}
-                      className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[11px] font-medium text-white transition hover:border-mint/30 hover:bg-mint/10"
+                      className="rounded-full border border-foreground/10 bg-foreground/5 px-3 py-1 text-[11px] font-medium text-foreground transition hover:border-mint/30 hover:bg-mint/10"
                     >
                       Mark as read
                     </button>
@@ -202,7 +202,7 @@ export function NotificationHistoryPage(): JSX.Element {
               </div>
             </article>
           )) : (
-            <p className="rounded-2xl border border-white/10 bg-white/[0.04] p-4 text-sm text-mist/80">No notifications match this filter.</p>
+            <p className="rounded-2xl border border-foreground/10 bg-foreground/[0.04] p-4 text-sm text-mist/80">No notifications match this filter.</p>
           )}
         </div>
 
@@ -215,18 +215,18 @@ export function NotificationHistoryPage(): JSX.Element {
               type="button"
               onClick={() => setPage((current) => Math.max(1, current - 1))}
               disabled={currentPage <= 1}
-              className="rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-sm text-white disabled:opacity-40"
+              className="rounded-full border border-foreground/10 bg-foreground/5 px-3 py-1.5 text-sm text-foreground disabled:opacity-40"
             >
               Prev
             </button>
-            <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-sm text-white">
+            <span className="rounded-full border border-foreground/10 bg-foreground/5 px-3 py-1.5 text-sm text-foreground">
               Page {currentPage}
             </span>
             <button
               type="button"
               onClick={() => setPage((current) => current + 1)}
               disabled={!hasMorePages}
-              className="rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-sm text-white disabled:opacity-40"
+              className="rounded-full border border-foreground/10 bg-foreground/5 px-3 py-1.5 text-sm text-foreground disabled:opacity-40"
             >
               Next
             </button>

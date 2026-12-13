@@ -376,30 +376,30 @@ export function AnalyticsReportingPage(): JSX.Element {
       <div className="grid gap-6 xl:grid-cols-2">
         <Card>
           <p className="text-sm uppercase tracking-[0.24em] text-mint/70">Referral performance</p>
-          <h3 className="mt-2 text-xl font-semibold text-white">Referral growth, commissions, and risk controls</h3>
+          <h3 className="mt-2 text-xl font-semibold text-foreground">Referral growth, commissions, and risk controls</h3>
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
-            <div className="rounded-xl border border-white/10 bg-white/5 p-3">
+            <div className="rounded-xl border border-foreground/10 bg-foreground/5 p-3">
               <p className="text-xs text-mist/70">Qualified referrals</p>
-              <p className="mt-1 text-xl font-semibold text-white">{formatNumber(report.referralPerformance.qualifiedReferrals)}</p>
+              <p className="mt-1 text-xl font-semibold text-foreground">{formatNumber(report.referralPerformance.qualifiedReferrals)}</p>
             </div>
-            <div className="rounded-xl border border-white/10 bg-white/5 p-3">
+            <div className="rounded-xl border border-foreground/10 bg-foreground/5 p-3">
               <p className="text-xs text-mist/70">Referral commissions</p>
-              <p className="mt-1 text-xl font-semibold text-white">{formatCurrency(report.referralPerformance.referralCommissions)}</p>
+              <p className="mt-1 text-xl font-semibold text-foreground">{formatCurrency(report.referralPerformance.referralCommissions)}</p>
             </div>
-            <div className="rounded-xl border border-white/10 bg-white/5 p-3">
+            <div className="rounded-xl border border-foreground/10 bg-foreground/5 p-3">
               <p className="text-xs text-mist/70">Active programs</p>
-              <p className="mt-1 text-xl font-semibold text-white">{formatNumber(report.referralPerformance.activePrograms)}</p>
+              <p className="mt-1 text-xl font-semibold text-foreground">{formatNumber(report.referralPerformance.activePrograms)}</p>
             </div>
-            <div className="rounded-xl border border-white/10 bg-white/5 p-3">
+            <div className="rounded-xl border border-foreground/10 bg-foreground/5 p-3">
               <p className="text-xs text-mist/70">Fraud flags</p>
-              <p className="mt-1 text-xl font-semibold text-white">{formatNumber(report.referralPerformance.fraudFlags)}</p>
+              <p className="mt-1 text-xl font-semibold text-foreground">{formatNumber(report.referralPerformance.fraudFlags)}</p>
             </div>
           </div>
           <div className="mt-4 space-y-2">
             {report.referralPerformance.referralsByDay.slice(-8).map((entry) => (
-              <div key={entry.label} className="flex items-center justify-between rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm">
+              <div key={entry.label} className="flex items-center justify-between rounded-lg border border-foreground/10 bg-foreground/5 px-3 py-2 text-sm">
                 <span className="text-mist/80">{entry.label}</span>
-                <span className="text-white">{formatNumber(entry.value)}</span>
+                <span className="text-foreground">{formatNumber(entry.value)}</span>
               </div>
             ))}
           </div>
@@ -407,15 +407,15 @@ export function AnalyticsReportingPage(): JSX.Element {
 
         <Card>
           <p className="text-sm uppercase tracking-[0.24em] text-mint/70">Referral backend</p>
-          <h3 className="mt-2 text-xl font-semibold text-white">Programs, leaderboard, and fraud signals</h3>
+          <h3 className="mt-2 text-xl font-semibold text-foreground">Programs, leaderboard, and fraud signals</h3>
           <div className="mt-4 grid gap-4 lg:grid-cols-2">
-            <div className="space-y-3 rounded-xl border border-white/10 bg-white/5 p-3">
+            <div className="space-y-3 rounded-xl border border-foreground/10 bg-foreground/5 p-3">
               <p className="text-xs uppercase tracking-[0.2em] text-mist/70">Programs by activity</p>
               {report.referralPerformance.programsByActivity.length ? (
                 report.referralPerformance.programsByActivity.map((program) => (
-                  <div key={program.programId} className="rounded-lg border border-white/10 bg-black/10 px-3 py-2 text-sm">
+                  <div key={program.programId} className="rounded-lg border border-foreground/10 bg-black/10 px-3 py-2 text-sm">
                     <div className="flex items-center justify-between gap-3">
-                      <span className="text-white">{program.programName}</span>
+                      <span className="text-foreground">{program.programName}</span>
                       <span className="text-mist/80">{program.status}</span>
                     </div>
                     <div className="mt-1 flex items-center justify-between text-xs text-mist/70">
@@ -429,13 +429,13 @@ export function AnalyticsReportingPage(): JSX.Element {
               )}
             </div>
 
-            <div className="space-y-3 rounded-xl border border-white/10 bg-white/5 p-3">
+            <div className="space-y-3 rounded-xl border border-foreground/10 bg-foreground/5 p-3">
               <p className="text-xs uppercase tracking-[0.2em] text-mist/70">Leaderboard</p>
               {report.referralPerformance.leaderboard.length ? (
                 report.referralPerformance.leaderboard.map((entry) => (
-                  <div key={`${entry.programId}-${entry.profileId}-${entry.periodKey}`} className="rounded-lg border border-white/10 bg-black/10 px-3 py-2 text-sm">
+                  <div key={`${entry.programId}-${entry.profileId}-${entry.periodKey}`} className="rounded-lg border border-foreground/10 bg-black/10 px-3 py-2 text-sm">
                     <div className="flex items-center justify-between gap-3">
-                      <span className="text-white">{entry.profileId}</span>
+                      <span className="text-foreground">{entry.profileId}</span>
                       <span className="text-mist/80">#{entry.rank ?? '-'}</span>
                     </div>
                     <div className="mt-1 flex items-center justify-between text-xs text-mist/70">
@@ -454,9 +454,9 @@ export function AnalyticsReportingPage(): JSX.Element {
             <p className="text-xs uppercase tracking-[0.2em] text-mist/70">Fraud signals</p>
             {report.referralPerformance.fraudSignals.length ? (
               report.referralPerformance.fraudSignals.map((signal) => (
-                <div key={`${signal.ruleKey}-${signal.severity}-${signal.status}`} className="flex items-center justify-between rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm">
+                <div key={`${signal.ruleKey}-${signal.severity}-${signal.status}`} className="flex items-center justify-between rounded-lg border border-foreground/10 bg-foreground/5 px-3 py-2 text-sm">
                   <span className="text-mist/80">{signal.ruleKey}</span>
-                  <span className="text-white">{formatNumber(signal.count)} {signal.severity} / {signal.status}</span>
+                  <span className="text-foreground">{formatNumber(signal.count)} {signal.severity} / {signal.status}</span>
                 </div>
               ))
             ) : (

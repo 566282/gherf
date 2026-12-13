@@ -34,7 +34,7 @@ export function CertificateVerificationPage(): JSX.Element {
               placeholder="VERIFY-..."
             />
           </label>
-          <button type="submit" className="inline-flex rounded-full bg-accent px-4 py-2 text-sm font-medium text-white transition hover:opacity-90">
+          <button type="submit" className="inline-flex rounded-full bg-accent px-4 py-2 text-sm font-medium text-foreground transition hover:opacity-90">
             Verify certificate
           </button>
         </form>

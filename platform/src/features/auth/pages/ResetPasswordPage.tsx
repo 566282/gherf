@@ -60,7 +60,7 @@ export function ResetPasswordPage(): JSX.Element {
     >
         <form onSubmit={handleSubmit} className="space-y-4" noValidate>
           <label className="grid gap-2" htmlFor="reset-password">
-            <span className="text-sm text-mist/70">New password</span>
+            <span className="text-sm text-muted">New password</span>
             <input
               id="reset-password"
               className="input-base"
@@ -77,7 +77,7 @@ export function ResetPasswordPage(): JSX.Element {
             {(touched.password || message) && fieldErrors.password ? <p id="reset-password-error" className="form-error">{fieldErrors.password}</p> : null}
           </label>
           <label className="grid gap-2" htmlFor="reset-password-confirm">
-            <span className="text-sm text-mist/70">Confirm password</span>
+            <span className="text-sm text-muted">Confirm password</span>
             <input
               id="reset-password-confirm"
               className="input-base"

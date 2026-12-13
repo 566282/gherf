@@ -906,9 +906,9 @@ export function UserTasksPage() {
   if (authLoading) {
     return (
       <div className="p-6">
-        <Card className="border border-white/10 bg-white/5 p-6">
+        <Card className="border border-foreground/10 bg-foreground/5 p-6">
           <p className="text-sm uppercase tracking-[0.24em] text-mint/70">Tasks</p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight text-white">Loading rewarded video sessions</h1>
+          <h1 className="mt-2 text-3xl font-semibold tracking-tight text-foreground">Loading rewarded video sessions</h1>
           <p className="mt-2 text-mist/80">Fetching your profile before wiring the rewarded video system.</p>
         </Card>
       </div>
@@ -918,9 +918,9 @@ export function UserTasksPage() {
   if (!user) {
     return (
       <div className="p-6">
-        <Card className="border border-white/10 bg-white/5 p-6">
+        <Card className="border border-foreground/10 bg-foreground/5 p-6">
           <p className="text-sm uppercase tracking-[0.24em] text-mint/70">Tasks</p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight text-white">Sign in to view rewarded videos</h1>
+          <h1 className="mt-2 text-3xl font-semibold tracking-tight text-foreground">Sign in to view rewarded videos</h1>
           <p className="mt-2 text-mist/80">The advanced rewarded video flow is available to authenticated users only.</p>
         </Card>
       </div>
@@ -929,19 +929,19 @@ export function UserTasksPage() {
 
   return (
     <div className="space-y-6 p-6">
-      <Card className="overflow-hidden border border-white/10 bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 p-0 shadow-2xl shadow-black/40">
-        <div className="grid gap-6 border-b border-white/10 bg-[radial-gradient(circle_at_top_right,_rgba(245,158,11,0.24),_transparent_36%),radial-gradient(circle_at_bottom_left,_rgba(16,185,129,0.18),_transparent_30%)] p-6 lg:grid-cols-[1.2fr_0.8fr] lg:p-8">
+      <Card className="overflow-hidden border border-foreground/10 bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 p-0 shadow-2xl shadow-black/40">
+        <div className="grid gap-6 border-b border-foreground/10 bg-[radial-gradient(circle_at_top_right,_rgba(245,158,11,0.24),_transparent_36%),radial-gradient(circle_at_bottom_left,_rgba(16,185,129,0.18),_transparent_30%)] p-6 lg:grid-cols-[1.2fr_0.8fr] lg:p-8">
           <div className="space-y-4">
             <p className="text-xs uppercase tracking-[0.34em] text-amber-200/80">Advanced rewarded video system</p>
-            <h1 className="text-4xl font-semibold tracking-tight text-white md:text-5xl">Embedded video rewards with verification, anti-cheat checks, and analytics</h1>
+            <h1 className="text-4xl font-semibold tracking-tight text-foreground md:text-5xl">Embedded video rewards with verification, anti-cheat checks, and analytics</h1>
             <p className="max-w-3xl text-sm leading-7 text-slate-300 md:text-base">
               This flow supports self-hosted video, YouTube, and Vimeo playback. It tracks watch percentage, heartbeats, focus loss, tab switching, reward frequency,
               and unique-view payout history in the browser so the full verification path is visible.
             </p>
             <div className="flex flex-wrap gap-3 text-sm text-slate-200">
-              <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1">Session tracking: {session.sessionId}</span>
-              <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1">Wallet balance: {formatCurrency(walletBalance)}</span>
-              <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1">Unique views: {history.length}</span>
+              <span className="rounded-full border border-foreground/10 bg-foreground/5 px-3 py-1">Session tracking: {session.sessionId}</span>
+              <span className="rounded-full border border-foreground/10 bg-foreground/5 px-3 py-1">Wallet balance: {formatCurrency(walletBalance)}</span>
+              <span className="rounded-full border border-foreground/10 bg-foreground/5 px-3 py-1">Unique views: {history.length}</span>
             </div>
             {claimDenialMessage ? <p className="rounded-2xl border border-amber-400/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-100">{claimDenialMessage}</p> : null}
             {syncError ? <p className="rounded-2xl border border-rose-400/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-100">{syncError}</p> : null}
@@ -949,65 +949,65 @@ export function UserTasksPage() {
           </div>
 
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
-            <div className="rounded-3xl border border-white/10 bg-white/5 p-4 backdrop-blur-sm">
+            <div className="rounded-3xl border border-foreground/10 bg-foreground/5 p-4 backdrop-blur-sm">
               <p className="text-sm uppercase tracking-[0.24em] text-emerald-200/80">Live analytics</p>
-              <p className="mt-3 text-3xl font-semibold text-white">{formatCompactNumber(analytics.completedViews)}</p>
+              <p className="mt-3 text-3xl font-semibold text-foreground">{formatCompactNumber(analytics.completedViews)}</p>
               <p className="mt-2 text-sm text-slate-300">Completed rewarded views</p>
             </div>
-            <div className="rounded-3xl border border-white/10 bg-white/5 p-4 backdrop-blur-sm">
+            <div className="rounded-3xl border border-foreground/10 bg-foreground/5 p-4 backdrop-blur-sm">
               <p className="text-sm uppercase tracking-[0.24em] text-sky-200/80">Risk signals</p>
-              <p className="mt-3 text-3xl font-semibold text-white">{analytics.suspiciousSessions}</p>
+              <p className="mt-3 text-3xl font-semibold text-foreground">{analytics.suspiciousSessions}</p>
               <p className="mt-2 text-sm text-slate-300">Flagged sessions and anti-cheat events</p>
             </div>
           </div>
         </div>
 
-        <div className="grid gap-3 border-b border-white/10 bg-white/[0.02] p-4 md:grid-cols-3">
-          <Link to="/app/wallet" className="rounded-2xl border border-white/10 bg-white/5 p-4 text-left transition hover:border-amber-300/50 hover:bg-amber-500/10">
+        <div className="grid gap-3 border-b border-foreground/10 bg-foreground/[0.02] p-4 md:grid-cols-3">
+          <Link to="/app/wallet" className="rounded-2xl border border-foreground/10 bg-foreground/5 p-4 text-left transition hover:border-amber-300/50 hover:bg-amber-500/10">
             <p className="text-xs uppercase tracking-[0.24em] text-amber-200/80">Wallet</p>
-            <p className="mt-2 text-lg font-semibold text-white">Review earnings</p>
+            <p className="mt-2 text-lg font-semibold text-foreground">Review earnings</p>
             <p className="mt-1 text-sm text-slate-300">Check your payout balance before you claim or transfer.</p>
           </Link>
-          <Link to="/app/profile" className="rounded-2xl border border-white/10 bg-white/5 p-4 text-left transition hover:border-emerald-300/50 hover:bg-emerald-500/10">
+          <Link to="/app/profile" className="rounded-2xl border border-foreground/10 bg-foreground/5 p-4 text-left transition hover:border-emerald-300/50 hover:bg-emerald-500/10">
             <p className="text-xs uppercase tracking-[0.24em] text-emerald-200/80">Profile</p>
-            <p className="mt-2 text-lg font-semibold text-white">Open account</p>
+            <p className="mt-2 text-lg font-semibold text-foreground">Open account</p>
             <p className="mt-1 text-sm text-slate-300">Review referrals, notifications, and security settings.</p>
           </Link>
-          <Link to="/app/gamification" className="rounded-2xl border border-white/10 bg-white/5 p-4 text-left transition hover:border-sky-300/50 hover:bg-sky-500/10">
+          <Link to="/app/gamification" className="rounded-2xl border border-foreground/10 bg-foreground/5 p-4 text-left transition hover:border-sky-300/50 hover:bg-sky-500/10">
             <p className="text-xs uppercase tracking-[0.24em] text-sky-200/80">Leaderboard</p>
-            <p className="mt-2 text-lg font-semibold text-white">View ranking</p>
+            <p className="mt-2 text-lg font-semibold text-foreground">View ranking</p>
             <p className="mt-1 text-sm text-slate-300">See the seasonal progression system and active modules.</p>
           </Link>
         </div>
 
-        <div className="grid gap-3 border-b border-white/10 bg-white/[0.02] p-4 lg:grid-cols-[1.1fr_0.9fr]">
-          <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
+        <div className="grid gap-3 border-b border-foreground/10 bg-foreground/[0.02] p-4 lg:grid-cols-[1.1fr_0.9fr]">
+          <div className="rounded-2xl border border-foreground/10 bg-foreground/5 p-4">
             <p className="text-xs uppercase tracking-[0.24em] text-sky-200/80">Session state</p>
-            <h2 className="mt-2 text-2xl font-semibold text-white">{selectedCampaign.title}</h2>
+            <h2 className="mt-2 text-2xl font-semibold text-foreground">{selectedCampaign.title}</h2>
             <p className="mt-2 text-sm text-slate-300">{session.claimMessage}</p>
             <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-              <div className="rounded-xl border border-white/10 bg-slate-950/60 p-3">
+              <div className="rounded-xl border border-foreground/10 bg-slate-950/60 p-3">
                 <p className="text-xs uppercase tracking-[0.2em] text-slate-400">Status</p>
-                <p className="mt-2 text-lg font-semibold text-white">{session.status}</p>
+                <p className="mt-2 text-lg font-semibold text-foreground">{session.status}</p>
               </div>
-              <div className="rounded-xl border border-white/10 bg-slate-950/60 p-3">
+              <div className="rounded-xl border border-foreground/10 bg-slate-950/60 p-3">
                 <p className="text-xs uppercase tracking-[0.2em] text-slate-400">Countdown</p>
-                <p className="mt-2 text-lg font-semibold text-white">{session.status === 'verified' ? `${rewardCountdown}s` : 'Locked'}</p>
+                <p className="mt-2 text-lg font-semibold text-foreground">{session.status === 'verified' ? `${rewardCountdown}s` : 'Locked'}</p>
               </div>
-              <div className="rounded-xl border border-white/10 bg-slate-950/60 p-3">
+              <div className="rounded-xl border border-foreground/10 bg-slate-950/60 p-3">
                 <p className="text-xs uppercase tracking-[0.2em] text-slate-400">Focus</p>
-                <p className="mt-2 text-lg font-semibold text-white">{pageVisible && windowFocused ? 'Active' : 'Inactive'}</p>
+                <p className="mt-2 text-lg font-semibold text-foreground">{pageVisible && windowFocused ? 'Active' : 'Inactive'}</p>
               </div>
-              <div className="rounded-xl border border-white/10 bg-slate-950/60 p-3">
+              <div className="rounded-xl border border-foreground/10 bg-slate-950/60 p-3">
                 <p className="text-xs uppercase tracking-[0.2em] text-slate-400">Claim</p>
-                <p className="mt-2 text-lg font-semibold text-white">{alreadyClaimed ? 'Done' : 'Pending'}</p>
+                <p className="mt-2 text-lg font-semibold text-foreground">{alreadyClaimed ? 'Done' : 'Pending'}</p>
               </div>
             </div>
           </div>
 
-          <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
+          <div className="rounded-2xl border border-foreground/10 bg-foreground/5 p-4">
             <p className="text-xs uppercase tracking-[0.24em] text-emerald-200/80">Quick actions</p>
-            <h2 className="mt-2 text-2xl font-semibold text-white">Resume the flow</h2>
+            <h2 className="mt-2 text-2xl font-semibold text-foreground">Resume the flow</h2>
             <p className="mt-2 text-sm text-slate-300">Use the primary session actions, or jump back to wallet and profile for follow-up work.</p>
             <div className="mt-4 flex flex-wrap gap-3">
               <button
@@ -1022,7 +1022,7 @@ export function UserTasksPage() {
                 type="button"
                 onClick={handlePauseSession}
                 disabled={session.status !== 'playing'}
-                className="rounded-full border border-white/10 bg-white/5 px-4 py-2.5 text-sm text-white transition hover:border-white/20 hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-40"
+                className="rounded-full border border-foreground/10 bg-foreground/5 px-4 py-2.5 text-sm text-foreground transition hover:border-foreground/20 hover:bg-foreground/10 disabled:cursor-not-allowed disabled:opacity-40"
               >
                 Pause
               </button>
@@ -1045,7 +1045,7 @@ export function UserTasksPage() {
               <button
                 type="button"
                 onClick={handleResetSession}
-                className="rounded-full border border-white/10 bg-white/5 px-4 py-2.5 text-sm text-slate-200 transition hover:border-white/20 hover:bg-white/10"
+                className="rounded-full border border-foreground/10 bg-foreground/5 px-4 py-2.5 text-sm text-slate-200 transition hover:border-foreground/20 hover:bg-foreground/10"
               >
                 Reset
               </button>
@@ -1058,45 +1058,45 @@ export function UserTasksPage() {
           </div>
         </div>
 
-        <div className="grid gap-3 border-b border-white/10 bg-white/[0.02] p-4 md:grid-cols-4">
-          <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
+        <div className="grid gap-3 border-b border-foreground/10 bg-foreground/[0.02] p-4 md:grid-cols-4">
+          <div className="rounded-2xl border border-foreground/10 bg-foreground/5 p-4">
             <p className="text-xs uppercase tracking-[0.24em] text-slate-400">Wallet payout</p>
-            <p className="mt-2 text-2xl font-semibold text-white">{formatCurrency(analytics.totalPayout)}</p>
+            <p className="mt-2 text-2xl font-semibold text-foreground">{formatCurrency(analytics.totalPayout)}</p>
             <p className="mt-1 text-sm text-slate-400">Issued across {analytics.completedViews} paid sessions</p>
           </div>
-          <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
+          <div className="rounded-2xl border border-foreground/10 bg-foreground/5 p-4">
             <p className="text-xs uppercase tracking-[0.24em] text-slate-400">Watch time</p>
-            <p className="mt-2 text-2xl font-semibold text-white">{formatDuration(analytics.totalWatchSeconds)}</p>
+            <p className="mt-2 text-2xl font-semibold text-foreground">{formatDuration(analytics.totalWatchSeconds)}</p>
             <p className="mt-1 text-sm text-slate-400">Tracked across all rewarded sessions</p>
           </div>
-          <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
+          <div className="rounded-2xl border border-foreground/10 bg-foreground/5 p-4">
             <p className="text-xs uppercase tracking-[0.24em] text-slate-400">Heartbeats</p>
-            <p className="mt-2 text-2xl font-semibold text-white">{analytics.totalHeartbeats}</p>
+            <p className="mt-2 text-2xl font-semibold text-foreground">{analytics.totalHeartbeats}</p>
             <p className="mt-1 text-sm text-slate-400">Verification beacons captured during playback</p>
           </div>
-          <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
+          <div className="rounded-2xl border border-foreground/10 bg-foreground/5 p-4">
             <p className="text-xs uppercase tracking-[0.24em] text-slate-400">Average completion</p>
-            <p className="mt-2 text-2xl font-semibold text-white">{analytics.averageCompletion}%</p>
+            <p className="mt-2 text-2xl font-semibold text-foreground">{analytics.averageCompletion}%</p>
             <p className="mt-1 text-sm text-slate-400">Measured across recorded video sessions</p>
           </div>
         </div>
       </Card>
 
       <div className="space-y-6">
-        <Card className="border border-white/10 bg-white/5 p-5">
+        <Card className="border border-foreground/10 bg-foreground/5 p-5">
             <p className="text-xs uppercase tracking-[0.24em] text-sky-200/80">Session controls</p>
-            <h2 className="mt-2 text-2xl font-semibold text-white">Reward timer and claim flow</h2>
+            <h2 className="mt-2 text-2xl font-semibold text-foreground">Reward timer and claim flow</h2>
             <p className="mt-2 text-sm text-slate-300">The timer starts only while the session is active, focused, and visible.</p>
 
             <div className="mt-5 grid gap-3 sm:grid-cols-2">
-              <div className="rounded-2xl border border-white/10 bg-slate-950/60 p-4">
+              <div className="rounded-2xl border border-foreground/10 bg-slate-950/60 p-4">
                 <p className="text-xs uppercase tracking-[0.2em] text-slate-400">Watch percentage</p>
-                <p className="mt-2 text-3xl font-semibold text-white">{session.completionPercent}%</p>
+                <p className="mt-2 text-3xl font-semibold text-foreground">{session.completionPercent}%</p>
                 <p className="mt-1 text-sm text-slate-400">{formatDuration(session.watchSeconds)} of {formatDuration(selectedCampaign.durationSeconds)}</p>
               </div>
-              <div className="rounded-2xl border border-white/10 bg-slate-950/60 p-4">
+              <div className="rounded-2xl border border-foreground/10 bg-slate-950/60 p-4">
                 <p className="text-xs uppercase tracking-[0.2em] text-slate-400">Reward timer</p>
-                <p className="mt-2 text-3xl font-semibold text-white">{session.status === 'verified' ? `${rewardCountdown}s` : 'Locked'}</p>
+                <p className="mt-2 text-3xl font-semibold text-foreground">{session.status === 'verified' ? `${rewardCountdown}s` : 'Locked'}</p>
                 <p className="mt-1 text-sm text-slate-400">Payout unlocks after verification passes</p>
               </div>
             </div>
@@ -1114,7 +1114,7 @@ export function UserTasksPage() {
                 type="button"
                 onClick={handlePauseSession}
                 disabled={session.status !== 'playing'}
-                className="rounded-full border border-white/10 bg-white/5 px-4 py-2.5 text-sm text-white transition hover:border-white/20 hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-40"
+                className="rounded-full border border-foreground/10 bg-foreground/5 px-4 py-2.5 text-sm text-foreground transition hover:border-foreground/20 hover:bg-foreground/10 disabled:cursor-not-allowed disabled:opacity-40"
               >
                 Pause
               </button>
@@ -1129,14 +1129,14 @@ export function UserTasksPage() {
               <button
                 type="button"
                 onClick={handleResetSession}
-                className="rounded-full border border-white/10 bg-white/5 px-4 py-2.5 text-sm text-slate-200 transition hover:border-white/20 hover:bg-white/10"
+                className="rounded-full border border-foreground/10 bg-foreground/5 px-4 py-2.5 text-sm text-slate-200 transition hover:border-foreground/20 hover:bg-foreground/10"
               >
                 Reset
               </button>
             </div>
 
-            <div className="mt-4 rounded-2xl border border-white/10 bg-black/20 p-4 text-sm text-slate-300">
-              <p className="font-medium text-white">Session status: {session.status}</p>
+            <div className="mt-4 rounded-2xl border border-foreground/10 bg-black/20 p-4 text-sm text-slate-300">
+              <p className="font-medium text-foreground">Session status: {session.status}</p>
               <p className="mt-2">{session.claimMessage}</p>
               <p className="mt-2 text-slate-400">Claim availability: {session.claimAvailableAt ? formatShortTime(session.claimAvailableAt) : 'Waiting for verification'}</p>
               <p className="mt-2 text-slate-400">Focus state: {pageVisible && windowFocused ? 'active' : 'inactive'}</p>
@@ -1144,20 +1144,20 @@ export function UserTasksPage() {
             </div>
 
             <div className="mt-4 flex flex-wrap items-center gap-3">
-              <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs text-slate-200">Today: {completedToday} completed view{completedToday === 1 ? '' : 's'}</span>
-              <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs text-slate-200">Frequency: every {selectedCampaign.frequencyMinutes} minutes</span>
-              <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs text-slate-200">Provider: {providerBadge}</span>
+              <span className="rounded-full border border-foreground/10 bg-foreground/5 px-3 py-1 text-xs text-slate-200">Today: {completedToday} completed view{completedToday === 1 ? '' : 's'}</span>
+              <span className="rounded-full border border-foreground/10 bg-foreground/5 px-3 py-1 text-xs text-slate-200">Frequency: every {selectedCampaign.frequencyMinutes} minutes</span>
+              <span className="rounded-full border border-foreground/10 bg-foreground/5 px-3 py-1 text-xs text-slate-200">Provider: {providerBadge}</span>
             </div>
         </Card>
 
-        <Card className="border border-white/10 bg-white/5 p-5">
+        <Card className="border border-foreground/10 bg-foreground/5 p-5">
           <div className="flex items-start justify-between gap-4">
             <div>
               <p className="text-xs uppercase tracking-[0.24em] text-amber-200/80">Campaign queue</p>
-              <h2 className="mt-2 text-2xl font-semibold text-white">Rewarded video inventory</h2>
+              <h2 className="mt-2 text-2xl font-semibold text-foreground">Rewarded video inventory</h2>
               <p className="mt-2 text-sm text-slate-300">Each provider is grouped in its own collapsed panel with a horizontal player and verification details.</p>
             </div>
-            <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs text-slate-200">{selectedCampaign.maxViewsPerDay} view/day cap</span>
+            <span className="rounded-full border border-foreground/10 bg-foreground/5 px-3 py-1 text-xs text-slate-200">{selectedCampaign.maxViewsPerDay} view/day cap</span>
           </div>
 
           <div className="mt-5 space-y-3">
@@ -1165,20 +1165,20 @@ export function UserTasksPage() {
               const campaigns = videoCampaigns.filter((campaign) => campaign.provider === panel.provider);
 
               return (
-                <details key={panel.provider} className="group rounded-3xl border border-white/10 bg-white/5" open={false}>
-                  <summary className="cursor-pointer list-none rounded-3xl px-4 py-4 transition hover:bg-white/10">
+                <details key={panel.provider} className="group rounded-3xl border border-foreground/10 bg-foreground/5" open={false}>
+                  <summary className="cursor-pointer list-none rounded-3xl px-4 py-4 transition hover:bg-foreground/10">
                     <div className="flex items-center justify-between gap-4">
                       <div>
                         <p className="text-xs uppercase tracking-[0.24em] text-slate-400">Provider panel</p>
-                        <h3 className="mt-2 text-lg font-semibold text-white">{panel.title}</h3>
+                        <h3 className="mt-2 text-lg font-semibold text-foreground">{panel.title}</h3>
                         <p className="mt-1 text-sm text-slate-300">{panel.description}</p>
                       </div>
-                      <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs text-slate-200 group-open:hidden">Collapsed</span>
+                      <span className="rounded-full border border-foreground/10 bg-foreground/5 px-3 py-1 text-xs text-slate-200 group-open:hidden">Collapsed</span>
                       <span className="hidden rounded-full border border-amber-300/40 bg-amber-500/10 px-3 py-1 text-xs text-amber-100 group-open:inline-flex">Expanded</span>
                     </div>
                   </summary>
 
-                  <div className="border-t border-white/10 px-4 pb-4 pt-3">
+                  <div className="border-t border-foreground/10 px-4 pb-4 pt-3">
                     <div className="space-y-4">
                       {campaigns.map((campaign) => {
                         const isSelected = campaign.id === selectedCampaign.id;
@@ -1188,13 +1188,13 @@ export function UserTasksPage() {
                           <div
                             key={campaign.id}
                             className={`rounded-3xl border p-4 transition ${
-                              isSelected ? 'border-amber-300/60 bg-amber-500/10 shadow-lg shadow-amber-500/10' : 'border-white/10 bg-slate-950/40'
+                              isSelected ? 'border-amber-300/60 bg-amber-500/10 shadow-lg shadow-amber-500/10' : 'border-foreground/10 bg-slate-950/40'
                             }`}
                           >
                             <div className="flex flex-wrap items-start justify-between gap-4">
                               <div>
                                 <p className="text-xs uppercase tracking-[0.24em] text-slate-400">{campaignLabel(campaign)}</p>
-                                <h4 className="mt-2 text-lg font-semibold text-white">{campaign.title}</h4>
+                                <h4 className="mt-2 text-lg font-semibold text-foreground">{campaign.title}</h4>
                                 <p className="mt-2 text-sm leading-6 text-slate-300">{campaign.description}</p>
                               </div>
                               <div className="flex flex-col items-end gap-2">
@@ -1207,7 +1207,7 @@ export function UserTasksPage() {
                                   className={`rounded-full px-3 py-1 text-xs font-medium transition ${
                                     isSelected
                                       ? 'border border-amber-300/40 bg-amber-500/10 text-amber-100'
-                                      : 'border border-white/10 bg-white/5 text-slate-100 hover:border-white/20 hover:bg-white/10'
+                                      : 'border border-foreground/10 bg-foreground/5 text-slate-100 hover:border-foreground/20 hover:bg-foreground/10'
                                   }`}
                                 >
                                   {isSelected ? 'Active campaign' : 'Use this campaign'}
@@ -1216,7 +1216,7 @@ export function UserTasksPage() {
                             </div>
 
                             <div className="mt-4 grid gap-4 xl:grid-cols-[1.2fr_0.8fr]">
-                              <div className="overflow-hidden rounded-2xl border border-white/10 bg-black">
+                              <div className="overflow-hidden rounded-2xl border border-foreground/10 bg-black">
                                 <div className="aspect-video w-full">
                                   {campaign.provider === 'self_hosted' ? (
                                     <video
@@ -1256,7 +1256,7 @@ export function UserTasksPage() {
                                     />
                                   )}
                                 </div>
-                                <div className="border-t border-white/10 bg-slate-950/80 p-3 text-sm text-slate-300">
+                                <div className="border-t border-foreground/10 bg-slate-950/80 p-3 text-sm text-slate-300">
                                   <div className="flex flex-wrap items-center justify-between gap-2">
                                     <span>{campaign.sourceLabel}</span>
                                     <span>{campaign.embedHint}</span>
@@ -1264,11 +1264,11 @@ export function UserTasksPage() {
                                 </div>
                               </div>
 
-                              <div className="space-y-3 rounded-2xl border border-white/10 bg-slate-950/60 p-4 text-sm text-slate-300">
-                                <div className="rounded-2xl border border-white/10 bg-white/5 p-3">
+                              <div className="space-y-3 rounded-2xl border border-foreground/10 bg-slate-950/60 p-4 text-sm text-slate-300">
+                                <div className="rounded-2xl border border-foreground/10 bg-foreground/5 p-3">
                                   {campaign.verificationLabel}
                                 </div>
-                                <div className="rounded-2xl border border-white/10 bg-white/5 p-3">
+                                <div className="rounded-2xl border border-foreground/10 bg-foreground/5 p-3">
                                   {campaign.antiCheatLabel}
                                 </div>
                                 <div className="grid gap-2 text-slate-200 sm:grid-cols-2">
@@ -1295,25 +1295,25 @@ export function UserTasksPage() {
           </div>
         </Card>
 
-        <Card className="border border-white/10 bg-white/5 p-5">
+        <Card className="border border-foreground/10 bg-foreground/5 p-5">
           <p className="text-xs uppercase tracking-[0.24em] text-amber-200/80">Audit trail</p>
-          <h2 className="mt-2 text-2xl font-semibold text-white">Reward analytics and session history</h2>
+          <h2 className="mt-2 text-2xl font-semibold text-foreground">Reward analytics and session history</h2>
           <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            <div className="rounded-2xl border border-white/10 bg-black/20 p-4">
+            <div className="rounded-2xl border border-foreground/10 bg-black/20 p-4">
               <p className="text-slate-400">Total payouts</p>
-              <p className="mt-2 text-2xl font-semibold text-white">{analytics.completedViews}</p>
+              <p className="mt-2 text-2xl font-semibold text-foreground">{analytics.completedViews}</p>
             </div>
-            <div className="rounded-2xl border border-white/10 bg-black/20 p-4">
+            <div className="rounded-2xl border border-foreground/10 bg-black/20 p-4">
               <p className="text-slate-400">Unique campaigns</p>
-              <p className="mt-2 text-2xl font-semibold text-white">{analytics.uniqueCampaignCount}</p>
+              <p className="mt-2 text-2xl font-semibold text-foreground">{analytics.uniqueCampaignCount}</p>
             </div>
-            <div className="rounded-2xl border border-white/10 bg-black/20 p-4">
+            <div className="rounded-2xl border border-foreground/10 bg-black/20 p-4">
               <p className="text-slate-400">Frequency lock</p>
-              <p className="mt-2 text-2xl font-semibold text-white">{frequencyLockRemaining ? formatDuration(frequencyLockRemaining) : 'Open'}</p>
+              <p className="mt-2 text-2xl font-semibold text-foreground">{frequencyLockRemaining ? formatDuration(frequencyLockRemaining) : 'Open'}</p>
             </div>
-            <div className="rounded-2xl border border-white/10 bg-black/20 p-4">
+            <div className="rounded-2xl border border-foreground/10 bg-black/20 p-4">
               <p className="text-slate-400">Today’s views</p>
-              <p className="mt-2 text-2xl font-semibold text-white">{activeCampaignViewsToday}</p>
+              <p className="mt-2 text-2xl font-semibold text-foreground">{activeCampaignViewsToday}</p>
             </div>
           </div>
 
@@ -1323,11 +1323,11 @@ export function UserTasksPage() {
                 const campaign = videoCampaigns.find((entry) => entry.id === record.campaignId);
 
                 return (
-                  <div key={record.sessionId} className="rounded-2xl border border-white/10 bg-slate-950/60 p-4">
+                  <div key={record.sessionId} className="rounded-2xl border border-foreground/10 bg-slate-950/60 p-4">
                     <div className="flex flex-wrap items-start justify-between gap-4">
                       <div>
                         <p className="text-xs uppercase tracking-[0.2em] text-slate-400">{campaign ? campaignLabel(campaign) : record.provider}</p>
-                        <h3 className="mt-1 text-lg font-semibold text-white">{campaign?.title ?? 'Reward session'}</h3>
+                        <h3 className="mt-1 text-lg font-semibold text-foreground">{campaign?.title ?? 'Reward session'}</h3>
                       </div>
                       <div className="text-right text-sm text-slate-300">
                         <p>{formatCurrency(record.payout)} payout</p>
@@ -1343,7 +1343,7 @@ export function UserTasksPage() {
                 );
               })
             ) : (
-              <div className="rounded-2xl border border-dashed border-white/10 bg-black/20 p-6 text-sm text-slate-300">
+              <div className="rounded-2xl border border-dashed border-foreground/10 bg-black/20 p-6 text-sm text-slate-300">
                 No rewarded video claims have been recorded yet. Start a session to generate a verifiable audit trail.
               </div>
             )}

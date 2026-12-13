@@ -41,7 +41,7 @@ export function ForgotPasswordPage(): JSX.Element {
     >
         <form onSubmit={handleReset} className="space-y-4" noValidate>
           <label className="grid gap-2" htmlFor="forgot-email">
-            <span className="text-sm text-mist/70">Email address</span>
+            <span className="text-sm text-muted">Email address</span>
             <input
               id="forgot-email"
               className="input-base"
@@ -68,7 +68,7 @@ export function ForgotPasswordPage(): JSX.Element {
             Resend verification email
           </Button>
         </form>
-        <p className="mt-4 text-sm text-mist/70"><Link to="/login" className="text-ember/90 transition hover:text-ember">Back to sign in</Link></p>
+        <p className="mt-4 text-sm text-muted"><Link to="/login" className="text-accent transition hover:text-accent">Back to sign in</Link></p>
     </AuthShell>
   );
 }

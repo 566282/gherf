@@ -130,7 +130,7 @@ export function UsersManagementPage(): JSX.Element {
   return (
     <div className="space-y-6 p-6">
       <Card>
-        <h1 className="text-3xl font-semibold tracking-tight text-white">Users management</h1>
+        <h1 className="text-3xl font-semibold tracking-tight text-foreground">Users management</h1>
         <p className="mt-2 text-mist/80">Suspend, ban, verify, edit, and rebalance user accounts from one place.</p>
         {usersError ? <p className="mt-3 rounded-lg border border-red-400/30 bg-red-500/10 px-3 py-2 text-sm text-red-100">{usersError}</p> : null}
         <div className="mt-4 grid gap-3 md:grid-cols-3">
@@ -147,7 +147,7 @@ export function UsersManagementPage(): JSX.Element {
       <Card>
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h2 className="text-2xl font-semibold text-white">Create managed user</h2>
+            <h2 className="text-2xl font-semibold text-foreground">Create managed user</h2>
             <p className="mt-2 text-sm text-mist/70">Provision a new Supabase Auth account and assign the profile role and membership tier in one step.</p>
           </div>
         </div>
@@ -219,7 +219,7 @@ export function UsersManagementPage(): JSX.Element {
           <div className="md:col-span-2 flex flex-wrap items-center gap-3">
             <button
               type="submit"
-              className="rounded-xl bg-ember px-4 py-2 font-medium text-ink shadow-[0_10px_30px_rgba(201,130,78,0.2)] disabled:cursor-not-allowed disabled:opacity-60"
+              className="rounded-xl bg-ember px-4 py-2 font-medium text-accent-foreground shadow-[0_10px_30px_rgba(201,130,78,0.2)] disabled:cursor-not-allowed disabled:opacity-60"
               disabled={isCreatingUser}
             >
               {isCreatingUser ? 'Creating user...' : 'Create user'}
@@ -233,7 +233,7 @@ export function UsersManagementPage(): JSX.Element {
         <Card>
           <div className="overflow-auto">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-white/10 text-mist/70">
+              <thead className="border-b border-foreground/10 text-mist/70">
                 <tr>
                   <th className="py-3 pr-4">User</th>
                   <th className="py-3 pr-4">Role</th>
@@ -244,9 +244,9 @@ export function UsersManagementPage(): JSX.Element {
               </thead>
               <tbody>
                 {users.map((user) => (
-                  <tr key={user.id} className="border-b border-white/5 text-mist/90">
+                  <tr key={user.id} className="border-b border-foreground/5 text-mist/90">
                     <td className="py-4 pr-4">
-                      <button className="text-left text-white transition hover:text-ember" onClick={() => setSelectedUserId(user.id)}>
+                      <button className="text-left text-foreground transition hover:text-ember" onClick={() => setSelectedUserId(user.id)}>
                         <div className="font-medium">{user.fullName ?? 'Unnamed user'}</div>
                         <div className="text-xs text-mist/60">{user.email}</div>
                       </button>
@@ -256,17 +256,17 @@ export function UsersManagementPage(): JSX.Element {
                     <td className="py-4 pr-4">{formatCurrency(user.walletBalance)}</td>
                     <td className="py-4 pr-4">
                       <div className="flex flex-wrap gap-2">
-                        <button type="button" className="rounded-lg border border-white/10 px-3 py-1 hover:bg-white/5" onClick={() => setSelectedUserId(user.id)}>View</button>
-                        <button type="button" className="rounded-lg border border-white/10 px-3 py-1 hover:bg-white/5" onClick={() => void handleAction(() => verifyUser(user.id))}>Verify</button>
+                        <button type="button" className="rounded-lg border border-foreground/10 px-3 py-1 hover:bg-foreground/5" onClick={() => setSelectedUserId(user.id)}>View</button>
+                        <button type="button" className="rounded-lg border border-foreground/10 px-3 py-1 hover:bg-foreground/5" onClick={() => void handleAction(() => verifyUser(user.id))}>Verify</button>
                         {user.status === 'suspended' ? (
-                          <button type="button" className="rounded-lg border border-white/10 px-3 py-1 hover:bg-white/5" onClick={() => void handleAction(() => unsuspendUser(user.id))}>Unsuspend</button>
+                          <button type="button" className="rounded-lg border border-foreground/10 px-3 py-1 hover:bg-foreground/5" onClick={() => void handleAction(() => unsuspendUser(user.id))}>Unsuspend</button>
                         ) : (
-                          <button type="button" className="rounded-lg border border-white/10 px-3 py-1 hover:bg-white/5" onClick={() => void handleAction(() => suspendUser(user.id, reason || 'Temporary moderation action'))}>Suspend</button>
+                          <button type="button" className="rounded-lg border border-foreground/10 px-3 py-1 hover:bg-foreground/5" onClick={() => void handleAction(() => suspendUser(user.id, reason || 'Temporary moderation action'))}>Suspend</button>
                         )}
                         {user.status === 'banned' ? (
-                          <button type="button" className="rounded-lg border border-white/10 px-3 py-1 text-mist/80 hover:bg-white/5" onClick={() => void handleAction(() => unbanUser(user.id))}>Unban</button>
+                          <button type="button" className="rounded-lg border border-foreground/10 px-3 py-1 text-mist/80 hover:bg-foreground/5" onClick={() => void handleAction(() => unbanUser(user.id))}>Unban</button>
                         ) : (
-                          <button type="button" className="rounded-lg border border-white/10 px-3 py-1 text-mist/80 hover:bg-white/5" onClick={() => void handleAction(() => banUser(user.id, reason || 'Policy violation'))}>Ban</button>
+                          <button type="button" className="rounded-lg border border-foreground/10 px-3 py-1 text-mist/80 hover:bg-foreground/5" onClick={() => void handleAction(() => banUser(user.id, reason || 'Policy violation'))}>Ban</button>
                         )}
                       </div>
                     </td>
@@ -278,11 +278,11 @@ export function UsersManagementPage(): JSX.Element {
         </Card>
 
         <Card>
-          <h2 className="text-2xl font-semibold text-white">Selected user</h2>
+          <h2 className="text-2xl font-semibold text-foreground">Selected user</h2>
           {selectedUser ? (
             <div className="mt-4 space-y-4 text-sm text-mist/80">
               <div className="space-y-1">
-                <p className="text-lg font-medium text-white">{selectedUser.fullName ?? 'Unnamed user'}</p>
+                <p className="text-lg font-medium text-foreground">{selectedUser.fullName ?? 'Unnamed user'}</p>
                 <p>{selectedUser.email}</p>
                 <p>{selectedUser.referralCode}</p>
               </div>
@@ -309,7 +309,7 @@ export function UsersManagementPage(): JSX.Element {
                 </select>
                 <p className="text-xs text-mist/60">Tier 0 is the free membership level. Starter members and above can withdraw funds.</p>
               </label>
-              <div className="space-y-2 rounded-xl border border-white/10 bg-white/5 p-4">
+              <div className="space-y-2 rounded-xl border border-foreground/10 bg-foreground/5 p-4">
                 <p>Wallet: {formatCurrency(selectedUser.walletBalance)}</p>
                 <p>Rewards: {formatCurrency(selectedUser.rewardBalance)}</p>
                 <p>Reputation: {selectedUser.reputationScore}</p>
@@ -319,16 +319,16 @@ export function UsersManagementPage(): JSX.Element {
                 <p>Verification: {selectedUser.isEmailVerified ? 'Verified' : 'Pending'}</p>
               </div>
               <div className="flex flex-wrap gap-2">
-                <button type="button" className="rounded-xl bg-ember px-4 py-2 font-medium text-ink shadow-[0_10px_30px_rgba(201,130,78,0.2)]" onClick={() => void handleAction(() => updateProfile(selectedUser.id, { fullName: displayName, twoFactorEnabled: selectedUser.twoFactorEnabled }))}>
+                <button type="button" className="rounded-xl bg-ember px-4 py-2 font-medium text-accent-foreground shadow-[0_10px_30px_rgba(201,130,78,0.2)]" onClick={() => void handleAction(() => updateProfile(selectedUser.id, { fullName: displayName, twoFactorEnabled: selectedUser.twoFactorEnabled }))}>
                   Save profile
                 </button>
-                <button type="button" className="rounded-xl border border-white/10 px-4 py-2 hover:bg-white/5" onClick={() => void handleAction(() => updateMemberPlan(selectedUser.id, Number(memberPlanTier)))}>
+                <button type="button" className="rounded-xl border border-foreground/10 px-4 py-2 hover:bg-foreground/5" onClick={() => void handleAction(() => updateMemberPlan(selectedUser.id, Number(memberPlanTier)))}>
                   Update plan
                 </button>
-                <button type="button" className="rounded-xl border border-white/10 px-4 py-2 hover:bg-white/5" onClick={() => void handleAction(() => adjustWalletBalance(selectedUser.id, Number(adjustment), reason || 'Manual balance adjustment'))}>
+                <button type="button" className="rounded-xl border border-foreground/10 px-4 py-2 hover:bg-foreground/5" onClick={() => void handleAction(() => adjustWalletBalance(selectedUser.id, Number(adjustment), reason || 'Manual balance adjustment'))}>
                   Adjust balance
                 </button>
-                <button type="button" className="rounded-xl border border-white/10 px-4 py-2 hover:bg-white/5" onClick={() => selectedUser.email ? void handleAction(() => resetUserPassword(selectedUser.email)) : undefined}>
+                <button type="button" className="rounded-xl border border-foreground/10 px-4 py-2 hover:bg-foreground/5" onClick={() => selectedUser.email ? void handleAction(() => resetUserPassword(selectedUser.email)) : undefined}>
                   Reset password
                 </button>
               </div>
