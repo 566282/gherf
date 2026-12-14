@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
-import { Skeleton } from '@/components/ui/Skeleton';
-import { Badge } from '@/components/ui/DesignSystem';
+import { LoadingState } from '@/components/ui/DesignSystem';
 import {
   buildDefaultCommunicationConfig,
   communicationChannels,
@@ -143,7 +142,7 @@ export function CommunicationSystemPage(): JSX.Element {
 
   const handleSaveConfig = async () => {
     setIsSaving(true);
-    setStatusMessage(null);
+    setStatusMessage('');
 
     try {
       await updateCommunicationConfig(config);
@@ -227,31 +226,7 @@ export function CommunicationSystemPage(): JSX.Element {
 
   return (
     <div className="page-transition space-y-6">
-      {isLoading ? (
-        <>
-          <Card className="space-y-4">
-            <Skeleton className="h-4 w-40" />
-            <Skeleton className="h-10 w-3/5" />
-            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-              <Skeleton className="h-24" />
-              <Skeleton className="h-24" />
-              <Skeleton className="h-24" />
-              <Skeleton className="h-24" />
-              <Skeleton className="h-24" />
-              <Skeleton className="h-24" />
-            </div>
-          </Card>
-          <div className="grid gap-6 xl:grid-cols-[1.04fr_0.96fr]">
-            <Skeleton className="h-[42rem]" />
-            <Skeleton className="h-[42rem]" />
-          </div>
-          <div className="grid gap-6 xl:grid-cols-3">
-            <Skeleton className="h-[18rem]" />
-            <Skeleton className="h-[18rem]" />
-            <Skeleton className="h-[18rem]" />
-          </div>
-        </>
-      ) : null}
+      {isLoading ? <LoadingState label="Loading communication system..." /> : null}
       <Card className="relative overflow-hidden border border-border bg-[radial-gradient(circle_at_top_left,hsl(var(--color-success)/0.16),transparent_34%),linear-gradient(135deg,hsl(var(--color-surface))_0%,hsl(var(--color-surface-elevated))_100%)]">
         <div className="absolute inset-0 bg-[linear-gradient(120deg,transparent,hsl(var(--color-foreground)/0.03),transparent)]" />
         <div className="relative flex flex-col gap-6 xl:flex-row xl:items-end xl:justify-between">

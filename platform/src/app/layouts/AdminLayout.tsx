@@ -2,10 +2,50 @@ import { Outlet } from 'react-router-dom';
 import { AdminNavigation } from '@/components/ui/AdminNavigation';
 import { AdminSidebar } from '@/components/ui/AdminSidebar';
 import { useEffect, useState } from 'react';
+import { supabase } from '@/services/supabase/client';
+import { usePermissions } from '@/hooks/useAuth';
 
 export function AdminLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [badges, setBadges] = useState<Record<string, number>>({});
+  const permissions = usePermissions();
+
+  useEffect(() => {
+    let cancelled = false;
+    if (!permissions.isAdmin) {
+      return;
+    }
+
+    const loadCounts = async () => {
+      try {
+        const results = await Promise.all([
+          supabase.from('withdrawal_requests').select('id', { count: 'exact', head: true }).in('status', ['pending', 'pending_compliance', 'held', 'held_compliance']),
+          supabase.from('support_tickets').select('id', { count: 'exact', head: true }).in('status', ['open', 'waiting_on_you']),
+          supabase.from('business_onboarding_requests').select('id', { count: 'exact', head: true }).in('status', ['submitted', 'in_review']),
+          supabase.from('compliance_appeals').select('id', { count: 'exact', head: true }).in('state', ['submitted', 'fee_pending', 'in_review']),
+          supabase.from('compliance_suspension_notices').select('id', { count: 'exact', head: true }).eq('notice_state', 'active'),
+        ]);
+        if (cancelled) return;
+        if (results.some((result) => result.error)) return;
+        setBadges({
+          'Withdrawal Approval': results[0].count ?? 0,
+          'Support Tickets': results[1].count ?? 0,
+          'Business Verification': results[2].count ?? 0,
+          'Appeals Management': results[3].count ?? 0,
+          'Suspension Cases': results[4].count ?? 0,
+        });
+      } catch {
+        // ignore; badges stay empty
+      }
+    };
+    void loadCounts();
+    const interval = window.setInterval(() => void loadCounts(), 60000);
+    return () => {
+      cancelled = true;
+      window.clearInterval(interval);
+    };
+  }, [permissions.isAdmin]);
 
   // The drawer exists only below lg. Close it at the breakpoint so no scroll lock or focus trap remains.
   useEffect(() => {
@@ -75,6 +115,7 @@ export function AdminLayout() {
         onToggle={() => setSidebarOpen((current) => !current)}
         mobileOpen={drawerOpen}
         onClose={() => setDrawerOpen(false)}
+        badges={badges}
       />
       {drawerOpen ? (
         <button

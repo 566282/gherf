@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
+import { EmptyState, LoadingState } from '@/components/ui/DesignSystem';
 import { listLearningProviders, upsertLearningProvider } from '@/services/api/classroom';
 
 export function ClassroomProvidersPage(): JSX.Element {
@@ -54,7 +55,8 @@ export function ClassroomProvidersPage(): JSX.Element {
       </Card>
 
       <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-        {isLoading ? <p className="text-sm text-muted">Loading providers...</p> : null}
+        {isLoading ? <LoadingState label="Loading providers..." /> : null}
+        {!isLoading && providers.length === 0 ? <EmptyState title="No providers yet." description="Add a provider above to get started." /> : null}
         {providers.map((provider) => (
           <Card key={provider.id} className="space-y-2 p-4">
             <p className="text-xs uppercase tracking-[0.2em] text-muted">{provider.status}</p>

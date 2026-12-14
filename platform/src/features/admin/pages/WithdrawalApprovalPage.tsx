@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { ErrorState } from '@/components/ui/DesignSystem';
 import { useAuth } from '@/hooks/useAuth';
 import {
   adminResolveWithdrawalAction,
@@ -186,14 +187,7 @@ export function WithdrawalApprovalPage(): JSX.Element {
   };
 
   if (error) {
-    return (
-      <Card className="border border-border bg-surface-elevated p-6">
-        <p className="text-sm uppercase tracking-[0.24em] text-accent/70">Withdrawal operations</p>
-        <h1 className="mt-2 text-3xl font-semibold text-foreground">Unable to load withdrawal queue</h1>
-        <p className="mt-2 text-sm text-muted">The withdrawal operations dashboard could not load from Supabase.</p>
-        <Button className="mt-4" onClick={() => void refetch()}>Retry</Button>
-      </Card>
-    );
+    return <ErrorState title="Unable to load withdrawal queue" message="The withdrawal operations dashboard could not load from Supabase." onRetry={() => void refetch()} />;
   }
 
   if (isLoading || !data) {

@@ -46,7 +46,7 @@ export function TelemetryDebugPanel(): JSX.Element | null {
   }, [records]);
 
   return (
-    <aside className="fixed bottom-4 right-4 z-50 w-[22rem] max-w-[calc(100vw-2rem)] rounded-2xl border border-foreground/15 bg-ink/95 p-3 text-xs text-mist shadow-2xl backdrop-blur">
+    <aside className="fixed bottom-4 right-4 z-50 w-[22rem] max-w-[calc(100vw-2rem)] rounded-2xl border border-foreground/15 bg-background/95 p-3 text-xs text-mist shadow-2xl backdrop-blur">
       <div className="flex items-center justify-between gap-3">
         <div>
           <p className="text-[11px] uppercase tracking-[0.22em] text-success/80">Telemetry</p>
@@ -57,7 +57,7 @@ export function TelemetryDebugPanel(): JSX.Element | null {
           onClick={() => setExpanded((current) => !current)}
           aria-expanded={expanded}
           aria-controls="telemetry-debug-panel"
-          className="rounded-full border border-foreground/20 px-3 py-1 text-[11px] text-mist transition hover:border-mint/40 hover:text-success"
+          className="rounded-full border border-foreground/20 px-3 py-1 text-[11px] text-mist transition hover:border-success/40 hover:text-success"
         >
           {expanded ? 'Hide panel' : 'Show panel'}
         </button>
@@ -69,7 +69,7 @@ export function TelemetryDebugPanel(): JSX.Element | null {
           <button
             type="button"
             onClick={() => setRecords([])}
-            className="rounded-full border border-foreground/20 px-2 py-0.5 text-[10px] text-mist transition hover:border-mint/40 hover:text-success"
+            className="rounded-full border border-foreground/20 px-2 py-0.5 text-[10px] text-mist transition hover:border-success/40 hover:text-success"
           >
             Clear
           </button>

@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useParams } from 'react-router-dom';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
+import { ErrorState, LoadingState } from '@/components/ui/DesignSystem';
 import { useAuth } from '@/app/providers/AuthProvider';
 import { enrollInCourse, getLearningCourse } from '@/services/api/classroom';
 
@@ -31,15 +32,20 @@ export function CourseDetailPage(): JSX.Element {
   });
 
   if (isLoading) {
-    return <p className="text-sm text-muted">Loading course...</p>;
+    return <LoadingState label="Loading course..." />;
   }
 
   if (error || !course) {
     return (
-      <Card className="p-6">
-        <h1 className="text-lg font-semibold text-foreground">Course not found</h1>
-        <p className="mt-2 text-sm text-muted">This classroom course is unavailable or outside your cohort.</p>
-      </Card>
+      <ErrorState
+        title="Course not found"
+        message="This classroom course is unavailable or outside your cohort."
+        action={
+          <Link to="/app/classroom" className="rounded-xl border border-border bg-surface px-4 py-2 text-sm text-foreground transition hover:border-accent/40 hover:text-accent">
+            Back to classroom
+          </Link>
+        }
+      />
     );
   }
 

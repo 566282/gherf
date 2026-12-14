@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
+import { EmptyState } from '@/components/ui/DesignSystem';
 import { listAnalyticsReport, type AnalyticsReport, type CategoryMetric, type TimeSeriesPoint } from '@/services/api/analytics';
 import { exportAnalyticsReport, type AnalyticsDatasetKey, type ExportFormat } from '@/services/export/reportExport';
 import { supabase } from '@/services/supabase/client';
@@ -21,6 +22,7 @@ const exportScopes: Array<{ label: string; value: AnalyticsDatasetKey }> = [
   { label: 'Campaign performance', value: 'campaignPerformance' },
   { label: 'Reward distribution', value: 'rewardDistribution' },
   { label: 'Withdrawal statistics', value: 'withdrawalStatistics' },
+  { label: 'Wallet transactions', value: 'walletTransactions' },
   { label: 'Referral performance', value: 'referralPerformance' },
   { label: 'Geographic statistics', value: 'geographicStatistics' },
   { label: 'Device statistics', value: 'deviceStatistics' },
@@ -36,6 +38,7 @@ const enterpriseAnalyticsCoverage = [
   'Retention',
   'Active users',
   'Referral statistics',
+  'Wallet transaction flow',
   'Top campaigns',
   'Top countries',
   'Device analytics',
@@ -50,6 +53,7 @@ const dataSourceLabels = [
   'Supabase rewards',
   'Supabase referrals',
   'Supabase withdrawals',
+  'Supabase wallet transactions',
   'Supabase submissions',
 ];
 
@@ -113,7 +117,7 @@ function CategoryList({ title, items }: { title: string; items: CategoryMetric[]
             </div>
           ))
         ) : (
-          <p className="text-sm text-muted">No data available.</p>
+          <EmptyState title="No data available." description="Analytics will appear once the report loads." />
         )}
       </div>
     </Card>
@@ -369,6 +373,41 @@ export function AnalyticsReportingPage(): JSX.Element {
           <div className="mt-5 grid gap-4 sm:grid-cols-2">
             <CategoryList title="By status" items={report.withdrawalStatistics.byStatus} />
             <CategoryList title="By method" items={report.withdrawalStatistics.byMethod} />
+          </div>
+        </Card>
+      </div>
+
+      <div className="grid gap-6 xl:grid-cols-2">
+        <MiniSeriesChart
+          title="Wallet transactions"
+          subtitle="Daily wallet transaction count"
+          series={report.walletTransactions.byDay}
+          chartVar="--chart-2"
+        />
+
+        <Card>
+          <p className="text-sm uppercase tracking-[0.24em] text-accent/70">Wallet transaction flow</p>
+          <h3 className="mt-2 text-xl font-semibold text-foreground">Credits, debits, and net movement</h3>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            <div className="rounded-xl border border-border bg-surface-elevated p-3">
+              <p className="text-xs text-muted">Transactions</p>
+              <p className="mt-1 text-xl font-semibold text-foreground">{formatNumber(report.walletTransactions.totalTransactions)}</p>
+            </div>
+            <div className="rounded-xl border border-border bg-surface-elevated p-3">
+              <p className="text-xs text-muted">Credits</p>
+              <p className="mt-1 text-xl font-semibold text-success">{formatCurrency(report.walletTransactions.credits)}</p>
+            </div>
+            <div className="rounded-xl border border-border bg-surface-elevated p-3">
+              <p className="text-xs text-muted">Debits</p>
+              <p className="mt-1 text-xl font-semibold text-warning">{formatCurrency(report.walletTransactions.debits)}</p>
+            </div>
+            <div className="rounded-xl border border-border bg-surface-elevated p-3">
+              <p className="text-xs text-muted">Net flow</p>
+              <p className="mt-1 text-xl font-semibold text-foreground">{formatCurrency(report.walletTransactions.netFlow)}</p>
+            </div>
+          </div>
+          <div className="mt-5">
+            <CategoryList title="By transaction type" items={report.walletTransactions.byType} />
           </div>
         </Card>
       </div>

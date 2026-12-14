@@ -3,6 +3,9 @@ import { defaultCustomizationConfig, mergeCustomizationConfig } from '@/lib/cust
 import type { EnterpriseModuleActivityItem, EnterpriseModuleRecord } from '@/features/admin/data/enterpriseModules';
 import type { AdminConsoleConfig, AdminFeatureConfig, AdminThemeConfig, ThemeFont, ThemeMode, ThemePalette } from '@/types';
 
+// Pages import these console types from this module.
+export type { AdminConsoleConfig, AdminFeatureConfig, AdminThemeConfig, ThemeFont, ThemeMode, ThemePalette } from '@/types';
+
 type SettingRow = {
   key: string;
   value: unknown;

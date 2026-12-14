@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
+import { EmptyState, LoadingState } from '@/components/ui/DesignSystem';
 import { useAuth } from '@/app/providers/AuthProvider';
 import {
   listFiatPaymentIntents,
@@ -535,7 +536,7 @@ export function UserOrdersPage(): JSX.Element {
                 </div>
               </div>
             ))}
-            {!pendingInvoices.length ? <p className="text-sm text-muted">No unpaid membership fee invoices found.</p> : null}
+            {!pendingInvoices.length ? <EmptyState title="No unpaid invoices." description="All membership fee invoices are settled." /> : null}
           </div>
         </Card>
       </div>
@@ -684,7 +685,7 @@ export function UserOrdersPage(): JSX.Element {
                   <p className="font-medium text-foreground">Approved P2P merchant payment accounts</p>
                   <p className="mt-1">Pay to any active admin-approved account below, then click I have paid.</p>
                   {isLoadingAccountsByOrderId[order.id] ? (
-                    <p className="mt-2">Loading approved merchant accounts...</p>
+                    <LoadingState label="Loading approved merchant accounts..." />
                   ) : null}
                   {!isLoadingAccountsByOrderId[order.id] && paymentAccountsByOrderId[order.id]?.length ? (
                     <div className="mt-3 space-y-2">
@@ -706,7 +707,7 @@ export function UserOrdersPage(): JSX.Element {
                 </div>
               </div>
             ))}
-            {!orders.length ? <p className="text-sm text-muted">No P2P orders created yet.</p> : null}
+            {!orders.length ? <EmptyState title="No P2P orders yet." description="Create a payment intent to start a P2P order." /> : null}
           </div>
         </Card>
 
@@ -729,7 +730,7 @@ export function UserOrdersPage(): JSX.Element {
                 </div>
               </div>
             ))}
-            {!intents.length ? <p>No fiat payment intents recorded yet.</p> : null}
+            {!intents.length ? <EmptyState title="No fiat intents yet." description="Fiat payment intents will appear here." /> : null}
           </div>
         </Card>
       </div>

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Card } from '@/components/ui/Card';
+import { ErrorState } from '@/components/ui/DesignSystem';
 import { deleteCampaign, listCampaigns } from '@/services/api/campaigns';
 import { listAnalyticsReport, type AnalyticsReport } from '@/services/api/analytics';
 
@@ -39,6 +40,7 @@ export function AdManagementPage(): JSX.Element {
   const [isLoading, setIsLoading] = useState(true);
   const [isInventoryCollapsed, setIsInventoryCollapsed] = useState(false);
   const [deletingCampaignId, setDeletingCampaignId] = useState<string | null>(null);
+  const [loadFailed, setLoadFailed] = useState(false);
 
   const reloadData = () => {
     let active = true;
@@ -60,11 +62,13 @@ export function AdManagementPage(): JSX.Element {
 
         setCampaigns(mappedCampaigns);
         setReport(nextReport);
+        setLoadFailed(false);
       })
       .catch(() => {
         if (!active) return;
         setCampaigns([]);
         setReport(null);
+        setLoadFailed(true);
       })
       .finally(() => {
         if (active) {
@@ -117,7 +121,7 @@ export function AdManagementPage(): JSX.Element {
 
   return (
     <>
-      <div className="px-6 pt-6">
+      <div>
         <Card className="border border-accent/30 bg-[linear-gradient(120deg,hsl(var(--chart-1)/0.14),hsl(var(--color-surface-elevated)))]">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
             <div className="space-y-2">
@@ -159,6 +163,15 @@ export function AdManagementPage(): JSX.Element {
             </div>
           </div>
         </Card>
+
+        {loadFailed ? (
+          <ErrorState
+            message="Unable to load live ad operations data."
+            onRetry={() => {
+              reloadData();
+            }}
+          />
+        ) : null}
 
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
           {summary.map((item) => (

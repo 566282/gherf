@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
+import { EmptyState, ErrorState, LoadingState } from '@/components/ui/DesignSystem';
 import { useAuth } from '@/app/providers/AuthProvider';
 import { getLearningCourse, listLearningCategories, listLearningCourses, listLearningHomeFeed, listLearningProviders } from '@/services/api/classroom';
 
@@ -70,11 +71,7 @@ export function ClassroomHomePage(): JSX.Element {
         <p className="text-sm text-muted">Progress is tracked from validated telemetry and anti-cheat checks before reward release.</p>
       </header>
 
-      {feedError ? (
-        <Card className="p-4">
-          <p className="text-sm text-danger">Unable to load classroom feed.</p>
-        </Card>
-      ) : null}
+      {feedError ? <ErrorState message="Unable to load the classroom feed." /> : null}
 
       <section className="grid gap-4 lg:grid-cols-3">
         <Card className="p-4">
@@ -221,7 +218,7 @@ export function ClassroomHomePage(): JSX.Element {
 
       <section className="space-y-3">
         <h2 className="text-xl font-semibold text-foreground">Continue learning</h2>
-        {loadingFeed ? <p className="text-sm text-muted">Loading feed...</p> : null}
+        {loadingFeed ? <LoadingState label="Loading your classroom feed..." /> : null}
         {feed?.continueLearning.length ? (
           <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
             {feed.continueLearning.map((enrollment) => (
@@ -234,15 +231,16 @@ export function ClassroomHomePage(): JSX.Element {
               </Card>
             ))}
           </div>
-        ) : (
-          <Card className="p-4">
-            <p className="text-sm text-muted">No active enrollments yet. Start with a recommended course.</p>
-          </Card>
+        ) : loadingFeed ? null : (
+          <EmptyState title="No active enrollments yet." description="Start with a recommended course below." />
         )}
       </section>
 
       <section className="space-y-3">
         <h2 className="text-xl font-semibold text-foreground">Recommended courses</h2>
+        {!loadingFeed && !(feed?.recommended ?? []).length ? (
+          <EmptyState title="No recommended courses." description="Pick an institution and subject above to see courses." />
+        ) : null}
         <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
           {(feed?.recommended ?? []).map((course) => (
             <Card key={course.id} className="space-y-2 p-4">

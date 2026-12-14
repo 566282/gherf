@@ -98,11 +98,11 @@ function AnimatedCounter({ value, className }: { value: number; className?: stri
 
 function ConfettiBurst(): JSX.Element {
   const pieces = [
-    ['left-[12%]', 'bg-ember', '[--confetti-x:-26px]'],
+    ['left-[12%]', 'bg-accent', '[--confetti-x:-26px]'],
     ['left-[22%]', 'bg-success', '[--confetti-x:16px]'],
     ['left-[34%]', 'bg-warning', '[--confetti-x:-20px]'],
     ['left-[46%]', 'bg-info', '[--confetti-x:24px]'],
-    ['left-[58%]', 'bg-ember', '[--confetti-x:-14px]'],
+    ['left-[58%]', 'bg-accent', '[--confetti-x:-14px]'],
     ['left-[70%]', 'bg-success', '[--confetti-x:22px]'],
     ['left-[82%]', 'bg-warning', '[--confetti-x:-18px]'],
   ] as const;
@@ -462,15 +462,15 @@ export function GamificationPage() {
         {promoMessage ? <p className="text-sm text-amber-200">{promoMessage}</p> : null}
       </Card>
 
-      <Card className="relative overflow-hidden border border-foreground/10 bg-[linear-gradient(135deg,rgba(12,16,22,0.98),rgba(19,24,32,0.96))] interactive-card">
+      <Card className="relative overflow-hidden border border-foreground/10 bg-[radial-gradient(circle_at_top_left,hsl(var(--chart-1)/0.16),transparent_36%),linear-gradient(135deg,hsl(var(--color-surface))_0%,hsl(var(--color-surface-elevated))_100%)] interactive-card">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,140,61,0.12),transparent_32%)]" />
         <div className="absolute inset-0 bg-[linear-gradient(120deg,transparent,rgba(255,255,255,0.025),transparent)]" />
         {showConfetti ? <ConfettiBurst /> : null}
         <div className="relative flex flex-col gap-6 xl:flex-row xl:items-end xl:justify-between">
           <div className="max-w-3xl space-y-4">
             <p className="text-sm uppercase tracking-[0.35em] text-accent/80">Gamification hub</p>
-            <h1 className="text-4xl font-bold text-[hsl(210_40%_96%)] md:text-5xl">Daily login, streaks, XP, and rewards</h1>
-            <p className="text-base text-[hsl(210_40%_96%/0.8)]">
+            <h1 className="text-4xl font-bold text-foreground md:text-5xl">Daily login, streaks, XP, and rewards</h1>
+            <p className="text-base text-muted">
               {config.seasonName} is tuned around {config.seasonTheme.toLowerCase()}. Claim bonuses, climb levels, unlock achievements,
               and use your spins before the reset window.
             </p>
@@ -478,20 +478,20 @@ export function GamificationPage() {
 
           <div className="grid gap-3 sm:grid-cols-2 xl:w-[28rem] xl:grid-cols-2">
             <div className="rounded-2xl border border-foreground/10 bg-foreground/[0.04] p-4 shadow-soft">
-              <p className="text-sm text-[hsl(210_40%_96%/0.6)]">Current level</p>
-              <p className="mt-2 text-3xl font-bold text-[hsl(210_40%_96%)]"><AnimatedCounter value={currentLevel} /></p>
+              <p className="text-sm text-muted">Current level</p>
+              <p className="mt-2 text-3xl font-bold text-foreground"><AnimatedCounter value={currentLevel} /></p>
             </div>
             <div className="rounded-2xl border border-foreground/10 bg-foreground/[0.04] p-4 shadow-soft">
-              <p className="text-sm text-[hsl(210_40%_96%/0.6)]">XP to next level</p>
-              <p className="mt-2 text-3xl font-bold text-[hsl(210_40%_96%)]"><AnimatedCounter value={config.xpPerLevel - xpIntoLevel} /></p>
+              <p className="text-sm text-muted">XP to next level</p>
+              <p className="mt-2 text-3xl font-bold text-foreground"><AnimatedCounter value={config.xpPerLevel - xpIntoLevel} /></p>
             </div>
             <div className="rounded-2xl border border-foreground/10 bg-foreground/[0.04] p-4 shadow-soft">
-              <p className="text-sm text-[hsl(210_40%_96%/0.6)]">Streak</p>
-              <p className="mt-2 text-3xl font-bold text-[hsl(210_40%_96%)]"><AnimatedCounter value={state.streak} /> days</p>
+              <p className="text-sm text-muted">Streak</p>
+              <p className="mt-2 text-3xl font-bold text-foreground"><AnimatedCounter value={state.streak} /> days</p>
             </div>
             <div className="rounded-2xl border border-foreground/10 bg-foreground/[0.04] p-4 shadow-soft">
-              <p className="text-sm text-[hsl(210_40%_96%/0.6)]">Daily spins</p>
-              <p className="mt-2 text-3xl font-bold text-[hsl(210_40%_96%)]"><AnimatedCounter value={state.spinTokens} /></p>
+              <p className="text-sm text-muted">Daily spins</p>
+              <p className="mt-2 text-3xl font-bold text-foreground"><AnimatedCounter value={state.spinTokens} /></p>
             </div>
           </div>
         </div>
@@ -601,7 +601,7 @@ export function GamificationPage() {
                     </span>
                   </div>
                   <div className="mt-4 h-2 rounded-full bg-foreground/10">
-                    <div className="h-2 rounded-full bg-mint transition-all duration-500" style={{ width: `${progressValue(quest.progress, quest.target)}%` }} />
+                    <div className="h-2 rounded-full bg-success transition-all duration-500" style={{ width: `${progressValue(quest.progress, quest.target)}%` }} />
                   </div>
                   <div className="mt-4 flex items-center justify-between gap-3 text-sm text-mist/70">
                     <span>Reward: {quest.reward}</span>
@@ -632,7 +632,7 @@ export function GamificationPage() {
                     </span>
                   </div>
                   <div className="mt-4 h-2 rounded-full bg-foreground/10">
-                    <div className="h-2 rounded-full bg-ember transition-all duration-500" style={{ width: `${progressValue(achievement.progress, achievement.target)}%` }} />
+                    <div className="h-2 rounded-full bg-accent transition-all duration-500" style={{ width: `${progressValue(achievement.progress, achievement.target)}%` }} />
                   </div>
                   <div className="mt-4 flex items-center justify-between gap-3 text-sm text-mist/70">
                     <span>{achievement.progress}/{achievement.target}</span>
@@ -733,7 +733,7 @@ export function GamificationPage() {
                         <p className="font-medium text-foreground">{module.title}</p>
                         <p className="mt-1 text-sm text-mist/70">{module.description}</p>
                       </div>
-                      <span className={`rounded-full px-3 py-1 text-xs uppercase tracking-[0.18em] ${moduleConfig?.enabled ? 'border border-mint/40 bg-mint/10 text-success' : 'border border-foreground/10 bg-foreground/5 text-mist/60'}`}>
+                      <span className={`rounded-full px-3 py-1 text-xs uppercase tracking-[0.18em] ${moduleConfig?.enabled ? 'border border-success/40 bg-success/10 text-success' : 'border border-foreground/10 bg-foreground/5 text-mist/60'}`}>
                         {moduleConfig?.enabled ? 'On' : 'Off'}
                       </span>
                     </div>

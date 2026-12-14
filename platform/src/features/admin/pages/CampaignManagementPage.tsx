@@ -2,6 +2,7 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Card } from '@/components/ui/Card';
+import { EmptyState, LoadingState } from '@/components/ui/DesignSystem';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { Button } from '@/components/ui/Button';
 import { useAuth } from '@/app/providers/AuthProvider';
@@ -37,7 +38,7 @@ function formatDate(value: string) {
 }
 
 function statusStyle(status: string) {
-  if (status === 'active') return 'badge bg-mint/20 text-success';
+  if (status === 'active') return 'badge bg-success/20 text-success';
   if (status === 'paused') return 'badge bg-amber-500/20 text-amber-300';
   if (status === 'scheduled') return 'badge bg-sky-500/20 text-sky-300';
   if (status === 'completed') return 'badge bg-emerald-500/20 text-emerald-300';
@@ -208,7 +209,7 @@ export function CampaignManagementPage() {
             <button
               key={option.value}
               onClick={() => navigate(`${campaignBasePath}/campaigns/new?type=${option.value}`)}
-              className="rounded-2xl border border-foreground/10 bg-foreground/5 p-4 text-left transition hover:border-ember/50 hover:bg-ember/5"
+              className="rounded-2xl border border-foreground/10 bg-foreground/5 p-4 text-left transition hover:border-accent/50 hover:bg-accent/5"
             >
               <p className="text-lg font-semibold text-foreground">{option.label}</p>
               <p className="mt-2 text-sm text-mist">{option.description}</p>
@@ -225,7 +226,7 @@ export function CampaignManagementPage() {
           </div>
           <div className="max-h-72 space-y-3 overflow-auto rounded-2xl border border-foreground/10 bg-foreground/5 p-3">
             {availableCampaignTypes.map((type) => (
-              <div key={type.value} className="rounded-xl border border-foreground/10 bg-ink/40 p-3">
+              <div key={type.value} className="rounded-xl border border-foreground/10 bg-background/40 p-3">
                 <p className="font-semibold text-foreground">{type.label}</p>
                 <p className="text-xs uppercase tracking-[0.16em] text-mist/60">{type.value}</p>
                 <p className="mt-1 text-sm text-mist">{type.description}</p>
@@ -287,7 +288,7 @@ export function CampaignManagementPage() {
           </div>
           <div className="max-h-72 space-y-3 overflow-auto rounded-2xl border border-foreground/10 bg-foreground/5 p-3">
             {campaignCategories.map((category) => (
-              <div key={category.id} className="rounded-xl border border-foreground/10 bg-ink/40 p-3">
+              <div key={category.id} className="rounded-xl border border-foreground/10 bg-background/40 p-3">
                 <p className="font-semibold text-foreground">{category.name}</p>
                 <p className="text-xs uppercase tracking-[0.16em] text-mist/60">{category.slug}</p>
                 <p className="mt-1 text-sm text-mist">{category.description ?? 'No description yet.'}</p>
@@ -345,15 +346,17 @@ export function CampaignManagementPage() {
         </div>
 
         {!isInventoryCollapsed && isLoading ? (
-          <p className="text-mist">Loading campaigns...</p>
+          <LoadingState label="Loading campaigns..." />
         ) : !isInventoryCollapsed && activeInventoryCampaigns.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-foreground/10 bg-foreground/5 p-8 text-center">
-            <p className="text-lg font-semibold text-foreground">No campaigns yet</p>
-            <p className="mt-2 text-sm text-mist">Create the first campaign and define its dynamic engine config.</p>
-            <Button className="mt-4" onClick={() => navigate(`${campaignBasePath}/campaigns/new?type=${firstCampaignType}`)}>
-              Create campaign
-            </Button>
-          </div>
+          <EmptyState
+            title="No campaigns yet"
+            description="Create the first campaign and define its dynamic engine config."
+            action={
+              <Button onClick={() => navigate(`${campaignBasePath}/campaigns/new?type=${firstCampaignType}`)}>
+                Create campaign
+              </Button>
+            }
+          />
         ) : !isInventoryCollapsed ? (
           <div className="overflow-x-auto">
             <table className="min-w-full divide-y divide-foreground/10">
@@ -449,9 +452,9 @@ export function CampaignManagementPage() {
         </div>
 
         {!isTrashCollapsed && isLoading ? (
-          <p className="text-mist">Loading trash folder...</p>
+          <LoadingState label="Loading trash folder..." />
         ) : !isTrashCollapsed && trashedCampaigns.length === 0 ? (
-          <p className="rounded-2xl border border-dashed border-foreground/10 bg-foreground/5 p-6 text-sm text-mist">Trash folder is empty.</p>
+          <EmptyState title="Trash folder is empty." description="Archived campaigns will appear here." />
         ) : !isTrashCollapsed ? (
           <div className="overflow-x-auto">
             <table className="min-w-full divide-y divide-foreground/10">

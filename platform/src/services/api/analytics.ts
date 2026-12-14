@@ -1,4 +1,5 @@
 import { supabase } from '@/services/supabase/client';
+import { walletTransactionDirection } from '@/services/api/wallet';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -143,6 +144,15 @@ export interface WithdrawalStats {
   byMethod: CategoryMetric[];
 }
 
+export interface WalletTransactionStats {
+  totalTransactions: number;
+  credits: number;
+  debits: number;
+  netFlow: number;
+  byType: CategoryMetric[];
+  byDay: TimeSeriesPoint[];
+}
+
 export interface ReferralProgramMetric {
   programId: string;
   programName: string;
@@ -200,6 +210,7 @@ export interface AnalyticsReport {
   campaignPerformance: CampaignPerformanceMetric[];
   rewardDistribution: CategoryMetric[];
   withdrawalStatistics: WithdrawalStats;
+  walletTransactions: WalletTransactionStats;
   referralPerformance: ReferralPerformance;
   geographicStatistics: CategoryMetric[];
   deviceStatistics: CategoryMetric[];
@@ -533,6 +544,35 @@ export async function listAnalyticsReport(rangeDays: RangeOption = 30, input?: {
     byMethod: countByLabel(withdrawalsInWindow.map((withdrawal) => withdrawal.method || 'Unknown')),
   };
 
+  const walletTransactionsInWindow = walletTransactions.filter((row) => inWindow(row.created_at, sinceTime));
+  let walletCredits = 0;
+  let walletDebits = 0;
+
+  for (const row of walletTransactionsInWindow) {
+    const amountValue = Math.abs(toNumber(row.amount));
+
+    if (walletTransactionDirection(String(row.transaction_type ?? ''), toNumber(row.amount)) === 'debit') {
+      walletDebits += amountValue;
+    } else {
+      walletCredits += amountValue;
+    }
+  }
+
+  const walletTransactionsByDay = walletTransactionsInWindow.reduce<Record<string, number>>((accumulator, row) => {
+    const key = isoDay(row.created_at);
+    accumulator[key] = (accumulator[key] ?? 0) + 1;
+    return accumulator;
+  }, {});
+
+  const walletTransactionStats: WalletTransactionStats = {
+    totalTransactions: walletTransactionsInWindow.length,
+    credits: walletCredits,
+    debits: walletDebits,
+    netFlow: walletCredits - walletDebits,
+    byType: countByLabel(walletTransactionsInWindow.map((row) => String(row.transaction_type ?? 'unknown'))),
+    byDay: toSeries(dateLabels, walletTransactionsByDay),
+  };
+
   const activeReferralPrograms = referralPrograms.filter((program) => program.status === 'active');
   const referralAttributionsInWindow = referralAttributions.filter((attribution) => inWindow(attribution.created_at, sinceTime));
   const qualifiedAttributionsInWindow = referralAttributionsInWindow.filter((attribution) => attribution.qualification_status === 'qualified');
@@ -640,6 +680,7 @@ export async function listAnalyticsReport(rangeDays: RangeOption = 30, input?: {
     campaignPerformance,
     rewardDistribution,
     withdrawalStatistics: withdrawalStats,
+    walletTransactions: walletTransactionStats,
     referralPerformance: {
       referredUsers: referralAttributionsInWindow.length,
       qualifiedReferrals: qualifiedAttributionsInWindow.length,

@@ -98,16 +98,16 @@ export function NotificationHistoryPage(): JSX.Element {
 
   return (
     <div className="space-y-6">
-      <Card className="bg-[linear-gradient(135deg,rgba(12,16,22,0.98),rgba(19,24,32,0.96))]">
+      <Card className="bg-[radial-gradient(circle_at_top_left,hsl(var(--chart-1)/0.16),transparent_36%),linear-gradient(135deg,hsl(var(--color-surface))_0%,hsl(var(--color-surface-elevated))_100%)]">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <p className="text-sm uppercase tracking-[0.24em] text-success">Inbox</p>
             <h1 className="mt-2 text-3xl font-bold text-foreground">Notification history</h1>
-            <p className="mt-2 max-w-2xl text-mist/80">
+            <p className="mt-2 max-w-2xl text-muted">
               Review withdrawal notices, approval updates, wallet events, and other account messages from the app.
             </p>
           </div>
-          <div className="grid grid-cols-3 gap-3 text-center text-sm text-mist/80">
+          <div className="grid grid-cols-3 gap-3 text-center text-sm text-muted">
             <div className="rounded-2xl border border-foreground/10 bg-foreground/[0.04] p-4">
               <p className="text-xs uppercase tracking-[0.2em] text-success/70">Total</p>
               <p className="mt-2 text-2xl font-semibold text-foreground">{stats.total}</p>
@@ -145,7 +145,7 @@ export function NotificationHistoryPage(): JSX.Element {
                 setFilter('unread');
                 setPage(1);
               }}
-              className="rounded-full border border-foreground/10 bg-foreground/5 px-4 py-2 text-sm text-foreground transition hover:border-mint/30 hover:bg-mint/10"
+              className="rounded-full border border-foreground/10 bg-foreground/5 px-4 py-2 text-sm text-foreground transition hover:border-success/30 hover:bg-success/10"
             >
               Unread only
             </button>
@@ -157,12 +157,12 @@ export function NotificationHistoryPage(): JSX.Element {
                 setFilter(option);
                 setPage(1);
               }}
-              className={option === filter ? 'rounded-full bg-ember px-4 py-2 text-sm font-medium text-accent-foreground' : 'rounded-full border border-foreground/10 bg-foreground/5 px-4 py-2 text-sm text-foreground'}
+              className={option === filter ? 'rounded-full bg-accent px-4 py-2 text-sm font-medium text-accent-foreground' : 'rounded-full border border-foreground/10 bg-foreground/5 px-4 py-2 text-sm text-foreground'}
             >
               {option.charAt(0).toUpperCase() + option.slice(1)}
             </button>
           ))}
-          <Link to={profilePath} className="rounded-full border border-foreground/10 bg-foreground/5 px-4 py-2 text-sm text-foreground transition hover:border-mint/30 hover:bg-mint/10">
+          <Link to={profilePath} className="rounded-full border border-foreground/10 bg-foreground/5 px-4 py-2 text-sm text-foreground transition hover:border-success/30 hover:bg-success/10">
             Back to profile
           </Link>
           </div>
@@ -172,7 +172,7 @@ export function NotificationHistoryPage(): JSX.Element {
           <button
             type="button"
             onClick={() => void handleMarkPageAsRead()}
-            className="rounded-full border border-foreground/10 bg-foreground/5 px-4 py-2 text-sm text-foreground transition hover:border-mint/30 hover:bg-mint/10"
+            className="rounded-full border border-foreground/10 bg-foreground/5 px-4 py-2 text-sm text-foreground transition hover:border-success/30 hover:bg-success/10"
           >
             Mark page as read
           </button>
@@ -180,7 +180,7 @@ export function NotificationHistoryPage(): JSX.Element {
 
         <div className="mt-6 space-y-3">
           {pageItems.length ? pageItems.map((item) => (
-            <article key={item.id} className={`rounded-2xl border p-4 ${item.isRead ? 'border-foreground/10 bg-foreground/[0.04]' : 'border-mint/30 bg-mint/5'}`}>
+            <article key={item.id} className={`rounded-2xl border p-4 ${item.isRead ? 'border-foreground/10 bg-foreground/[0.04]' : 'border-success/30 bg-success/5'}`}>
               <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
                 <div>
                   <p className="text-lg font-semibold text-foreground">{item.title}</p>
@@ -193,7 +193,7 @@ export function NotificationHistoryPage(): JSX.Element {
                     <button
                       type="button"
                       onClick={() => void handleMarkAsRead(item.id)}
-                      className="rounded-full border border-foreground/10 bg-foreground/5 px-3 py-1 text-[11px] font-medium text-foreground transition hover:border-mint/30 hover:bg-mint/10"
+                      className="rounded-full border border-foreground/10 bg-foreground/5 px-3 py-1 text-[11px] font-medium text-foreground transition hover:border-success/30 hover:bg-success/10"
                     >
                       Mark as read
                     </button>

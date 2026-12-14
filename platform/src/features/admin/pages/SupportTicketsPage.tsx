@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
+import { EmptyState, LoadingState } from '@/components/ui/DesignSystem';
 import { useAuth } from '@/app/providers/AuthProvider';
 import { enterpriseModuleConfigs } from '@/features/admin/data/enterpriseModules';
 import { listSupportTickets, updateSupportTicketStatus } from '@/services/api/support';
@@ -94,7 +95,7 @@ export function SupportTicketsPage(): JSX.Element {
           <table className="w-full min-w-[760px] text-left text-sm"><thead><tr className="border-b border-border text-xs uppercase tracking-[0.16em] text-muted"><th className="px-3 py-3">Ticket</th><th className="px-3 py-3">Priority</th><th className="px-3 py-3">Updated</th><th className="px-3 py-3">Status</th><th className="px-3 py-3">Save</th></tr></thead><tbody>
             {filteredTickets.map((ticket) => <tr key={ticket.id} className="border-b border-border/70"><td className="px-3 py-4"><p className="font-medium text-foreground">{ticket.subject}</p><p className="mt-1 text-xs text-muted">{ticket.category} · {ticket.userId}</p></td><td className="px-3 py-4 capitalize text-muted">{ticket.priority}</td><td className="px-3 py-4 text-muted">{formatDate(ticket.updatedAt)}</td><td className="px-3 py-4"><select className="input-base min-w-40" value={ticket.status} disabled={savingId === ticket.id} onChange={(event) => void changeStatus(ticket, event.target.value as SupportTicketStatus)}>{supportTicketStatuses.map((status) => <option key={status} value={status}>{status.replace('_', ' ')}</option>)}</select></td><td className="px-3 py-4 text-xs text-muted">{savingId === ticket.id ? 'Saving...' : 'Auto-saves'}</td></tr>)}
           </tbody></table>
-          {!filteredTickets.length && <p className="p-8 text-center text-sm text-muted">{isLoading ? 'Loading tickets...' : 'No tickets match the current filters.'}</p>}
+          {!filteredTickets.length ? (isLoading ? <LoadingState label="Loading tickets..." /> : <EmptyState title="No tickets match." description="Try different filters or refresh the queue." />) : null}
         </div>
       </Card>
     </div>

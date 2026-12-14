@@ -608,7 +608,7 @@ export function NotificationCenterPage(): JSX.Element {
                     setQueueStatus(option);
                     setQueuePage(1);
                   }}
-                  className={option === queueStatus ? 'rounded-full bg-ember px-4 py-2 text-sm font-medium text-accent-foreground' : 'rounded-full border border-border bg-surface px-4 py-2 text-sm text-foreground'}
+                  className={option === queueStatus ? 'rounded-full bg-accent px-4 py-2 text-sm font-medium text-accent-foreground' : 'rounded-full border border-border bg-surface px-4 py-2 text-sm text-foreground'}
                 >
                   {option.charAt(0).toUpperCase() + option.slice(1)}
                 </button>

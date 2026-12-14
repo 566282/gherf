@@ -10,6 +10,7 @@ import {
   resolvePromotionalWheelSegmentId,
   shouldShowPromotionalPopup,
 } from '@/services/api/promotionalRewards';
+import type { PromotionalSpinSettings } from '@/services/api/promotionalRewards';
 
 describe('promotional reward popup policy', () => {
   beforeEach(() => {
@@ -18,25 +19,24 @@ describe('promotional reward popup policy', () => {
   });
 
   it('shows for eligible guest surface when enabled', () => {
-    const settings = {
+    const settings: PromotionalSpinSettings = {
       ...defaultPromotionalSpinSettings,
       enabled: true,
       enabledStages: ['internal', 'beta', 'production'],
       rolloutStage: 'beta' as const,
-      triggerSurfaces: ['home', 'signup'],
+      triggerSurfaces: ['home'],
       showOncePerGuest: false,
       cooldownMinutes: 30,
     };
 
     expect(shouldShowPromotionalPopup(settings, 'home')).toBe(true);
-    expect(shouldShowPromotionalPopup(settings, 'signup')).toBe(true);
     expect(shouldShowPromotionalPopup(settings, 'membership-plans')).toBe(false);
   });
 
   it('respects show-once and cooldown policy', () => {
     vi.setSystemTime(new Date('2026-08-04T08:00:00.000Z'));
 
-    const settings = {
+    const settings: PromotionalSpinSettings = {
       ...defaultPromotionalSpinSettings,
       enabled: true,
       enabledStages: ['internal'],

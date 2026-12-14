@@ -417,6 +417,8 @@ function mergeCommunicationConfig(value: unknown): CommunicationConfig {
     return fallback;
   }
 
+  const templates = isRecord(value.templates) ? value.templates : {};
+
   return {
     timezone: typeof value.timezone === 'string' && value.timezone.trim() ? value.timezone : fallback.timezone,
     quietHoursStart:
@@ -432,7 +434,7 @@ function mergeCommunicationConfig(value: unknown): CommunicationConfig {
         ? value.liveAnnouncementsEnabled
         : fallback.liveAnnouncementsEnabled,
     templates: Object.fromEntries(
-      communicationTemplateKeys.map((key) => [key, mergeTemplate(key, value.templates?.[key])]),
+      communicationTemplateKeys.map((key) => [key, mergeTemplate(key, templates[key])]),
     ) as Record<CommunicationTemplateKey, CommunicationTemplate>,
   };
 }
@@ -506,7 +508,7 @@ export async function sendUserNotification(userId: string, payload: Notification
     type: payload.type ?? 'info',
     channel: payload.channel ?? 'in_app',
     category: payload.category ?? 'transactional',
-    template_key: payload.templateKey ?? null,
+    template_key: payload.templateKey,
     is_promotional: false,
     metadata: payload.metadata ?? {},
   };
@@ -528,7 +530,7 @@ export async function enqueueUserNotification(userId: string, payload: Notificat
       type: payload.type ?? 'info',
       channel: payload.channel ?? 'in_app',
       category: payload.category ?? 'transactional',
-      template_key: payload.templateKey ?? null,
+      template_key: payload.templateKey,
       status: 'queued',
       scheduled_for: payload.deliverAt ?? null,
       metadata: payload.metadata ?? {},
@@ -601,7 +603,7 @@ export async function listCommunicationTemplates(): Promise<CommunicationTemplat
   return (data as CommunicationTemplateRow[])
     .filter((row) => isTemplateKey(row.key))
     .map((row) => ({
-    key: row.key,
+    key: row.key as CommunicationTemplateKey,
     name: row.name,
     description: row.description,
     channels: toChannelArray(row.channels),
@@ -809,10 +811,10 @@ export async function sendPromotionalNotification(input: {
   body: string;
   channels: CommunicationChannel[];
 }): Promise<number> {
-  const effectiveChannels = input.channels.length ? input.channels : ['in_app'];
+  const effectiveChannels: CommunicationChannel[] = input.channels.length ? input.channels : ['in_app'];
 
   const rows: NotificationInsert[] = input.recipientIds.flatMap((userId) =>
-    effectiveChannels.map((channel) => ({
+    effectiveChannels.map((channel): NotificationInsert => ({
       user_id: userId,
       title: input.title,
       message: input.body,

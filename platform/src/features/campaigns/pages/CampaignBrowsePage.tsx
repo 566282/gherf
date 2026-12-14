@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Badge, EmptyState } from '@/components/ui/DesignSystem';
+import { Badge, EmptyState, ErrorState, LoadingState } from '@/components/ui/DesignSystem';
 import { Card } from '@/components/ui/Card';
 import { listPublicCampaigns } from '@/services/api/campaigns';
 
@@ -64,9 +64,7 @@ export function CampaignBrowsePage() {
       </Card>
 
       {isLoading ? (
-        <Card className="border border-border bg-surface/80">
-          <p className="text-muted">Loading campaigns...</p>
-        </Card>
+        <LoadingState label="Loading campaigns..." />
       ) : filteredCampaigns.length ? (
         <div className="grid gap-4 lg:grid-cols-3">
           {filteredCampaigns.map((campaign) => (
@@ -96,9 +94,7 @@ export function CampaignBrowsePage() {
       )}
 
       {error ? (
-        <Card className="border border-border bg-surface/80">
-          <p className="text-sm text-muted">Unable to refresh campaigns from Supabase right now.</p>
-        </Card>
+        <ErrorState message="Unable to refresh campaigns from Supabase right now." />
       ) : null}
     </div>
   );

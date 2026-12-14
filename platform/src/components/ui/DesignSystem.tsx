@@ -386,3 +386,32 @@ export const CampaignCard = MetricCard;
 export const TaskCard = MetricCard;
 export const ReferralCard = MetricCard;
 export const AnalyticsCard = MetricCard;
+export function LoadingState({ label = 'Loading…', className }: { label?: string; className?: string }): JSX.Element {
+  return (
+    <div className={clsx('flex flex-col items-center justify-center gap-3 py-12 text-center', className)} role="status" aria-live="polite">
+      <div className="h-8 w-8 animate-spin rounded-full border-2 border-border border-t-accent" />
+      <p className="text-sm text-muted">{label}</p>
+    </div>
+  );
+}
+
+export function ErrorState({ title = 'Something went wrong', message, onRetry, action, className }: { title?: string; message: string; onRetry?: () => void; action?: ReactNode; className?: string }): JSX.Element {
+  return (
+    <div className={clsx('flex flex-col items-center justify-center gap-2 py-12 text-center', className)} role="alert">
+      <p className="text-base font-medium text-error">{title}</p>
+      <p className="max-w-md text-sm text-muted">{message}</p>
+      <div className="mt-2 flex flex-wrap items-center justify-center gap-2">
+        {onRetry ? (
+          <button
+            type="button"
+            onClick={onRetry}
+            className="rounded-xl border border-border bg-surface px-4 py-2 text-sm text-foreground transition hover:border-accent/40 hover:text-accent"
+          >
+            Try again
+          </button>
+        ) : null}
+        {action}
+      </div>
+    </div>
+  );
+}

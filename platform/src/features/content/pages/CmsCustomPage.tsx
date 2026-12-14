@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Card } from '@/components/ui/Card';
+import { LoadingState } from '@/components/ui/DesignSystem';
 import { Badge } from '@/components/ui/DesignSystem';
 import { buildDefaultCmsConfig, listCmsConfig, type CmsConfig } from '@/services/api/cms';
 import type { CmsCustomPageBlock, CmsPricingTableBlock } from '@/types';
@@ -64,8 +65,7 @@ export function CmsCustomPage(): JSX.Element {
         <div className="mx-auto flex max-w-4xl flex-col gap-6 px-4 py-12 sm:px-6 lg:px-8">
           <Card className="border border-border bg-surface/80 p-8">
             <p className="text-sm uppercase tracking-[0.3em] text-accent/80">Custom page</p>
-            <h1 className="mt-3 text-3xl font-semibold text-foreground">Loading page...</h1>
-            <p className="mt-3 text-muted">Fetching the published CMS content for this route.</p>
+            <LoadingState label="Loading the published CMS content..." />
           </Card>
         </div>
       </div>

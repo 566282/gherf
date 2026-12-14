@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
+import { EmptyState, LoadingState } from '@/components/ui/DesignSystem';
 import { listMembershipPlans, upsertMembershipPlan, archiveMembershipPlan, type MembershipPlanRecord } from '@/services/api/membershipAdmin';
 
 export function MembershipPlansPage(): JSX.Element {
@@ -102,7 +103,8 @@ export function MembershipPlansPage(): JSX.Element {
 
       <Card className="border border-border bg-surface-elevated">
         <h2 className="text-2xl font-semibold text-foreground">Catalog table</h2>
-        {isLoading ? <p className="mt-3 text-sm text-muted">Loading plans...</p> : null}
+        {isLoading ? <LoadingState label="Loading plans..." /> : null}
+        {!isLoading && plans.length === 0 ? <EmptyState title="No plans yet." description="Create a plan above to get started." /> : null}
         <div className="mt-4 overflow-x-auto">
           <table className="min-w-full text-sm">
             <thead>

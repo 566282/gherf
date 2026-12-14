@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Card } from '@/components/ui/Card';
+import { EmptyState, ErrorState, LoadingState } from '@/components/ui/DesignSystem';
 import { verifyCertificate } from '@/services/api/classroom';
 
 export function CertificateVerificationPage(): JSX.Element {
@@ -40,8 +41,8 @@ export function CertificateVerificationPage(): JSX.Element {
         </form>
 
         {!verificationId ? <p className="text-sm text-muted">Enter a verification id to check certificate status.</p> : null}
-        {isLoading ? <p className="text-sm text-muted">Loading certificate...</p> : null}
-        {error ? <p className="text-sm text-danger">Unable to verify certificate.</p> : null}
+        {isLoading ? <LoadingState label="Loading certificate..." /> : null}
+        {error ? <ErrorState message="Unable to verify certificate." /> : null}
 
         {data ? (
           <div className="space-y-2 rounded-2xl border border-border bg-surface-elevated p-4 text-sm text-foreground">
@@ -53,7 +54,7 @@ export function CertificateVerificationPage(): JSX.Element {
         ) : null}
 
         {verificationId && !isLoading && !error && !data ? (
-          <p className="text-sm text-muted">No certificate found for this verification id.</p>
+          <EmptyState title="No certificate found." description="No certificate matches this verification id." />
         ) : null}
 
         <p className="text-xs text-muted">

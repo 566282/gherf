@@ -4,6 +4,7 @@ import { useForm } from 'react-hook-form';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
+import { LoadingState } from '@/components/ui/DesignSystem';
 import { Modal } from '@/components/ui/DesignSystem';
 import { useAuth } from '@/app/providers/AuthProvider';
 import {
@@ -61,7 +62,7 @@ function TogglePill({ active, children, onClick }: { active: boolean; children: 
     <button
       type="button"
       onClick={onClick}
-      className={`rounded-full border px-4 py-2 text-sm transition ${active ? 'border-ember bg-ember/15 text-accent' : 'border-foreground/10 bg-foreground/5 text-mist hover:border-ember/40'}`}
+      className={`rounded-full border px-4 py-2 text-sm transition ${active ? 'border-accent bg-accent/15 text-accent' : 'border-foreground/10 bg-foreground/5 text-mist hover:border-accent/40'}`}
     >
       {children}
     </button>
@@ -462,13 +463,7 @@ export function CampaignEditorPage() {
   const notFound = Boolean(id) && campaignQuery.isSuccess && !campaignQuery.data;
 
   if (loadingCampaign) {
-    return (
-      <div>
-        <Card>
-          <p className="text-mist">Loading campaign editor...</p>
-        </Card>
-      </div>
-    );
+    return <LoadingState label="Loading campaign editor..." />;
   }
 
   if (notFound) {
@@ -513,7 +508,7 @@ export function CampaignEditorPage() {
                     }
                     setCurrentStep('details');
                   }}
-                  className={`rounded-2xl border p-4 text-left transition ${values.campaignType === option.value ? 'border-ember bg-ember/10' : 'border-foreground/10 bg-foreground/5 hover:border-ember/40'}`}
+                  className={`rounded-2xl border p-4 text-left transition ${values.campaignType === option.value ? 'border-accent bg-accent/10' : 'border-foreground/10 bg-foreground/5 hover:border-accent/40'}`}
                 >
                   <p className="text-lg font-semibold text-foreground">{option.label}</p>
                   <p className="mt-2 text-sm text-mist">{option.description}</p>
@@ -566,7 +561,7 @@ export function CampaignEditorPage() {
                 <div className="space-y-3">
                   <input {...register('campaignImageUrl')} className="input-base" placeholder="https://..." />
                   <div className="flex flex-wrap gap-2">
-                    <label className={`rounded-xl border border-foreground/10 bg-foreground/5 px-3 py-2 text-sm text-mist transition hover:border-ember/40 hover:text-foreground ${uploadMediaMutation.isPending ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'}`}>
+                    <label className={`rounded-xl border border-foreground/10 bg-foreground/5 px-3 py-2 text-sm text-mist transition hover:border-accent/40 hover:text-foreground ${uploadMediaMutation.isPending ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'}`}>
                       Upload image
                       <input
                         type="file"
@@ -582,7 +577,7 @@ export function CampaignEditorPage() {
                     </label>
                     <button
                       type="button"
-                      className="rounded-xl border border-foreground/10 bg-foreground/5 px-3 py-2 text-sm text-mist transition hover:border-ember/40 hover:text-foreground"
+                      className="rounded-xl border border-foreground/10 bg-foreground/5 px-3 py-2 text-sm text-mist transition hover:border-accent/40 hover:text-foreground"
                       onClick={() => openMediaPicker('campaignImageUrl')}
                     >
                       Choose from media gallery
@@ -597,7 +592,7 @@ export function CampaignEditorPage() {
                 <div className="space-y-3">
                   <input {...register('bannerUrl')} className="input-base" placeholder="https://..." />
                   <div className="flex flex-wrap gap-2">
-                    <label className={`rounded-xl border border-foreground/10 bg-foreground/5 px-3 py-2 text-sm text-mist transition hover:border-ember/40 hover:text-foreground ${uploadMediaMutation.isPending ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'}`}>
+                    <label className={`rounded-xl border border-foreground/10 bg-foreground/5 px-3 py-2 text-sm text-mist transition hover:border-accent/40 hover:text-foreground ${uploadMediaMutation.isPending ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'}`}>
                       Upload image
                       <input
                         type="file"
@@ -613,7 +608,7 @@ export function CampaignEditorPage() {
                     </label>
                     <button
                       type="button"
-                      className="rounded-xl border border-foreground/10 bg-foreground/5 px-3 py-2 text-sm text-mist transition hover:border-ember/40 hover:text-foreground"
+                      className="rounded-xl border border-foreground/10 bg-foreground/5 px-3 py-2 text-sm text-mist transition hover:border-accent/40 hover:text-foreground"
                       onClick={() => openMediaPicker('bannerUrl')}
                     >
                       Choose from media gallery
@@ -747,7 +742,7 @@ export function CampaignEditorPage() {
                 <div className="mt-2 flex flex-wrap gap-2">
                   {availableCampaignCategories.length ? (
                     availableCampaignCategories.map((category) => (
-                      <span key={category.id} className="rounded-full border border-foreground/10 bg-ink/60 px-3 py-1 text-xs text-foreground">
+                      <span key={category.id} className="rounded-full border border-foreground/10 bg-background/60 px-3 py-1 text-xs text-foreground">
                         {category.name}
                       </span>
                     ))
@@ -957,7 +952,7 @@ export function CampaignEditorPage() {
                 <h2 className="text-2xl font-bold text-foreground">Live preview</h2>
                 <p className="mt-2 text-sm text-mist">Exact configuration stored in Supabase.</p>
               </div>
-              <pre className="mt-4 max-h-[34rem] overflow-auto rounded-2xl border border-foreground/10 bg-ink/80 p-3 text-xs leading-relaxed text-mist">
+              <pre className="mt-4 max-h-[34rem] overflow-auto rounded-2xl border border-foreground/10 bg-background/80 p-3 text-xs leading-relaxed text-mist">
                   {JSON.stringify({ campaign: preview, tasks: taskPreview }, null, 2)}
               </pre>
             </Card>
@@ -985,7 +980,7 @@ export function CampaignEditorPage() {
             <button
               key={step.id}
               onClick={() => setCurrentStep(step.id)}
-              className={`flex flex-col gap-1 rounded-xl border px-4 py-3 text-left whitespace-nowrap transition ${currentStep === step.id ? 'border-ember bg-ember/10' : idx < currentStepIndex ? 'border-mint/30 bg-mint/10' : 'border-foreground/10 bg-foreground/5 hover:border-foreground/20'}`}
+              className={`flex flex-col gap-1 rounded-xl border px-4 py-3 text-left whitespace-nowrap transition ${currentStep === step.id ? 'border-accent bg-accent/10' : idx < currentStepIndex ? 'border-success/30 bg-success/10' : 'border-foreground/10 bg-foreground/5 hover:border-foreground/20'}`}
             >
               <span className="text-xs uppercase tracking-[0.18em] text-mist/70">{step.label}</span>
               <span className="text-xs text-mist/60">{step.description}</span>
@@ -997,13 +992,13 @@ export function CampaignEditorPage() {
       {stepContent}
 
       {saveError ? (
-        <div className="rounded-2xl border border-ember/40 bg-ember/10 p-4 text-sm text-accent">
+        <div className="rounded-2xl border border-accent/40 bg-accent/10 p-4 text-sm text-accent">
           {saveError}
         </div>
       ) : null}
 
       {mediaError ? (
-        <div className="rounded-2xl border border-ember/40 bg-ember/10 p-4 text-sm text-accent">
+        <div className="rounded-2xl border border-accent/40 bg-accent/10 p-4 text-sm text-accent">
           {mediaError}
         </div>
       ) : null}
@@ -1064,7 +1059,7 @@ export function CampaignEditorPage() {
                 key={asset.path}
                 type="button"
                 onClick={() => applyMediaFromGallery(asset.url)}
-                className="rounded-2xl border border-foreground/10 bg-foreground/5 p-3 text-left transition hover:border-ember/40"
+                className="rounded-2xl border border-foreground/10 bg-foreground/5 p-3 text-left transition hover:border-accent/40"
               >
                 <img src={asset.url} alt={asset.name} className="h-28 w-full rounded-xl border border-foreground/10 object-cover" />
                 <p className="mt-2 truncate text-sm font-medium text-foreground">{asset.name}</p>

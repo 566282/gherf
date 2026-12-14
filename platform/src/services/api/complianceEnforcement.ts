@@ -1,5 +1,4 @@
 import { supabase } from '@/services/supabase/client';
-import { sendUserNotification } from '@/services/api/communications';
 import { dispatchComplianceLifecycleEvent } from '@/services/api/complianceNotifications';
 
 function toRiskLevel(score: number): 'low' | 'medium' | 'high' | 'critical' {
@@ -202,19 +201,6 @@ export async function runIdentityConsistencyCheck(userId: string, input: {
     },
   });
 
-  await dispatchComplianceLifecycleEvent({
-    userId: input.userId,
-    event: 'enforcement_applied',
-    title: 'Compliance enforcement applied',
-    message: `Enforcement action ${actionType} was applied to your account due to compliance risk signals.`,
-    metadata: {
-      actionId: actionRow.id,
-      actionType,
-      riskScore: score,
-    },
-    notifyAdmins: true,
-  });
-
   return {
     checkId: checkRow.id,
     score,
@@ -222,17 +208,29 @@ export async function runIdentityConsistencyCheck(userId: string, input: {
   };
 }
 
+const enforcementActionLabels: Record<'warning' | 'hold' | 'suspend' | 'ban', string> = {
+  warning: 'warning',
+  hold: 'account hold',
+  suspend: 'suspension',
+  ban: 'ban',
+};
+
 export async function applyComplianceEnforcement(input: {
   userId: string;
   violationId?: string | null;
   riskScore: number;
   reason: string;
   actorUserId?: string | null;
+  capAtHold?: boolean;
+  actionType?: 'warning' | 'hold' | 'suspend' | 'ban';
 }): Promise<{ actionId: string; actionType: 'warning' | 'hold' | 'suspend' | 'ban' }> {
   const score = clampScore(input.riskScore);
 
-  const actionType: 'warning' | 'hold' | 'suspend' | 'ban' =
+  const severity: 'warning' | 'hold' | 'suspend' | 'ban' =
     score >= 95 ? 'ban' : score >= 80 ? 'suspend' : score >= 60 ? 'hold' : 'warning';
+
+  const actionType: 'warning' | 'hold' | 'suspend' | 'ban' =
+    input.actionType ?? (input.capAtHold && (severity === 'suspend' || severity === 'ban') ? 'hold' : severity);
 
   const payload = {
     riskScore: score,
@@ -257,6 +255,21 @@ export async function applyComplianceEnforcement(input: {
   if (actionError || !actionRow) {
     throw actionError ?? new Error('Unable to create enforcement action.');
   }
+
+  const actionLabel = enforcementActionLabels[actionType];
+
+  await dispatchComplianceLifecycleEvent({
+    userId: input.userId,
+    event: 'enforcement_applied',
+    title: `Compliance enforcement applied: ${actionLabel}`,
+    message: `A compliance ${actionLabel} was applied to your account because of compliance risk signals. Reason: ${input.reason}`,
+    metadata: {
+      actionId: actionRow.id,
+      actionType,
+      riskScore: score,
+    },
+    notifyAdmins: true,
+  });
 
   if (actionType === 'suspend' || actionType === 'ban') {
     const status = actionType === 'ban' ? 'banned' : 'suspended';
@@ -291,17 +304,6 @@ export async function applyComplianceEnforcement(input: {
     });
 
     if (noticeError) throw noticeError;
-
-    await sendUserNotification(input.userId, {
-      title: actionType === 'ban' ? 'Account banned' : 'Account suspended',
-      message: noticeMessage,
-      type: actionType === 'ban' ? 'critical' : 'warning',
-      category: 'transactional',
-      metadata: {
-        enforcementActionId: actionRow.id,
-        riskScore: score,
-      },
-    });
   }
 
   await supabase.rpc('task_compliance_audit_append', {
@@ -320,6 +322,74 @@ export async function applyComplianceEnforcement(input: {
     actionId: actionRow.id,
     actionType,
   };
+}
+
+export interface ComplianceRiskScoreItem {
+  userId: string;
+  score: number;
+  level: 'low' | 'medium' | 'high' | 'critical';
+  computedAt: string;
+  fullName: string | null;
+  email: string | null;
+}
+
+type ComplianceRiskScoreRow = {
+  user_id: string;
+  score: number | string;
+  created_at: string;
+};
+
+export async function listRecentComplianceRiskScores(limit = 25): Promise<ComplianceRiskScoreItem[]> {
+  const { data, error } = await supabase
+    .from('compliance_risk_scores')
+    .select('user_id,score,created_at')
+    .order('created_at', { ascending: false })
+    .limit(limit * 4);
+
+  if (error) throw error;
+  if (!Array.isArray(data)) return [];
+
+  const seenUserIds = new Set<string>();
+  const latest: ComplianceRiskScoreItem[] = [];
+
+  for (const row of data as ComplianceRiskScoreRow[]) {
+    if (seenUserIds.has(row.user_id)) continue;
+
+    seenUserIds.add(row.user_id);
+    const score = Number(row.score);
+    latest.push({
+      userId: row.user_id,
+      score,
+      level: toRiskLevel(score),
+      computedAt: row.created_at,
+      fullName: null,
+      email: null,
+    });
+
+    if (latest.length >= limit) break;
+  }
+
+  if (latest.length === 0) return [];
+
+  const { data: profiles, error: profileError } = await supabase
+    .from('profiles')
+    .select('id,full_name,email')
+    .in('id', latest.map((item) => item.userId));
+
+  if (profileError) throw profileError;
+
+  const profileById = new Map(
+    (profiles ?? []).map((row) => {
+      const profileRow = row as { id: string; full_name: string | null; email: string | null };
+      return [profileRow.id, profileRow];
+    }),
+  );
+
+  return latest.map((item) => ({
+    ...item,
+    fullName: profileById.get(item.userId)?.full_name ?? null,
+    email: profileById.get(item.userId)?.email ?? null,
+  }));
 }
 
 export async function listSuspensionNotices(userId?: string, limit = 50): Promise<Array<Record<string, unknown>>> {

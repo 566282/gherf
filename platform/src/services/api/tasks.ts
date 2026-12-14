@@ -1,13 +1,15 @@
 import { supabase } from '@/services/supabase/client';
 import { assertOnboardingModuleAccess } from '@/services/api/onboardingGate';
+import { campaignVerificationMethods } from '@/types';
 import type {
   Campaign,
   CampaignEngineConfig,
   CampaignTask,
+  CampaignVerificationMethod,
   TaskSubmission,
-  VerificationEvidenceType,
-  VerificationRiskCheck,
 } from '@/types';
+
+type JsonValue = string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue };
 
 type TaskRow = {
   id: string;
@@ -106,6 +108,14 @@ export interface CampaignTaskView {
   userSubmission?: TaskSubmissionView | null;
 }
 
+export interface TaskRewardView {
+  id: string;
+  amount: number;
+  currency: string;
+  status: RewardRow['status'];
+  createdAt: string;
+}
+
 export interface TaskSubmissionView {
   id: string;
   taskId: string;
@@ -117,6 +127,7 @@ export interface TaskSubmissionView {
   rejectionReason?: string | null;
   createdAt: string;
   updatedAt: string;
+  reward?: TaskRewardView | null;
 }
 
 export interface SubmissionReviewItem {
@@ -745,12 +756,16 @@ export async function saveCampaignTask(form: TaskEngineFormValues, taskId?: stri
     action: taskId ? 'task_updated' : 'task_created',
     resourceType: 'campaign_task',
     resourceId: savedTask.id,
-    oldValues: previousTask ?? null,
-    newValues: savedTask,
+    oldValues: previousTask ? { ...previousTask } : null,
+    newValues: { ...savedTask },
     reason: taskId ? 'Task updated from the task engine' : 'Task created from the task engine',
   });
 
   return savedTask;
+}
+
+function toVerificationMethod(value: unknown): CampaignVerificationMethod {
+  return campaignVerificationMethods.find((method) => method === value) ?? 'manual_review';
 }
 
 function mapTaskRow(row: TaskRow, campaign: CampaignRow): CampaignTaskView {
@@ -770,7 +785,7 @@ function mapTaskRow(row: TaskRow, campaign: CampaignRow): CampaignTaskView {
     requirements: normalizeRequirements(row.requirements),
     cooldownSeconds: Number(row.cooldown_seconds ?? 0),
     maximumAttempts: row.maximum_attempts ?? row.max_completions ?? null,
-    verificationMethod: typeof row.verification_method === 'string' && row.verification_method.trim().length ? row.verification_method : campaign.engine_config?.verificationMethod ?? 'manual_review',
+    verificationMethod: toVerificationMethod(row.verification_method || campaign.engine_config?.verificationMethod),
     fraudChecks: normalizeFraudChecks(row.fraud_checks),
     expiresAt: row.expires_at,
     taskConfig: normalizeTaskConfig(row.task_config),
@@ -797,19 +812,35 @@ function mapSubmissionRow(row: SubmissionRow): TaskSubmissionView {
   };
 }
 
-function mapRewardRow(row: RewardRow) {
+function mapRewardRow(row: RewardRow): TaskRewardView {
   return {
     id: row.id,
-    userId: row.user_id,
-    campaignId: row.campaign_id,
-    taskId: row.task_id ?? undefined,
-    submissionId: row.submission_id ?? undefined,
     amount: Number(row.amount),
     currency: row.currency,
     status: row.status,
     createdAt: row.created_at,
-    updatedAt: row.updated_at,
   };
+}
+
+async function loadSubmissionRewards(submissionIds: string[]): Promise<Map<string, TaskRewardView>> {
+  if (submissionIds.length === 0) return new Map();
+
+  const { data, error } = await supabase
+    .from('rewards')
+    .select('id,user_id,campaign_id,task_id,submission_id,amount,currency,status,created_at,updated_at')
+    .in('submission_id', submissionIds);
+
+  if (error) throw error;
+
+  const rewardsBySubmissionId = new Map<string, TaskRewardView>();
+
+  for (const row of (data ?? []) as RewardRow[]) {
+    if (row.submission_id) {
+      rewardsBySubmissionId.set(row.submission_id, mapRewardRow(row));
+    }
+  }
+
+  return rewardsBySubmissionId;
 }
 
 function normalizeRequirements(value: JsonValue | null): CampaignTask['requirements'] {
@@ -873,19 +904,6 @@ async function loadUserSubmissions(taskIds: string[], userId: string): Promise<T
   return (data ?? []).map((row) => mapSubmissionRow(row as SubmissionRow));
 }
 
-async function loadSubmissionRewards(submissionIds: string[]): Promise<Map<string, RewardRow>> {
-  if (submissionIds.length === 0) return new Map();
-
-  const { data, error } = await supabase
-    .from('rewards')
-    .select('id,user_id,campaign_id,task_id,submission_id,amount,currency,status,created_at,updated_at')
-    .in('submission_id', submissionIds);
-
-  if (error) throw error;
-
-  return new Map((data ?? []).map((row) => [(row as RewardRow).submission_id as string, row as RewardRow]));
-}
-
 export async function listCampaignTasks(campaignId?: string, userId?: string): Promise<CampaignTaskView[]> {
   let taskQuery = supabase
     .from('campaign_tasks')
@@ -902,10 +920,16 @@ export async function listCampaignTasks(campaignId?: string, userId?: string): P
   const campaignById = new Map(campaigns.map((campaign) => [campaign.id, campaign]));
 
   const userSubmissions = userId ? await loadUserSubmissions(taskRows.map((row) => row.id), userId) : [];
-  const submissionByTaskId = new Map(userSubmissions.map((submission) => [submission.taskId, submission]));
+  const rewardBySubmissionId = await loadSubmissionRewards(userSubmissions.map((submission) => submission.id));
+  const submissionByTaskId = new Map(
+    userSubmissions.map((submission) => [
+      submission.taskId,
+      { ...submission, reward: rewardBySubmissionId.get(submission.id) ?? null },
+    ]),
+  );
 
   return taskRows
-    .map((row) => {
+    .map((row): CampaignTaskView | null => {
       const campaign = campaignById.get(row.campaign_id);
       if (!campaign) return null;
 
@@ -1189,8 +1213,8 @@ export async function reviewTaskSubmission(
     resourceId: submissionId,
     oldValues: {
       status: bundle.submission.status,
-      reviewedBy: bundle.submission.reviewedBy ?? null,
-      reviewedAt: bundle.submission.reviewedAt ?? null,
+      reviewedBy: bundle.submission.reviewed_by ?? null,
+      reviewedAt: bundle.submission.reviewed_at ?? null,
     },
     newValues: {
       status,

@@ -25,7 +25,7 @@ export function UnauthorizedPage() {
         <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
           <Link
             to="/app"
-            className="inline-block rounded-xl bg-mint px-6 py-2 font-medium text-accent-foreground shadow-[0_10px_30px_rgba(95,175,150,0.18)] transition hover:bg-[#74bea7]"
+            className="inline-block rounded-xl bg-success px-6 py-2 font-medium text-accent-foreground shadow-[0_10px_30px_rgba(95,175,150,0.18)] transition hover:bg-[#74bea7]"
           >
             Back to Dashboard
           </Link>

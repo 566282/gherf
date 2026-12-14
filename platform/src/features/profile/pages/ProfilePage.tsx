@@ -211,19 +211,19 @@ export function ProfilePage(): JSX.Element {
             />
             {isEarner ? (
               <div className="mt-4 flex flex-wrap gap-3">
-                <Link to="/app/wallet" className="rounded-full border border-foreground/10 bg-foreground/5 px-4 py-2 text-sm text-foreground transition hover:border-mint/30 hover:bg-mint/10">
+                <Link to="/app/wallet" className="rounded-full border border-foreground/10 bg-foreground/5 px-4 py-2 text-sm text-foreground transition hover:border-success/30 hover:bg-success/10">
                   Open wallet
                 </Link>
-                <Link to={`${shellBase}/notifications`} className="rounded-full border border-foreground/10 bg-foreground/5 px-4 py-2 text-sm text-foreground transition hover:border-mint/30 hover:bg-mint/10">
+                <Link to={`${shellBase}/notifications`} className="rounded-full border border-foreground/10 bg-foreground/5 px-4 py-2 text-sm text-foreground transition hover:border-success/30 hover:bg-success/10">
                   View notifications
                 </Link>
-                <Link to="/app/tasks" className="rounded-full border border-foreground/10 bg-foreground/5 px-4 py-2 text-sm text-foreground transition hover:border-mint/30 hover:bg-mint/10">
+                <Link to="/app/tasks" className="rounded-full border border-foreground/10 bg-foreground/5 px-4 py-2 text-sm text-foreground transition hover:border-success/30 hover:bg-success/10">
                   Resume tasks
                 </Link>
-                <Link to="/app/onboarding" className="rounded-full border border-foreground/10 bg-foreground/5 px-4 py-2 text-sm text-foreground transition hover:border-mint/30 hover:bg-mint/10">
+                <Link to="/app/onboarding" className="rounded-full border border-foreground/10 bg-foreground/5 px-4 py-2 text-sm text-foreground transition hover:border-success/30 hover:bg-success/10">
                   Task onboarding
                 </Link>
-                <Link to="/app/gamification" className="rounded-full border border-foreground/10 bg-foreground/5 px-4 py-2 text-sm text-foreground transition hover:border-mint/30 hover:bg-mint/10">
+                <Link to="/app/gamification" className="rounded-full border border-foreground/10 bg-foreground/5 px-4 py-2 text-sm text-foreground transition hover:border-success/30 hover:bg-success/10">
                   View leaderboard
                 </Link>
               </div>
@@ -251,7 +251,7 @@ export function ProfilePage(): JSX.Element {
           </div>
         </div>
         <div className="mt-4 flex flex-wrap gap-3">
-          <button className="rounded-xl bg-ember px-4 py-2 font-medium text-accent-foreground shadow-[0_10px_30px_rgba(201,130,78,0.2)] disabled:opacity-60" onClick={() => void handleSave()} disabled={saving}>
+          <button className="rounded-xl bg-accent px-4 py-2 font-medium text-accent-foreground shadow-[0_10px_30px_rgba(201,130,78,0.2)] disabled:opacity-60" onClick={() => void handleSave()} disabled={saving}>
             {saving ? 'Saving...' : 'Save profile'}
           </button>
           {nextTierCandidates.map((plan) => (
@@ -301,7 +301,7 @@ export function ProfilePage(): JSX.Element {
         <Card>
           <h2 className="text-xl font-semibold">Badges</h2>
           <div className="mt-4 flex flex-wrap gap-2">
-            {profile.badges.length ? profile.badges.map((badge) => <span key={badge} className="rounded-full bg-mint/15 px-3 py-1 text-sm text-success">{badge}</span>) : <p className="text-sm text-mist/60">No badges yet.</p>}
+            {profile.badges.length ? profile.badges.map((badge) => <span key={badge} className="rounded-full bg-success/15 px-3 py-1 text-sm text-success">{badge}</span>) : <p className="text-sm text-mist/60">No badges yet.</p>}
           </div>
         </Card>
         <Card>
@@ -357,7 +357,7 @@ export function ProfilePage(): JSX.Element {
               ))}
             </ul>
             {!totpFactorId ? (
-              <button className="mt-4 rounded-xl bg-ember px-4 py-2 font-medium text-accent-foreground shadow-[0_10px_30px_rgba(201,130,78,0.2)]" onClick={() => void handleStartTotpEnrollment()}>
+              <button className="mt-4 rounded-xl bg-accent px-4 py-2 font-medium text-accent-foreground shadow-[0_10px_30px_rgba(201,130,78,0.2)]" onClick={() => void handleStartTotpEnrollment()}>
                 Add authenticator app
               </button>
             ) : (

@@ -248,7 +248,7 @@ function formatPercent(value: number) {
 }
 
 function statusClass(status: Campaign['status']) {
-  if (status === 'active') return 'bg-mint/12 text-success border-foreground/10';
+  if (status === 'active') return 'bg-success/12 text-success border-foreground/10';
   if (status === 'paused') return 'bg-foreground/6 text-mist/80 border-foreground/10';
   if (status === 'scheduled') return 'bg-foreground/6 text-mist/80 border-foreground/10';
   if (status === 'completed') return 'bg-foreground/6 text-mist/80 border-foreground/10';
@@ -948,9 +948,9 @@ export function BusinessDashboardPage() {
             <h2 className="mt-1 text-xl font-semibold text-foreground">Jump to sections</h2>
           </div>
           <div className="flex flex-wrap gap-2 text-sm">
-            <a href="#portfolio-performance" className="rounded-full border border-foreground/10 px-3 py-1.5 text-mist hover:border-mint/30 hover:text-success">Portfolio</a>
-            <a href="#campaign-operations" className="rounded-full border border-foreground/10 px-3 py-1.5 text-mist hover:border-mint/30 hover:text-success">Operations</a>
-            <a href="#activity-diagnostics" className="rounded-full border border-foreground/10 px-3 py-1.5 text-mist hover:border-mint/30 hover:text-success">Diagnostics</a>
+            <a href="#portfolio-performance" className="rounded-full border border-foreground/10 px-3 py-1.5 text-mist hover:border-success/30 hover:text-success">Portfolio</a>
+            <a href="#campaign-operations" className="rounded-full border border-foreground/10 px-3 py-1.5 text-mist hover:border-success/30 hover:text-success">Operations</a>
+            <a href="#activity-diagnostics" className="rounded-full border border-foreground/10 px-3 py-1.5 text-mist hover:border-success/30 hover:text-success">Diagnostics</a>
           </div>
         </div>
         <div className="grid gap-2 sm:grid-cols-3">
@@ -959,7 +959,7 @@ export function BusinessDashboardPage() {
             aria-expanded={expandedSections.portfolio}
             aria-controls="portfolio-performance"
             onClick={() => setSectionExpanded('portfolio', !expandedSections.portfolio)}
-            className="rounded-xl border border-foreground/10 bg-foreground/5 px-3 py-2 text-left text-sm text-mist transition hover:border-mint/30 hover:text-success"
+            className="rounded-xl border border-foreground/10 bg-foreground/5 px-3 py-2 text-left text-sm text-mist transition hover:border-success/30 hover:text-success"
           >
             {expandedSections.portfolio ? 'Hide' : 'Show'} portfolio performance
           </button>
@@ -968,7 +968,7 @@ export function BusinessDashboardPage() {
             aria-expanded={expandedSections.campaignOperations}
             aria-controls="campaign-operations"
             onClick={() => setSectionExpanded('campaignOperations', !expandedSections.campaignOperations)}
-            className="rounded-xl border border-foreground/10 bg-foreground/5 px-3 py-2 text-left text-sm text-mist transition hover:border-mint/30 hover:text-success"
+            className="rounded-xl border border-foreground/10 bg-foreground/5 px-3 py-2 text-left text-sm text-mist transition hover:border-success/30 hover:text-success"
           >
             {expandedSections.campaignOperations ? 'Hide' : 'Show'} campaign operations
           </button>
@@ -977,7 +977,7 @@ export function BusinessDashboardPage() {
             aria-expanded={expandedSections.activityDiagnostics}
             aria-controls="activity-diagnostics"
             onClick={() => setSectionExpanded('activityDiagnostics', !expandedSections.activityDiagnostics)}
-            className="rounded-xl border border-foreground/10 bg-foreground/5 px-3 py-2 text-left text-sm text-mist transition hover:border-mint/30 hover:text-success"
+            className="rounded-xl border border-foreground/10 bg-foreground/5 px-3 py-2 text-left text-sm text-mist transition hover:border-success/30 hover:text-success"
           >
             {expandedSections.activityDiagnostics ? 'Hide' : 'Show'} activity diagnostics
           </button>
@@ -1099,7 +1099,7 @@ export function BusinessDashboardPage() {
             </div>
           </div>
 
-          <div className="rounded-3xl border border-foreground/10 bg-ink/40 p-4">
+          <div className="rounded-3xl border border-foreground/10 bg-background/40 p-4">
             <svg viewBox={`0 0 ${trendWidth} ${trendHeight}`} className="h-[240px] w-full" role="img" aria-labelledby="trend-chart-title trend-chart-desc">
               <title id="trend-chart-title">Spending, revenue, and conversion trend chart</title>
               <desc id="trend-chart-desc">The filled area shows spend, the solid line shows revenue, and the dashed line shows conversions across the selected time window.</desc>
@@ -1213,7 +1213,7 @@ export function BusinessDashboardPage() {
             </div>
             <div className="grid gap-4 md:grid-cols-[1fr_1fr] md:items-center">
               <div className="mx-auto flex h-56 w-56 items-center justify-center rounded-full border border-foreground/10 p-4" style={{ background: `conic-gradient(${donutGradient})` }}>
-                <div className="grid h-32 w-32 place-items-center rounded-full border border-foreground/10 bg-ink/90 text-center">
+                <div className="grid h-32 w-32 place-items-center rounded-full border border-foreground/10 bg-background/90 text-center">
                   <div>
                     <p className="text-sm uppercase tracking-[0.2em] text-mist/60">Budget pool</p>
                     <p className="mt-2 text-xl font-semibold text-foreground">{formatCurrency(summary.totalBudget, 'USD')}</p>
@@ -1398,7 +1398,7 @@ export function BusinessDashboardPage() {
             </label>
           </div>
 
-          <div className="space-y-3 rounded-2xl border border-foreground/10 bg-ink/40 p-4">
+          <div className="space-y-3 rounded-2xl border border-foreground/10 bg-background/40 p-4">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="text-xs uppercase tracking-[0.2em] text-success/70">Registration requirements</p>
@@ -1441,7 +1441,7 @@ export function BusinessDashboardPage() {
                       <p className="text-[11px] uppercase tracking-[0.14em] text-mist/60">Evidence: {template.evidenceType.replace(/_/g, ' ')}</p>
 
                       {mappedValue !== undefined ? (
-                        <div className="rounded-lg border border-foreground/10 bg-ink/40 px-3 py-2 text-sm text-mist/80">
+                        <div className="rounded-lg border border-foreground/10 bg-background/40 px-3 py-2 text-sm text-mist/80">
                           <p className="text-xs uppercase tracking-[0.14em] text-mist/60">Mapped from profile fields</p>
                           <p className="mt-1 text-foreground">{mappedValue || 'Not provided yet'}</p>
                         </div>
@@ -1617,26 +1617,26 @@ export function BusinessDashboardPage() {
                 </div>
 
                 <div className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-4">
-                  <div className="rounded-xl border border-foreground/10 bg-ink/40 p-3">
+                  <div className="rounded-xl border border-foreground/10 bg-background/40 p-3">
                     <p className="text-xs uppercase tracking-[0.18em] text-mist/60">Budget</p>
                     <p className="mt-1 text-lg font-semibold text-foreground">{formatCurrency(selectedCampaign.budget, selectedCampaign.budgetCurrency)}</p>
                   </div>
-                  <div className="rounded-xl border border-foreground/10 bg-ink/40 p-3">
+                  <div className="rounded-xl border border-foreground/10 bg-background/40 p-3">
                     <p className="text-xs uppercase tracking-[0.18em] text-mist/60">Spend</p>
                     <p className="mt-1 text-lg font-semibold text-foreground">{formatCurrency(selectedMetrics.spend, selectedCampaign.budgetCurrency)}</p>
                   </div>
-                  <div className="rounded-xl border border-foreground/10 bg-ink/40 p-3">
+                  <div className="rounded-xl border border-foreground/10 bg-background/40 p-3">
                     <p className="text-xs uppercase tracking-[0.18em] text-mist/60">CTR</p>
                     <p className="mt-1 text-lg font-semibold text-foreground">{formatPercent(selectedMetrics.ctr)}</p>
                   </div>
-                  <div className="rounded-xl border border-foreground/10 bg-ink/40 p-3">
+                  <div className="rounded-xl border border-foreground/10 bg-background/40 p-3">
                     <p className="text-xs uppercase tracking-[0.18em] text-mist/60">ROI</p>
                     <p className="mt-1 text-lg font-semibold text-foreground">{formatPercent(selectedMetrics.roi)}</p>
                   </div>
                 </div>
 
                 {selectedCampaignSnapshot.length ? (
-                  <div className="mt-4 rounded-2xl border border-foreground/10 bg-ink/40 p-4">
+                  <div className="mt-4 rounded-2xl border border-foreground/10 bg-background/40 p-4">
                     <div className="flex items-start justify-between gap-3">
                       <div>
                         <p className="text-sm font-medium text-foreground">Report snapshot</p>
@@ -1662,7 +1662,7 @@ export function BusinessDashboardPage() {
                   </div>
                 ) : null}
 
-                <div className="mt-4 rounded-2xl border border-foreground/10 bg-ink/40 p-4">
+                <div className="mt-4 rounded-2xl border border-foreground/10 bg-background/40 p-4">
                   <p className="text-sm font-medium text-foreground">Blocked reasons</p>
                   <p className="mt-1 text-xs text-mist/70">These reasons are reused when the campaign verification policy refuses a submission.</p>
                   <div className="mt-3 flex flex-wrap gap-2">
@@ -1754,7 +1754,7 @@ export function BusinessDashboardPage() {
                 </thead>
                 <tbody className="divide-y divide-foreground/5">
                   {visibleCampaignRows.map(({ campaign, metrics }) => (
-                    <tr key={campaign.id} className={`align-top transition ${campaign.id === selectedCampaign?.id ? 'bg-ember/5' : 'bg-transparent'}`}>
+                    <tr key={campaign.id} className={`align-top transition ${campaign.id === selectedCampaign?.id ? 'bg-accent/5' : 'bg-transparent'}`}>
                       <td className="px-4 py-4">
                         <button className="text-left text-foreground hover:text-accent" onClick={() => setSelectedCampaignId(campaign.id)}>
                           <p className="font-medium">{campaign.title}</p>

@@ -27,6 +27,11 @@ import {
   type SpinPrizeInventoryItem,
 } from '@/services/api/promotionalRewards';
 
+const promotionalSurfaceOptions: Array<{ label: string; value: PromotionalSpinSettings['triggerSurfaces'][number] }> = [
+  { label: 'Home page', value: 'home' },
+  { label: 'Membership plans', value: 'membership-plans' },
+];
+
 function formatDateTimeLocal(value: string | null): string {
   if (!value) {
     return '';
@@ -402,18 +407,32 @@ export function RewardSettingsPage(): JSX.Element {
           </div>
 
           <div className="grid gap-3 md:grid-cols-2">
-            <label className="grid gap-2">
+            <div className="grid gap-2">
               <span className="text-xs uppercase tracking-[0.2em] text-muted">Trigger surfaces</span>
-              <input
-                className="input-base"
-                value={settings.triggerSurfaces.join(', ')}
-                onChange={(event) => {
-                  const values = event.target.value.split(',').map((entry) => entry.trim()).filter(Boolean) as PromotionalSpinSettings['triggerSurfaces'];
-                  setSettings({ ...settings, triggerSurfaces: values.length ? values : settings.triggerSurfaces });
-                }}
-                placeholder="home, signup, membership-plans"
-              />
-            </label>
+              <div className="flex flex-wrap gap-2">
+                {promotionalSurfaceOptions.map((surface) => (
+                  <label
+                    key={surface.value}
+                    className="flex items-center gap-2 rounded-xl border border-border bg-surface-elevated px-3 py-2 text-sm text-foreground"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={settings.triggerSurfaces.includes(surface.value)}
+                      onChange={(event) =>
+                        setSettings({
+                          ...settings,
+                          triggerSurfaces: event.target.checked
+                            ? [...settings.triggerSurfaces, surface.value]
+                            : settings.triggerSurfaces.filter((value) => value !== surface.value),
+                        })
+                      }
+                    />
+                    {surface.label}
+                  </label>
+                ))}
+              </div>
+              <span className="text-xs text-muted">The signup form never shows the popup.</span>
+            </div>
             <label className="grid gap-2">
               <span className="text-xs uppercase tracking-[0.2em] text-muted">Enabled stages</span>
               <input

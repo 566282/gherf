@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Card } from '@/components/ui/Card';
+import { ErrorState, LoadingState } from '@/components/ui/DesignSystem';
 import { listCommunicationConfig, type CommunicationConfig, type CommunicationTemplate } from '@/services/api/communications';
 
 function formatChannelList(channels: CommunicationTemplate['channels']): string {
@@ -7,32 +8,43 @@ function formatChannelList(channels: CommunicationTemplate['channels']): string 
 }
 
 function channelTone(enabled: boolean): string {
-  return enabled ? 'border-emerald-500/20 bg-emerald-500/10 text-emerald-300' : 'border-rose-500/20 bg-rose-500/10 text-rose-300';
+  return enabled ? 'border-success/30 bg-success/15 text-success' : 'border-error/30 bg-error/15 text-error';
 }
 
 export function EmailTemplatesPage(): JSX.Element {
   const [config, setConfig] = useState<CommunicationConfig | null>(null);
   const [statusMessage, setStatusMessage] = useState('Loading email template catalog...');
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     let active = true;
+    setIsLoading(true);
 
     void listCommunicationConfig()
       .then((nextConfig) => {
         if (!active) return;
         setConfig(nextConfig);
+        setLoadFailed(false);
         setStatusMessage('Loaded live email templates from communication settings and the template table.');
       })
       .catch(() => {
         if (!active) return;
         setConfig(null);
+        setLoadFailed(true);
         setStatusMessage('Unable to load live email templates right now.');
+      })
+      .finally(() => {
+        if (active) {
+          setIsLoading(false);
+        }
       });
 
     return () => {
       active = false;
     };
-  }, []);
+  }, [reloadKey]);
 
   const templates = useMemo(() => Object.values(config?.templates ?? {}), [config]);
   const enabledTemplates = templates.filter((template) => template.enabled).length;
@@ -48,6 +60,11 @@ export function EmailTemplatesPage(): JSX.Element {
           <p className="text-sm text-muted">{statusMessage}</p>
         </div>
       </Card>
+
+      {isLoading && !config ? <LoadingState label="Loading email templates..." /> : null}
+      {!isLoading && loadFailed ? (
+        <ErrorState message="Unable to load the email template catalog." onRetry={() => setReloadKey((value) => value + 1)} />
+      ) : null}
 
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         <Card className="border border-border bg-surface-elevated">

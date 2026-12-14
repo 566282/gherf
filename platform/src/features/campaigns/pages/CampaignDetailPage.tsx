@@ -1,9 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link, useParams } from 'react-router-dom';
-import { Badge, EmptyState } from '@/components/ui/DesignSystem';
+import { Badge, EmptyState, ErrorState, LoadingState } from '@/components/ui/DesignSystem';
 import { Card } from '@/components/ui/Card';
 import { getCampaign } from '@/services/api/campaigns';
 import { getCampaignTaskViews } from '@/services/api/tasks';
+import { useAuth } from '@/hooks/useAuth';
 
 function money(value: number, currency: string) {
   return new Intl.NumberFormat('en-US', { style: 'currency', currency, maximumFractionDigits: 2 }).format(value);
@@ -28,11 +29,12 @@ function normalizeExternalUrl(value: string | undefined): string | null {
 
 export function CampaignDetailPage(): JSX.Element {
   const { id = '' } = useParams();
+  const { user } = useAuth();
   const campaignQuery = useQuery({ queryKey: ['campaign', id], queryFn: () => getCampaign(id), enabled: Boolean(id) });
-  const tasksQuery = useQuery({ queryKey: ['campaign-tasks', id], queryFn: () => getCampaignTaskViews(id), enabled: Boolean(id) });
+  const tasksQuery = useQuery({ queryKey: ['campaign-tasks', id, user?.id ?? 'guest'], queryFn: () => getCampaignTaskViews(id, user?.id), enabled: Boolean(id) });
 
-  if (campaignQuery.isLoading) return <Card className="m-6"><p className="text-muted">Loading campaign...</p></Card>;
-  if (campaignQuery.error) return <Card className="m-6"><p role="alert" className="text-muted">Unable to load this campaign right now.</p></Card>;
+  if (campaignQuery.isLoading) return <LoadingState label="Loading campaign..." />;
+  if (campaignQuery.error) return <ErrorState message="Unable to load this campaign right now." />;
   if (!campaignQuery.data) return <EmptyState title="Campaign not found" description="This campaign may have been archived or is no longer available." action={<Link to="/app/campaigns">Back to campaigns</Link>} />;
 
   const campaign = campaignQuery.data;
@@ -86,7 +88,29 @@ export function CampaignDetailPage(): JSX.Element {
 
       <Card className="border border-border bg-surface/80">
         <div className="flex items-end justify-between gap-3"><div><h2 className="text-2xl font-semibold text-foreground">Available tasks</h2><p className="mt-1 text-sm text-muted">Complete the tasks below to earn the listed reward.</p></div><Link to="/app/tasks" className="text-sm text-accent">Open task center</Link></div>
-        {tasksQuery.isLoading ? <p className="mt-5 text-muted">Loading tasks...</p> : tasks.length ? <div className="mt-5 grid gap-4 md:grid-cols-2">{tasks.map((task) => <div key={task.id} className="rounded-2xl border border-border bg-background p-4"><div className="flex items-start justify-between gap-3"><h3 className="font-semibold text-foreground">{task.title}</h3><Badge tone={task.status === 'active' ? 'success' : 'info'}>{task.status}</Badge></div><p className="mt-2 text-sm text-muted">{task.description || 'Follow the campaign instructions and submit the required proof.'}</p><p className="mt-4 font-semibold text-accent">{money(task.rewardAmount, campaign.budgetCurrency)}</p><p className="mt-2 text-xs capitalize text-muted">{readable(task.verificationMethod)}</p></div>)}</div> : <p className="mt-5 text-sm text-muted">Tasks are being prepared for this campaign.</p>}
+        {tasksQuery.isLoading ? <LoadingState label="Loading tasks..." /> : tasks.length ? (
+          <div className="mt-5 grid gap-4 md:grid-cols-2">
+            {tasks.map((task) => (
+              <div key={task.id} className="rounded-2xl border border-border bg-background p-4">
+                <div className="flex items-start justify-between gap-3">
+                  <h3 className="font-semibold text-foreground">{task.title}</h3>
+                  <Badge tone={task.status === 'active' ? 'success' : 'info'}>{task.status}</Badge>
+                </div>
+                <p className="mt-2 text-sm text-muted">{task.description || 'Follow the campaign instructions and submit the required proof.'}</p>
+                <p className="mt-4 font-semibold text-accent">{money(task.rewardAmount, campaign.budgetCurrency)}</p>
+                <p className="mt-2 text-xs capitalize text-muted">{readable(task.verificationMethod)}</p>
+                {task.userSubmission ? (
+                  <p className="mt-2 text-xs text-muted">
+                    Your submission: <span className="capitalize">{readable(task.userSubmission.status)}</span>
+                    {task.userSubmission.reward
+                      ? ` · Reward ${money(task.userSubmission.reward.amount, task.userSubmission.reward.currency)} ${readable(task.userSubmission.reward.status)}`
+                      : ''}
+                  </p>
+                ) : null}
+              </div>
+            ))}
+          </div>
+        ) : <EmptyState title="Tasks are being prepared." description="Tasks will appear here once they are ready for this campaign." />}
       </Card>
     </div>
   );

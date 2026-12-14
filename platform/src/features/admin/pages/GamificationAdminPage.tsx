@@ -33,11 +33,11 @@ function AnimatedCounter({ value, className }: { value: number; className?: stri
 
 function ConfettiBurst(): JSX.Element {
   const pieces = [
-    ['left-[10%]', 'bg-ember', '[--confetti-x:-30px]'],
+    ['left-[10%]', 'bg-accent', '[--confetti-x:-30px]'],
     ['left-[18%]', 'bg-success', '[--confetti-x:16px]'],
     ['left-[28%]', 'bg-warning', '[--confetti-x:-18px]'],
     ['left-[40%]', 'bg-info', '[--confetti-x:24px]'],
-    ['left-[52%]', 'bg-ember', '[--confetti-x:-12px]'],
+    ['left-[52%]', 'bg-accent', '[--confetti-x:-12px]'],
     ['left-[64%]', 'bg-success', '[--confetti-x:26px]'],
     ['left-[76%]', 'bg-warning', '[--confetti-x:-22px]'],
     ['left-[86%]', 'bg-info', '[--confetti-x:14px]'],
@@ -188,14 +188,14 @@ export function GamificationAdminPage() {
 
   return (
     <div className="page-transition space-y-6">
-      <Card className="relative overflow-hidden border border-foreground/10 bg-[radial-gradient(circle_at_top_left,rgba(51,196,255,0.16),transparent_32%),linear-gradient(135deg,rgba(12,16,22,0.96),rgba(22,27,36,0.98))]">
+      <Card className="relative overflow-hidden border border-foreground/10 bg-[radial-gradient(circle_at_top_left,hsl(var(--chart-1)/0.16),transparent_36%),linear-gradient(135deg,hsl(var(--color-surface))_0%,hsl(var(--color-surface-elevated))_100%)]">
         <div className="absolute inset-0 bg-[linear-gradient(120deg,transparent,rgba(255,255,255,0.03),transparent)]" />
         {showConfetti ? <ConfettiBurst /> : null}
         <div className="relative flex flex-col gap-6 xl:flex-row xl:items-end xl:justify-between">
           <div className="max-w-3xl space-y-4">
             <p className="text-sm uppercase tracking-[0.35em] text-success/80">Admin controls</p>
             <h1 className="text-4xl font-bold text-foreground md:text-5xl">Gamification configuration</h1>
-            <p className="text-base text-mist/80">
+            <p className="text-base text-muted">
               Admin owns the daily login rules, streak tuning, XP growth, leaderboards, wheel bonuses, mystery rewards, missions, and seasonal event cadence.
             </p>
             {validationErrors.length ? <p className="rounded-xl border border-warning/30 bg-warning/10 px-4 py-3 text-sm text-warning">{validationErrors.join(' ')}</p> : null}
@@ -203,7 +203,7 @@ export function GamificationAdminPage() {
 
           <div className="grid gap-3 sm:grid-cols-2 xl:w-[28rem] xl:grid-cols-2">
             <div className="rounded-2xl border border-foreground/10 bg-foreground/5 p-4">
-              <p className="text-sm text-mist/60">Active modules</p>
+              <p className="text-sm text-muted">Active modules</p>
               <div className="mt-2 flex items-center gap-4">
                 <div className="flex h-16 w-16 items-center justify-center rounded-full" style={{ background: `conic-gradient(hsl(var(--color-success)) ${moduleCoverage}%, rgba(255,255,255,0.12) ${moduleCoverage}% 100%)` }}>
                   <div className="flex h-11 w-11 items-center justify-center rounded-full bg-surface text-lg font-bold text-foreground">
@@ -219,15 +219,15 @@ export function GamificationAdminPage() {
               </div>
             </div>
             <div className="rounded-2xl border border-foreground/10 bg-foreground/5 p-4">
-              <p className="text-sm text-mist/60">XP per level</p>
+              <p className="text-sm text-muted">XP per level</p>
               <p className="mt-2 text-3xl font-bold text-foreground"><AnimatedCounter value={config.xpPerLevel} /></p>
             </div>
             <div className="rounded-2xl border border-foreground/10 bg-foreground/5 p-4">
-              <p className="text-sm text-mist/60">Wheel spins per day</p>
+              <p className="text-sm text-muted">Wheel spins per day</p>
               <p className="mt-2 text-3xl font-bold text-foreground"><AnimatedCounter value={config.maxDailyWheelSpins} /></p>
             </div>
             <div className="rounded-2xl border border-foreground/10 bg-foreground/5 p-4">
-              <p className="text-sm text-mist/60">Season end</p>
+              <p className="text-sm text-muted">Season end</p>
               <p className="mt-2 text-3xl font-bold text-foreground">{daysRemaining}d</p>
               <p className="text-xs uppercase tracking-[0.2em] text-mist/50">Countdown to wrap-up</p>
             </div>

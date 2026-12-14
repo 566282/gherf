@@ -1,4 +1,5 @@
-import { computeAndPersistComplianceRiskScore, runIdentityConsistencyCheck } from '@/services/api/complianceEnforcement';
+import { applyComplianceEnforcement, computeAndPersistComplianceRiskScore, runIdentityConsistencyCheck } from '@/services/api/complianceEnforcement';
+import { getTaskComplianceRolloutConfig } from '@/services/api/complianceRollout';
 import { listWithdrawalComplianceReviews } from '@/services/api/taskCompliance';
 import { createErrorResponse, createJsonResponse } from './httpResponses';
 
@@ -19,7 +20,10 @@ export async function handler(event: TaskComplianceRunnerEvent) {
   }
 
   try {
-    const reviews = await listWithdrawalComplianceReviews(80);
+    const [reviews, rolloutConfig] = await Promise.all([
+      listWithdrawalComplianceReviews(80),
+      getTaskComplianceRolloutConfig(),
+    ]);
     const impactedUsers = Array.from(new Set(reviews.map((review) => review.userId)));
 
     const riskOutputs: Array<Record<string, unknown>> = [];
@@ -33,10 +37,21 @@ export async function handler(event: TaskComplianceRunnerEvent) {
         historicalName: null,
       });
 
+      const enforcement =
+        rolloutConfig.mode === 'full_enforce' && risk.level === 'critical'
+          ? await applyComplianceEnforcement({
+              userId,
+              riskScore: risk.score,
+              reason: `Automated compliance review scored this account ${risk.score}/100.`,
+              capAtHold: true,
+            })
+          : null;
+
       riskOutputs.push({
         userId,
         risk,
         identity,
+        enforcement,
       });
     }
 

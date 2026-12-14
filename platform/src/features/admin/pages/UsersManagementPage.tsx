@@ -219,7 +219,7 @@ export function UsersManagementPage(): JSX.Element {
           <div className="md:col-span-2 flex flex-wrap items-center gap-3">
             <button
               type="submit"
-              className="rounded-xl bg-ember px-4 py-2 font-medium text-accent-foreground shadow-[0_10px_30px_rgba(201,130,78,0.2)] disabled:cursor-not-allowed disabled:opacity-60"
+              className="rounded-xl bg-accent px-4 py-2 font-medium text-accent-foreground shadow-[0_10px_30px_rgba(201,130,78,0.2)] disabled:cursor-not-allowed disabled:opacity-60"
               disabled={isCreatingUser}
             >
               {isCreatingUser ? 'Creating user...' : 'Create user'}
@@ -319,7 +319,7 @@ export function UsersManagementPage(): JSX.Element {
                 <p>Verification: {selectedUser.isEmailVerified ? 'Verified' : 'Pending'}</p>
               </div>
               <div className="flex flex-wrap gap-2">
-                <button type="button" className="rounded-xl bg-ember px-4 py-2 font-medium text-accent-foreground shadow-[0_10px_30px_rgba(201,130,78,0.2)]" onClick={() => void handleAction(() => updateProfile(selectedUser.id, { fullName: displayName, twoFactorEnabled: selectedUser.twoFactorEnabled }))}>
+                <button type="button" className="rounded-xl bg-accent px-4 py-2 font-medium text-accent-foreground shadow-[0_10px_30px_rgba(201,130,78,0.2)]" onClick={() => void handleAction(() => updateProfile(selectedUser.id, { fullName: displayName, twoFactorEnabled: selectedUser.twoFactorEnabled }))}>
                   Save profile
                 </button>
                 <button type="button" className="rounded-xl border border-foreground/10 px-4 py-2 hover:bg-foreground/5" onClick={() => void handleAction(() => updateMemberPlan(selectedUser.id, Number(memberPlanTier)))}>

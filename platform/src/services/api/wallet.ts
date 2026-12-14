@@ -9,6 +9,7 @@ import type {
   WalletAccountType,
   WalletAuditLog,
   WalletApprovalWorkflow,
+  WalletExchangeRate,
   WalletSettings,
   WalletTransaction,
   WalletWithdrawalMethod,
@@ -148,7 +149,17 @@ export async function releaseWithdrawalHolds(userId: string, levelTier: number):
   return releasedCount;
 }
 
-const DEFAULT_WALLET_SETTINGS: WalletSettings = {
+type RequiredWalletSettings = WalletSettings & {
+  internalTransfersEnabled: boolean;
+  internalTransferUnlockPrice: number;
+  multiplierPremiumEnabled: boolean;
+  paidMembershipMinTier: number;
+  withdrawalHoldThreshold: number;
+  membershipFeeEnforcementStartWithdrawalCount: number;
+  blockWithoutFeeSettlement: boolean;
+};
+
+const DEFAULT_WALLET_SETTINGS: RequiredWalletSettings = {
   minWithdrawal: 25,
   maxWithdrawal: 5000,
   processingFeePercent: 1.5,
@@ -198,31 +209,33 @@ function toBoolean(value: unknown, fallback: boolean): boolean {
   return fallback;
 }
 
-function toExchangeRates(value: unknown): WalletSettings['exchangeRates'] {
+function toExchangeRates(value: unknown): WalletExchangeRate[] {
   if (!Array.isArray(value)) {
     return DEFAULT_WALLET_SETTINGS.exchangeRates;
   }
 
-  return value
-    .map((item) => {
-      if (!item || typeof item !== 'object') return null;
+  const rates: WalletExchangeRate[] = [];
 
-      const candidate = item as Record<string, unknown>;
-      const currency = typeof candidate.currency === 'string' ? candidate.currency : '';
+  for (const item of value) {
+    if (!item || typeof item !== 'object') continue;
 
-      if (!currency) return null;
+    const candidate = item as Record<string, unknown>;
+    const currency = typeof candidate.currency === 'string' ? candidate.currency : '';
 
-      return {
-        currency,
-        rate: toNumber(candidate.rate, 1),
-        label: typeof candidate.label === 'string' ? candidate.label : undefined,
-        updatedAt: typeof candidate.updatedAt === 'string' ? candidate.updatedAt : undefined,
-      };
-    })
-    .filter((item): item is WalletSettings['exchangeRates'][number] => item !== null);
+    if (!currency) continue;
+
+    const rate: WalletExchangeRate = { currency, rate: toNumber(candidate.rate, 1) };
+
+    if (typeof candidate.label === 'string') rate.label = candidate.label;
+    if (typeof candidate.updatedAt === 'string') rate.updatedAt = candidate.updatedAt;
+
+    rates.push(rate);
+  }
+
+  return rates;
 }
 
-function mergeWalletSettings(rows: SettingRow[]): WalletSettings {
+function mergeWalletSettings(rows: SettingRow[]): RequiredWalletSettings {
   const lookup = new Map(rows.map((row) => [row.key, row.value]));
 
   return {
@@ -569,6 +582,21 @@ export async function transferWalletBalance(
   if (error) throw error;
 }
 
+const walletDebitTransactionTypes = new Set([
+  'withdrawal_request',
+  'withdrawal_settlement',
+  'transfer_out',
+  'processing_fee',
+  'purchase',
+  'spend',
+]);
+
+export function walletTransactionDirection(transactionType: string, amount: number): 'credit' | 'debit' {
+  if (Number.isFinite(amount) && amount < 0) return 'debit';
+
+  return walletDebitTransactionTypes.has(transactionType.trim().toLowerCase()) ? 'debit' : 'credit';
+}
+
 export async function listWalletTransactions(userId?: string, limit = 12): Promise<WalletTransaction[]> {
   let query = supabase
     .from('wallet_transactions')
@@ -846,9 +874,7 @@ export async function createWithdrawalRequest(userId: string, input: WithdrawalR
         ? 'pending'
         : finalRequestState === 'held_compliance'
           ? 'on hold'
-          : finalRequestState === 'bypassed'
-            ? 'approved'
-            : finalRequestState;
+          : finalRequestState;
 
     void Promise.all([
       notifySuperAdmins({

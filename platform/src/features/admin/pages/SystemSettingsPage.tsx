@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useAuth } from '@/app/providers/AuthProvider';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
+import { ErrorState, LoadingState } from '@/components/ui/DesignSystem';
 import { listAdminConsoleConfig, type AdminConsoleConfig } from '@/services/api/admin';
 import { listCommunicationConfig, type CommunicationConfig } from '@/services/api/communications';
 import { listCmsConfig, type CmsConfig } from '@/services/api/cms';
@@ -23,7 +23,6 @@ function formatYesNo(value: boolean): string {
 }
 
 export function SystemSettingsPage(): JSX.Element {
-  const { profile } = useAuth();
   const [adminConfig, setAdminConfig] = useState<AdminConsoleConfig | null>(null);
   const [communicationConfig, setCommunicationConfig] = useState<CommunicationConfig | null>(null);
   const [cmsConfig, setCmsConfig] = useState<CmsConfig | null>(null);
@@ -32,9 +31,13 @@ export function SystemSettingsPage(): JSX.Element {
   const [classroomSettings, setClassroomSettings] = useState<ClassroomRolloutSettings | null>(null);
   const [statusMessage, setStatusMessage] = useState('Loading project-wide system settings...');
   const [savingClassroom, setSavingClassroom] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     let active = true;
+    setIsLoading(true);
 
     void Promise.all([
       listAdminConsoleConfig(),
@@ -53,17 +56,24 @@ export function SystemSettingsPage(): JSX.Element {
         setFraudConfig(nextFraudConfig);
         setWithdrawalSettings(nextWithdrawalSettings);
         setClassroomSettings(nextClassroomSettings);
+        setLoadFailed(false);
         setStatusMessage('Synced live project-wide system settings.');
       })
       .catch(() => {
         if (!active) return;
+        setLoadFailed(true);
         setStatusMessage('Unable to load live system settings right now.');
+      })
+      .finally(() => {
+        if (active) {
+          setIsLoading(false);
+        }
       });
 
     return () => {
       active = false;
     };
-  }, []);
+  }, [reloadKey]);
 
   const classroomSummary = useMemo(
     () => (classroomSettings ? `${formatYesNo(classroomSettings.enabled)} · Admin routes ${formatYesNo(classroomSettings.allowAdminRoutes)} · Learner routes ${formatYesNo(classroomSettings.allowLearnerRoutes)} · Cohort ${classroomSettings.cohort}` : 'Loading...'),
@@ -81,7 +91,7 @@ export function SystemSettingsPage(): JSX.Element {
         ...classroomSettings,
         enabled: true,
         allowAdminRoutes: true,
-      }, profile?.id);
+      });
       setClassroomSettings(nextSettings);
       setStatusMessage('Classroom rollout enabled from system settings.');
     } catch (error) {
@@ -98,7 +108,7 @@ export function SystemSettingsPage(): JSX.Element {
 
     setSavingClassroom(true);
     try {
-      const nextSettings = await updateClassroomRolloutSettings({ ...classroomSettings, ...patch }, profile?.id);
+      const nextSettings = await updateClassroomRolloutSettings({ ...classroomSettings, ...patch });
       setClassroomSettings(nextSettings);
       setStatusMessage('Classroom rollout settings updated.');
     } catch (error) {
@@ -119,6 +129,11 @@ export function SystemSettingsPage(): JSX.Element {
           <p className="text-sm text-muted">{statusMessage}</p>
         </div>
       </Card>
+
+      {isLoading && !adminConfig ? <LoadingState label="Loading system settings..." /> : null}
+      {!isLoading && loadFailed ? (
+        <ErrorState message="Unable to load the live system settings." onRetry={() => setReloadKey((value) => value + 1)} />
+      ) : null}
 
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         <Card className="border border-border bg-surface-elevated">

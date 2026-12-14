@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
-import { Skeleton } from '@/components/ui/Skeleton';
+import { LoadingState } from '@/components/ui/DesignSystem';
 import type { CmsCustomPage, CmsCustomPageBlock, CmsHomeContent, CmsPricingTableBlock } from '@/types';
 import {
   buildDefaultCmsConfig,
@@ -62,13 +62,13 @@ function updateNestedValue<T>(source: T, path: Array<string | number>, value: un
 function HomeContentFields({ value, path = [], onChange }: { value: unknown; path?: Array<string | number>; onChange: (path: Array<string | number>, value: unknown) => void }): JSX.Element {
   if (typeof value === 'string') {
     const key = String(path[path.length - 1]);
-    return <label className="grid gap-2"><span className="text-xs uppercase tracking-[0.16em] text-mist/55">{fieldLabel(key)}</span><textarea className="input-base min-h-20" value={value} onChange={(event) => onChange(path, event.target.value)} /></label>;
+    return <label className="grid gap-2"><span className="text-xs uppercase tracking-[0.16em] text-muted/55">{fieldLabel(key)}</span><textarea className="input-base min-h-20" value={value} onChange={(event) => onChange(path, event.target.value)} /></label>;
   }
   if (Array.isArray(value)) {
     if (value.every((entry) => typeof entry === 'string')) {
-      return <label className="grid gap-2"><span className="text-xs uppercase tracking-[0.16em] text-mist/55">{fieldLabel(String(path[path.length - 1]))}</span><textarea className="input-base min-h-28" value={(value as string[]).join('\n')} onChange={(event) => onChange(path, event.target.value.split('\n').map((entry) => entry.trim()).filter(Boolean))} /><span className="form-hint">One entry per line.</span></label>;
+      return <label className="grid gap-2"><span className="text-xs uppercase tracking-[0.16em] text-muted/55">{fieldLabel(String(path[path.length - 1]))}</span><textarea className="input-base min-h-28" value={(value as string[]).join('\n')} onChange={(event) => onChange(path, event.target.value.split('\n').map((entry) => entry.trim()).filter(Boolean))} /><span className="form-hint">One entry per line.</span></label>;
     }
-    return <div className="grid gap-3 xl:grid-cols-2">{value.map((entry, index) => <div key={index} className="rounded-2xl border border-foreground/10 bg-black/10 p-4"><p className="mb-3 text-xs uppercase tracking-[0.18em] text-mist/50">Item {index + 1}</p><HomeContentFields value={entry} path={[...path, index]} onChange={onChange} /></div>)}</div>;
+    return <div className="grid gap-3 xl:grid-cols-2">{value.map((entry, index) => <div key={index} className="rounded-2xl border border-foreground/10 bg-black/10 p-4"><p className="mb-3 text-xs uppercase tracking-[0.18em] text-muted/50">Item {index + 1}</p><HomeContentFields value={entry} path={[...path, index]} onChange={onChange} /></div>)}</div>;
   }
   const objectEntries = Object.entries(value as Record<string, unknown>).filter(([key]) => !(path.length === 0 && key === 'pricing'));
   return <div className="grid gap-3 xl:grid-cols-2">{objectEntries.map(([key, entry]) => <div key={key} className={typeof entry === 'object' ? 'xl:col-span-2' : ''}>{typeof entry === 'object' ? <p className="mb-3 text-sm font-medium text-success/75">{fieldLabel(key)}</p> : null}<HomeContentFields value={entry} path={[...path, key]} onChange={onChange} /></div>)}</div>;
@@ -76,16 +76,16 @@ function HomeContentFields({ value, path = [], onChange }: { value: unknown; pat
 
 function HomeContentEditor({ content, onChange }: { content: CmsHomeContent; onChange: (content: CmsHomeContent) => void }): JSX.Element {
   return (
-    <div className="mt-6 rounded-2xl border border-ember/20 bg-ember/5 p-5">
+    <div className="mt-6 rounded-2xl border border-accent/20 bg-accent/5 p-5">
       <p className="text-sm uppercase tracking-[0.24em] text-accent/80">Homepage extended content</p>
-      <p className="mt-2 mb-3 text-sm text-mist/65">Navigation, metrics, sections, testimonials, FAQs, pricing, and footer content.</p>
-      <p className="mb-5 text-xs uppercase tracking-[0.18em] text-mist/45">Pricing tables on custom pages stay independent; this one controls the homepage only.</p>
+      <p className="mt-2 mb-3 text-sm text-muted/65">Navigation, metrics, sections, testimonials, FAQs, pricing, and footer content.</p>
+      <p className="mb-5 text-xs uppercase tracking-[0.18em] text-muted/45">Pricing tables on custom pages stay independent; this one controls the homepage only.</p>
       <HomeContentFields value={content} onChange={(path, value) => onChange(updateNestedValue(content, path, value))} />
       <div className="mt-6 rounded-2xl border border-foreground/10 bg-black/10 p-4">
         <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
           <div>
             <p className="text-sm uppercase tracking-[0.22em] text-success/70">Homepage pricing table</p>
-            <p className="mt-1 text-sm text-mist/65">Edit the pricing table shown on the homepage hero/content area.</p>
+            <p className="mt-1 text-sm text-muted/65">Edit the pricing table shown on the homepage hero/content area.</p>
           </div>
         </div>
         <PricingTableEditor
@@ -144,18 +144,18 @@ function duplicatePricingTableBlock(block: CmsCustomPageBlock): CmsCustomPageBlo
 
 function PricingTableEditor({ value, onChange }: { value: CmsPricingTableBlock; onChange: (value: CmsPricingTableBlock) => void }): JSX.Element {
   return (
-    <div className="grid gap-4 rounded-2xl border border-foreground/10 bg-foreground/5 p-4">
+    <div className="grid gap-4 rounded-2xl border border-border bg-surface-elevated p-4">
       <div className="grid gap-4 xl:grid-cols-2">
         <label className="grid gap-2">
-          <span className="text-sm text-mist/70">Badge</span>
+          <span className="text-sm text-muted/70">Badge</span>
           <input className="input-base" value={value.badge} onChange={(event) => onChange({ ...value, badge: event.target.value })} />
         </label>
         <label className="grid gap-2">
-          <span className="text-sm text-mist/70">Title</span>
+          <span className="text-sm text-muted/70">Title</span>
           <input className="input-base" value={value.title} onChange={(event) => onChange({ ...value, title: event.target.value })} />
         </label>
         <label className="grid gap-2 xl:col-span-2">
-          <span className="text-sm text-mist/70">Description</span>
+          <span className="text-sm text-muted/70">Description</span>
           <textarea className="input-base min-h-24" value={value.description} onChange={(event) => onChange({ ...value, description: event.target.value })} />
         </label>
       </div>
@@ -168,7 +168,7 @@ function PricingTableEditor({ value, onChange }: { value: CmsPricingTableBlock; 
             </div>
             <div className="grid gap-3 xl:grid-cols-2">
               <label className="grid gap-2">
-                <span className="text-xs uppercase tracking-[0.18em] text-mist/55">Name</span>
+                <span className="text-xs uppercase tracking-[0.18em] text-muted/55">Name</span>
                 <input
                   className="input-base"
                   value={tier.name}
@@ -176,7 +176,7 @@ function PricingTableEditor({ value, onChange }: { value: CmsPricingTableBlock; 
                 />
               </label>
               <label className="grid gap-2">
-                <span className="text-xs uppercase tracking-[0.18em] text-mist/55">Price</span>
+                <span className="text-xs uppercase tracking-[0.18em] text-muted/55">Price</span>
                 <input
                   className="input-base"
                   value={tier.price}
@@ -184,7 +184,7 @@ function PricingTableEditor({ value, onChange }: { value: CmsPricingTableBlock; 
                 />
               </label>
               <label className="grid gap-2 xl:col-span-2">
-                <span className="text-xs uppercase tracking-[0.18em] text-mist/55">Description</span>
+                <span className="text-xs uppercase tracking-[0.18em] text-muted/55">Description</span>
                 <textarea
                   className="input-base min-h-24"
                   value={tier.description}
@@ -192,7 +192,7 @@ function PricingTableEditor({ value, onChange }: { value: CmsPricingTableBlock; 
                 />
               </label>
               <label className="grid gap-2">
-                <span className="text-xs uppercase tracking-[0.18em] text-mist/55">CTA label</span>
+                <span className="text-xs uppercase tracking-[0.18em] text-muted/55">CTA label</span>
                 <input
                   className="input-base"
                   value={tier.ctaLabel}
@@ -200,7 +200,7 @@ function PricingTableEditor({ value, onChange }: { value: CmsPricingTableBlock; 
                 />
               </label>
               <label className="grid gap-2">
-                <span className="text-xs uppercase tracking-[0.18em] text-mist/55">CTA href</span>
+                <span className="text-xs uppercase tracking-[0.18em] text-muted/55">CTA href</span>
                 <input
                   className="input-base"
                   value={tier.ctaHref}
@@ -208,7 +208,7 @@ function PricingTableEditor({ value, onChange }: { value: CmsPricingTableBlock; 
                 />
               </label>
               <label className="grid gap-2 xl:col-span-2">
-                <span className="text-xs uppercase tracking-[0.18em] text-mist/55">Features</span>
+                <span className="text-xs uppercase tracking-[0.18em] text-muted/55">Features</span>
                 <textarea
                   className="input-base min-h-24"
                   value={joinLines(tier.features)}
@@ -249,26 +249,26 @@ function CustomPageBlocksEditor({
         <p className="text-sm uppercase tracking-[0.24em] text-success/70">Page blocks</p>
         <button
           type="button"
-          className="rounded-xl border border-foreground/10 px-3 py-2 text-sm text-mist/80 hover:bg-foreground/5 disabled:opacity-50"
+          className="rounded-xl border border-foreground/10 px-3 py-2 text-sm text-muted/80 hover:bg-foreground/5 disabled:opacity-50"
           onClick={() => onBlocksChange([...blocks, createPricingTableBlock()])}
         >
           Add pricing table
         </button>
       </div>
 
-      {blocks.length === 0 ? <p className="text-sm text-mist/60">No blocks yet. Add the pricing table to place it on this page.</p> : null}
+      {blocks.length === 0 ? <p className="text-sm text-muted/60">No blocks yet. Add the pricing table to place it on this page.</p> : null}
 
       {blocks.map((block, index) => (
-        <div key={block.id} className="rounded-2xl border border-foreground/10 bg-foreground/5 p-4">
+        <div key={block.id} className="rounded-2xl border border-border bg-surface-elevated p-4">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <p className="text-xs uppercase tracking-[0.2em] text-mist/50">{block.type === 'pricingTable' ? 'Pricing table' : block.type}</p>
-              <p className="mt-1 text-sm text-mist/65">This pricing table instance has its own copy of the content.</p>
+              <p className="text-xs uppercase tracking-[0.2em] text-muted/50">{block.type === 'pricingTable' ? 'Pricing table' : block.type}</p>
+              <p className="mt-1 text-sm text-muted/65">This pricing table instance has its own copy of the content.</p>
             </div>
             <div className="flex flex-wrap gap-2">
               <button
                 type="button"
-                className="rounded-xl border border-foreground/10 px-3 py-2 text-sm text-mist/80 hover:bg-foreground/5 disabled:opacity-50"
+                className="rounded-xl border border-foreground/10 px-3 py-2 text-sm text-muted/80 hover:bg-foreground/5 disabled:opacity-50"
                 onClick={() => moveBlock(index, -1)}
                 disabled={index === 0}
               >
@@ -276,7 +276,7 @@ function CustomPageBlocksEditor({
               </button>
               <button
                 type="button"
-                className="rounded-xl border border-foreground/10 px-3 py-2 text-sm text-mist/80 hover:bg-foreground/5 disabled:opacity-50"
+                className="rounded-xl border border-foreground/10 px-3 py-2 text-sm text-muted/80 hover:bg-foreground/5 disabled:opacity-50"
                 onClick={() => moveBlock(index, 1)}
                 disabled={index === blocks.length - 1}
               >
@@ -284,14 +284,14 @@ function CustomPageBlocksEditor({
               </button>
               <button
                 type="button"
-                className="rounded-xl border border-foreground/10 px-3 py-2 text-sm text-mist/80 hover:bg-foreground/5"
+                className="rounded-xl border border-foreground/10 px-3 py-2 text-sm text-muted/80 hover:bg-foreground/5"
                 onClick={() => onBlocksChange([...blocks.slice(0, index + 1), duplicatePricingTableBlock(block), ...blocks.slice(index + 1)])}
               >
                 Duplicate
               </button>
               <button
                 type="button"
-                className="rounded-xl border border-foreground/10 px-3 py-2 text-sm text-mist/80 hover:bg-foreground/5"
+                className="rounded-xl border border-foreground/10 px-3 py-2 text-sm text-muted/80 hover:bg-foreground/5"
                 onClick={() => onBlocksChange(blocks.filter((_, currentIndex) => currentIndex !== index))}
               >
                 Remove
@@ -330,43 +330,43 @@ function CustomPageEditor({
           <p className="text-sm uppercase tracking-[0.24em] text-accent/70">Custom page</p>
           <h3 className="mt-2 text-2xl font-semibold text-foreground">{page.title || 'Untitled page'}</h3>
         </div>
-        <button type="button" className="rounded-xl border border-foreground/10 px-3 py-2 text-sm text-mist/80 hover:bg-foreground/5" onClick={onRemove}>
+        <button type="button" className="rounded-xl border border-foreground/10 px-3 py-2 text-sm text-muted/80 hover:bg-foreground/5" onClick={onRemove}>
           Remove
         </button>
       </div>
 
       <div className="mt-5 grid gap-4 xl:grid-cols-2">
         <label className="grid gap-2">
-          <span className="text-sm text-mist/70">Slug</span>
+          <span className="text-sm text-muted/70">Slug</span>
           <input className="input-base" value={page.slug} onChange={(event) => onChange({ slug: normalizeSlug(event.target.value) || 'custom-page' })} />
           <p className="form-hint">Public route uses `/pages/{page.slug || 'custom-page'}`.</p>
         </label>
         <label className="grid gap-2">
-          <span className="text-sm text-mist/70">Eyebrow</span>
+          <span className="text-sm text-muted/70">Eyebrow</span>
           <input className="input-base" value={page.eyebrow} onChange={(event) => onChange({ eyebrow: event.target.value })} />
         </label>
         <label className="grid gap-2 xl:col-span-2">
-          <span className="text-sm text-mist/70">Title</span>
+          <span className="text-sm text-muted/70">Title</span>
           <input className="input-base" value={page.title} onChange={(event) => onChange({ title: event.target.value })} />
         </label>
         <label className="grid gap-2 xl:col-span-2">
-          <span className="text-sm text-mist/70">Summary</span>
+          <span className="text-sm text-muted/70">Summary</span>
           <textarea className="input-base min-h-24" value={page.summary} onChange={(event) => onChange({ summary: event.target.value })} />
         </label>
         <label className="grid gap-2 xl:col-span-2">
-          <span className="text-sm text-mist/70">Body</span>
+          <span className="text-sm text-muted/70">Body</span>
           <textarea className="input-base min-h-28" value={page.body} onChange={(event) => onChange({ body: event.target.value })} />
         </label>
         <label className="grid gap-2">
-          <span className="text-sm text-mist/70">CTA label</span>
+          <span className="text-sm text-muted/70">CTA label</span>
           <input className="input-base" value={page.ctaLabel} onChange={(event) => onChange({ ctaLabel: event.target.value })} />
         </label>
         <label className="grid gap-2">
-          <span className="text-sm text-mist/70">CTA href</span>
+          <span className="text-sm text-muted/70">CTA href</span>
           <input className="input-base" value={page.ctaHref} onChange={(event) => onChange({ ctaHref: event.target.value })} />
         </label>
         <label className="grid gap-2 xl:col-span-2">
-          <span className="text-sm text-mist/70">Highlights</span>
+          <span className="text-sm text-muted/70">Highlights</span>
           <textarea className="input-base min-h-24" value={joinLines(page.highlights)} onChange={(event) => onChange({ highlights: splitLines(event.target.value) })} />
           <span className="form-hint">One highlight per line.</span>
         </label>
@@ -381,22 +381,22 @@ function CustomPageEditor({
         <p className="text-sm uppercase tracking-[0.24em] text-success/70">Content items</p>
         <div className="grid gap-3 xl:grid-cols-2">
           {page.items.map((item, index) => (
-            <div key={`${page.slug}-${index}`} className="rounded-2xl border border-foreground/10 bg-foreground/5 p-4">
+            <div key={`${page.slug}-${index}`} className="rounded-2xl border border-border bg-surface-elevated p-4">
               <div className="grid gap-3">
                 <label className="grid gap-2">
-                  <span className="text-xs uppercase tracking-[0.2em] text-mist/50">Item label</span>
+                  <span className="text-xs uppercase tracking-[0.2em] text-muted/50">Item label</span>
                   <input className="input-base" value={item.meta ?? ''} onChange={(event) => onChange({ items: updateNestedValue(page.items, [index, 'meta'], event.target.value) })} />
                 </label>
                 <label className="grid gap-2">
-                  <span className="text-xs uppercase tracking-[0.2em] text-mist/50">Title</span>
+                  <span className="text-xs uppercase tracking-[0.2em] text-muted/50">Title</span>
                   <input className="input-base" value={item.title} onChange={(event) => onChange({ items: updateNestedValue(page.items, [index, 'title'], event.target.value) })} />
                 </label>
                 <label className="grid gap-2">
-                  <span className="text-xs uppercase tracking-[0.2em] text-mist/50">Body</span>
+                  <span className="text-xs uppercase tracking-[0.2em] text-muted/50">Body</span>
                   <textarea className="input-base min-h-24" value={item.body} onChange={(event) => onChange({ items: updateNestedValue(page.items, [index, 'body'], event.target.value) })} />
                 </label>
                 <label className="grid gap-2">
-                  <span className="text-xs uppercase tracking-[0.2em] text-mist/50">Link target</span>
+                  <span className="text-xs uppercase tracking-[0.2em] text-muted/50">Link target</span>
                   <input className="input-base" value={item.href ?? ''} onChange={(event) => onChange({ items: updateNestedValue(page.items, [index, 'href'], event.target.value) })} />
                 </label>
               </div>
@@ -423,25 +423,17 @@ function CustomPagesEditor({
     onChange(nextPages);
   };
 
-  const updatePageItem = (index: number, itemIndex: number, patch: Partial<CmsContentItem>) => {
-    const nextPages = [...pages];
-    const items = [...nextPages[index].items];
-    items[itemIndex] = { ...items[itemIndex], ...patch };
-    nextPages[index] = { ...nextPages[index], items };
-    onChange(nextPages);
-  };
-
   return (
     <Card className="border border-foreground/10 bg-foreground/5">
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div>
           <p className="text-sm uppercase tracking-[0.24em] text-accent/70">Custom pages</p>
           <h2 className="mt-2 text-2xl font-semibold text-foreground">Create new public pages</h2>
-          <p className="mt-2 max-w-3xl text-sm text-mist/70">These pages are stored in Supabase and can be routed at `/pages/:slug`.</p>
+          <p className="mt-2 max-w-3xl text-sm text-muted/70">These pages are stored in Supabase and can be routed at `/pages/:slug`.</p>
         </div>
         <button
           type="button"
-          className="rounded-xl bg-ember px-4 py-2 font-medium text-accent-foreground shadow-[0_10px_30px_rgba(201,130,78,0.2)]"
+          className="rounded-xl bg-accent px-4 py-2 font-medium text-accent-foreground shadow-[0_10px_30px_rgba(201,130,78,0.2)]"
           onClick={() => onChange([...pages, createCustomPageDraft(existingSlugs)])}
         >
           Add page
@@ -449,7 +441,7 @@ function CustomPagesEditor({
       </div>
 
       <div className="mt-5 space-y-4">
-        {pages.length === 0 ? <p className="text-sm text-mist/60">No custom pages yet. Add one to start publishing routes from the CMS.</p> : null}
+        {pages.length === 0 ? <p className="text-sm text-muted/60">No custom pages yet. Add one to start publishing routes from the CMS.</p> : null}
         {pages.map((page, index) => (
           <CustomPageEditor
             key={page.slug || index}
@@ -507,52 +499,52 @@ function CmsSectionEditor({
         <div>
           <p className="text-sm uppercase tracking-[0.24em] text-accent/70">{getCmsPageLabel(pageKey)}</p>
           <h3 className="mt-2 text-2xl font-semibold text-foreground">{page.title}</h3>
-          <p className="mt-2 max-w-3xl text-sm text-mist/70">{page.summary}</p>
+          <p className="mt-2 max-w-3xl text-sm text-muted/70">{page.summary}</p>
         </div>
-        <span className="rounded-full border border-foreground/10 bg-foreground/5 px-3 py-2 text-xs uppercase tracking-[0.2em] text-mist/60">
+        <span className="rounded-full border border-foreground/10 bg-foreground/5 px-3 py-2 text-xs uppercase tracking-[0.2em] text-muted/60">
           {page.items.length} items
         </span>
       </div>
 
       <div className="mt-5 grid gap-4 xl:grid-cols-2">
         <label className="grid gap-2">
-          <span className="text-sm text-mist/70">Eyebrow</span>
+          <span className="text-sm text-muted/70">Eyebrow</span>
           <input className="input-base" value={page.eyebrow} onChange={(event) => onPageChange({ eyebrow: event.target.value })} />
           <p className="form-hint">Short label shown above the section title.</p>
         </label>
 
         <label className="grid gap-2">
-          <span className="text-sm text-mist/70">CTA label</span>
+          <span className="text-sm text-muted/70">CTA label</span>
           <input className="input-base" value={page.ctaLabel} onChange={(event) => onPageChange({ ctaLabel: event.target.value })} />
           <p className="form-hint">Button copy shown to readers.</p>
         </label>
 
         <label className="grid gap-2 xl:col-span-2">
-          <span className="text-sm text-mist/70">Title</span>
+          <span className="text-sm text-muted/70">Title</span>
           <input className="input-base" value={page.title} onChange={(event) => onPageChange({ title: event.target.value })} />
           <p className="form-hint">Use a clear heading for the public page section.</p>
         </label>
 
         <label className="grid gap-2 xl:col-span-2">
-          <span className="text-sm text-mist/70">Summary</span>
+          <span className="text-sm text-muted/70">Summary</span>
           <textarea className="input-base min-h-24" value={page.summary} onChange={(event) => onPageChange({ summary: event.target.value })} />
           <p className="form-hint">This appears as the supporting copy under the title.</p>
         </label>
 
         <label className="grid gap-2 xl:col-span-2">
-          <span className="text-sm text-mist/70">Body</span>
+          <span className="text-sm text-muted/70">Body</span>
           <textarea className="input-base min-h-28" value={page.body} onChange={(event) => onPageChange({ body: event.target.value })} />
           <p className="form-hint">Long-form explanation displayed in the page content area.</p>
         </label>
 
         <label className="grid gap-2">
-          <span className="text-sm text-mist/70">CTA link</span>
+          <span className="text-sm text-muted/70">CTA link</span>
           <input className="input-base" value={page.ctaHref} onChange={(event) => onPageChange({ ctaHref: event.target.value })} />
           <p className="form-hint">Internal links keep the router in control.</p>
         </label>
 
         <label className="grid gap-2">
-          <span className="text-sm text-mist/70">Highlights</span>
+          <span className="text-sm text-muted/70">Highlights</span>
           <textarea
             className="input-base min-h-28"
             value={joinLines(page.highlights)}
@@ -566,25 +558,25 @@ function CmsSectionEditor({
         <p className="text-sm uppercase tracking-[0.24em] text-success/70">Content items</p>
         <div className="grid gap-3 xl:grid-cols-2">
           {page.items.map((item, index) => (
-            <div key={`${pageKey}-${index}`} className="rounded-2xl border border-foreground/10 bg-foreground/5 p-4">
+            <div key={`${pageKey}-${index}`} className="rounded-2xl border border-border bg-surface-elevated p-4">
               <div className="grid gap-3">
                 <label className="grid gap-2">
-                  <span className="text-xs uppercase tracking-[0.2em] text-mist/50">Item label</span>
+                  <span className="text-xs uppercase tracking-[0.2em] text-muted/50">Item label</span>
                   <input className="input-base" value={item.meta ?? ''} onChange={(event) => onItemChange(index, { meta: event.target.value })} />
                 </label>
 
                 <label className="grid gap-2">
-                  <span className="text-xs uppercase tracking-[0.2em] text-mist/50">Title</span>
+                  <span className="text-xs uppercase tracking-[0.2em] text-muted/50">Title</span>
                   <input className="input-base" value={item.title} onChange={(event) => onItemChange(index, { title: event.target.value })} />
                 </label>
 
                 <label className="grid gap-2">
-                  <span className="text-xs uppercase tracking-[0.2em] text-mist/50">Body</span>
+                  <span className="text-xs uppercase tracking-[0.2em] text-muted/50">Body</span>
                   <textarea className="input-base min-h-24" value={item.body} onChange={(event) => onItemChange(index, { body: event.target.value })} />
                 </label>
 
                 <label className="grid gap-2">
-                  <span className="text-xs uppercase tracking-[0.2em] text-mist/50">Link target</span>
+                  <span className="text-xs uppercase tracking-[0.2em] text-muted/50">Link target</span>
                   <input className="input-base" value={item.href ?? ''} onChange={(event) => onItemChange(index, { href: event.target.value })} />
                 </label>
               </div>
@@ -600,7 +592,9 @@ function CmsSectionEditor({
 
 export function CmsManagementPage(): JSX.Element {
   const [config, setConfig] = useState<CmsConfig>(buildDefaultCmsConfig());
-  const [documentStates, setDocumentStates] = useState<Record<CmsPageKey, { status: CmsPublicationStatus; version: number; scheduledPublishAt: string | null }>>({});
+  const [documentStates, setDocumentStates] = useState<Record<CmsPageKey, { status: CmsPublicationStatus; version: number; scheduledPublishAt: string | null }>>(
+    {} as Record<CmsPageKey, { status: CmsPublicationStatus; version: number; scheduledPublishAt: string | null }>,
+  );
   const [statusMessage, setStatusMessage] = useState('Loading CMS content...');
   const [isSaving, setIsSaving] = useState(false);
   const [isPublishing, setIsPublishing] = useState(false);
@@ -759,63 +753,45 @@ export function CmsManagementPage(): JSX.Element {
 
   return (
     <div className="page-transition space-y-8">
-      {isLoading ? (
-        <>
-          <Card className="space-y-4">
-            <Skeleton className="h-4 w-40" />
-            <Skeleton className="h-10 w-3/5" />
-            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-              <Skeleton className="h-24" />
-              <Skeleton className="h-24" />
-              <Skeleton className="h-24" />
-              <Skeleton className="h-24" />
-              <Skeleton className="h-24" />
-              <Skeleton className="h-24" />
-            </div>
-          </Card>
-          <Skeleton className="h-32" />
-          <Skeleton className="h-14" />
-          <Skeleton className="h-[46rem]" />
-        </>
-      ) : null}
-      <Card className="relative overflow-hidden border border-foreground/10 bg-[radial-gradient(circle_at_top_left,rgba(255,156,76,0.18),transparent_34%),linear-gradient(135deg,rgba(10,12,16,0.97),rgba(20,24,31,0.98))]">
-        <div className="absolute inset-0 bg-[linear-gradient(120deg,transparent,rgba(255,255,255,0.03),transparent)]" />
+      {isLoading ? <LoadingState label="Loading CMS configuration..." /> : null}
+      <Card className="relative overflow-hidden border border-border bg-[radial-gradient(circle_at_top_left,hsl(var(--chart-1)/0.16),transparent_36%),linear-gradient(135deg,hsl(var(--color-surface))_0%,hsl(var(--color-surface-elevated))_100%)]">
+        <div className="absolute inset-0 bg-[linear-gradient(120deg,transparent,hsl(var(--color-foreground)/0.03),transparent)]" />
         <div className="relative flex flex-col gap-6 xl:flex-row xl:items-end xl:justify-between">
           <div className="max-w-4xl space-y-4">
             <p className="text-sm uppercase tracking-[0.35em] text-accent/80">Phase 12 CMS</p>
             <h1 className="text-4xl font-bold text-foreground md:text-5xl">Go4Wealth content management</h1>
-            <p className="max-w-3xl text-base text-mist/80">
+            <p className="max-w-3xl text-base text-muted/80">
               Edit the homepage, about, FAQ, contact, news, announcements, help center, privacy policy, terms, blog, SEO, meta tags, Open Graph, sitemap, robots, custom URLs, landing pages, advertiser pages, and user guides from one admin workspace.
             </p>
           </div>
 
           <div className="grid gap-3 sm:grid-cols-2 xl:w-[32rem] xl:grid-cols-3">
-            <div className="rounded-2xl border border-foreground/10 bg-foreground/5 p-4">
-              <p className="text-sm text-mist/60">Site name</p>
+            <div className="rounded-2xl border border-border bg-surface-elevated p-4">
+              <p className="text-sm text-muted/60">Site name</p>
               <p className="mt-2 text-2xl font-semibold text-foreground">{config.siteName}</p>
             </div>
-            <div className="rounded-2xl border border-foreground/10 bg-foreground/5 p-4">
-              <p className="text-sm text-mist/60">Pages</p>
+            <div className="rounded-2xl border border-border bg-surface-elevated p-4">
+              <p className="text-sm text-muted/60">Pages</p>
               <p className="mt-2 text-3xl font-bold text-foreground">{summary.pages}</p>
             </div>
-            <div className="rounded-2xl border border-foreground/10 bg-foreground/5 p-4">
-              <p className="text-sm text-mist/60">Highlights</p>
+            <div className="rounded-2xl border border-border bg-surface-elevated p-4">
+              <p className="text-sm text-muted/60">Highlights</p>
               <p className="mt-2 text-3xl font-bold text-foreground">{summary.totalHighlights}</p>
             </div>
-            <div className="rounded-2xl border border-foreground/10 bg-foreground/5 p-4">
-              <p className="text-sm text-mist/60">Content items</p>
+            <div className="rounded-2xl border border-border bg-surface-elevated p-4">
+              <p className="text-sm text-muted/60">Content items</p>
               <p className="mt-2 text-3xl font-bold text-foreground">{summary.totalItems}</p>
             </div>
-            <div className="rounded-2xl border border-foreground/10 bg-foreground/5 p-4">
-              <p className="text-sm text-mist/60">Custom pages</p>
+            <div className="rounded-2xl border border-border bg-surface-elevated p-4">
+              <p className="text-sm text-muted/60">Custom pages</p>
               <p className="mt-2 text-3xl font-bold text-foreground">{summary.customPages}</p>
             </div>
-            <div className="rounded-2xl border border-foreground/10 bg-foreground/5 p-4">
-              <p className="text-sm text-mist/60">Editing mode</p>
+            <div className="rounded-2xl border border-border bg-surface-elevated p-4">
+              <p className="text-sm text-muted/60">Editing mode</p>
               <p className="mt-2 text-2xl font-semibold text-foreground">Admin controlled</p>
             </div>
-            <div className="rounded-2xl border border-foreground/10 bg-foreground/5 p-4">
-              <p className="text-sm text-mist/60">Preview</p>
+            <div className="rounded-2xl border border-border bg-surface-elevated p-4">
+              <p className="text-sm text-muted/60">Preview</p>
               <Link to="/" className="mt-2 inline-flex text-sm font-medium text-accent hover:underline">
                 Open homepage
               </Link>
@@ -829,7 +805,7 @@ export function CmsManagementPage(): JSX.Element {
           <div>
             <p className="text-sm uppercase tracking-[0.24em] text-accent/70">Publishing controls</p>
             <h2 className="mt-2 text-3xl font-semibold text-foreground">Editable site-wide content</h2>
-            <p className="mt-2 max-w-3xl text-mist/75">
+            <p className="mt-2 max-w-3xl text-muted/75">
               Each section below persists to Supabase-backed CMS storage, so administrators can update public-facing copy without a deploy.
             </p>
           </div>
@@ -847,16 +823,16 @@ export function CmsManagementPage(): JSX.Element {
           </div>
         </div>
 
-        <p className="mt-4 text-sm text-mist/70">{statusMessage}</p>
-        <div className="mt-4 flex flex-wrap items-end gap-3 rounded-xl border border-foreground/10 bg-foreground/5 p-4">
+        <p className="mt-4 text-sm text-muted/70">{statusMessage}</p>
+        <div className="mt-4 flex flex-wrap items-end gap-3 rounded-xl border border-border bg-surface-elevated p-4">
           <label className="grid gap-2">
-            <span className="text-xs uppercase tracking-[0.2em] text-mist/60">Schedule publication</span>
+            <span className="text-xs uppercase tracking-[0.2em] text-muted/60">Schedule publication</span>
             <input className="input-base" type="datetime-local" value={scheduledPublishAt} onChange={(event) => setScheduledPublishAt(event.target.value)} />
           </label>
           <Button variant="ghost" onClick={() => void handleSchedule()} disabled={isPublishing || !scheduledPublishAt}>
             Schedule release
           </Button>
-          <p className="max-w-xl text-xs text-mist/60">Scheduling records the intended release and revision. The trusted <code>publish_scheduled_cms_documents</code> worker hook promotes it when the time arrives.</p>
+          <p className="max-w-xl text-xs text-muted/60">Scheduling records the intended release and revision. The trusted <code>publish_scheduled_cms_documents</code> worker hook promotes it when the time arrives.</p>
         </div>
       </Card>
 
@@ -865,22 +841,22 @@ export function CmsManagementPage(): JSX.Element {
           <div>
             <p className="text-sm uppercase tracking-[0.24em] text-accent/70">Revision history</p>
             <h2 className="mt-2 text-2xl font-semibold text-foreground">Traceable content changes</h2>
-            <p className="mt-2 text-sm text-mist/70">Restore a recorded publication or scheduled revision as a new draft before releasing it again.</p>
+            <p className="mt-2 text-sm text-muted/70">Restore a recorded publication or scheduled revision as a new draft before releasing it again.</p>
           </div>
           <label className="grid gap-2">
-            <span className="text-xs uppercase tracking-[0.2em] text-mist/60">Page</span>
+            <span className="text-xs uppercase tracking-[0.2em] text-muted/60">Page</span>
             <select className="input-base" value={revisionPage} onChange={(event) => setRevisionPage(event.target.value as CmsPageKey)}>
               {pageOrder.map((pageKey) => <option key={pageKey} value={pageKey}>{getCmsPageLabel(pageKey)}</option>)}
             </select>
           </label>
         </div>
         <div className="mt-5 space-y-2">
-          {revisions.length === 0 ? <p className="text-sm text-mist/60">No revisions recorded for this page yet.</p> : null}
+          {revisions.length === 0 ? <p className="text-sm text-muted/60">No revisions recorded for this page yet.</p> : null}
           {revisions.map((revision) => (
             <div key={revision.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-foreground/10 bg-foreground/5 p-3">
               <div>
                 <p className="text-sm font-medium text-foreground">Version {revision.version} · {revision.status}</p>
-                <p className="text-xs text-mist/60">{revision.changeSummary || 'Content change'} · {new Date(revision.createdAt).toLocaleString()}</p>
+                <p className="text-xs text-muted/60">{revision.changeSummary || 'Content change'} · {new Date(revision.createdAt).toLocaleString()}</p>
               </div>
               <Button variant="ghost" onClick={() => void handleRollback(revision.id)}>Restore as draft</Button>
             </div>
@@ -890,7 +866,7 @@ export function CmsManagementPage(): JSX.Element {
 
     <div className="space-y-4">
       <label className="grid gap-2">
-        <span className="text-sm text-mist/70">Site name</span>
+        <span className="text-sm text-muted/70">Site name</span>
         <input className="input-base max-w-xl" value={config.siteName} onChange={(event) => setConfig((current) => ({ ...current, siteName: event.target.value }))} />
           <p className="form-hint">This name appears in the public app header and page metadata.</p>
           {summary.missingSiteName ? <p className="form-error">Site name is required.</p> : null}
@@ -904,7 +880,7 @@ export function CmsManagementPage(): JSX.Element {
 
       <div className="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-foreground/10 bg-foreground/5 px-4 py-3">
-          <p className="text-xs uppercase tracking-[0.2em] text-mist/60">Section visibility</p>
+          <p className="text-xs uppercase tracking-[0.2em] text-muted/60">Section visibility</p>
           <div className="flex flex-wrap gap-2">
             <Button variant="ghost" onClick={expandAllSections}>Expand all sections</Button>
             <Button variant="ghost" onClick={collapseAllSections}>Collapse all sections</Button>
@@ -920,13 +896,13 @@ export function CmsManagementPage(): JSX.Element {
               aria-expanded={expandedSections[pageKey]}
               aria-controls={`cms-section-${pageKey}`}
             >
-              <span className="flex flex-wrap items-center gap-2 text-xs uppercase tracking-[0.18em] text-mist/60">
+              <span className="flex flex-wrap items-center gap-2 text-xs uppercase tracking-[0.18em] text-muted/60">
                 <span>{getCmsPageLabel(pageKey)}</span>
                 <span className="rounded-full border border-foreground/10 px-2 py-1">{documentStates[pageKey]?.status ?? 'draft'}</span>
                 <span>v{documentStates[pageKey]?.version ?? 0}</span>
                 {documentStates[pageKey]?.scheduledPublishAt ? <span>scheduled {new Date(documentStates[pageKey].scheduledPublishAt as string).toLocaleString()}</span> : null}
               </span>
-              <span className="rounded-full border border-foreground/10 px-3 py-1 text-xs uppercase tracking-[0.18em] text-mist/60">
+              <span className="rounded-full border border-foreground/10 px-3 py-1 text-xs uppercase tracking-[0.18em] text-muted/60">
                 {expandedSections[pageKey] ? 'Collapse' : 'Expand'}
               </span>
             </button>

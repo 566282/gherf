@@ -34,6 +34,14 @@ function buildReport() {
     campaignPerformance: [],
     rewardDistribution: [],
     withdrawalStatistics: { totalRequests: 0, totalVolume: 0, approvedRate: 0, byStatus: [], byMethod: [] },
+    walletTransactions: {
+      totalTransactions: 4,
+      credits: 30,
+      debits: 13,
+      netFlow: 17,
+      byType: [{ label: 'bonus_reward', value: 1 }],
+      byDay: [{ label: '2026-07-05', value: 4 }],
+    },
     referralPerformance: {
       referredUsers: 0,
       qualifiedReferrals: 0,
@@ -68,6 +76,8 @@ describe('AnalyticsReportingPage', () => {
     expect(await screen.findByText('Enterprise analytics')).toBeInTheDocument();
     expect(screen.getAllByText('Live dashboard').length).toBeGreaterThan(0);
     expect(screen.getByText('Connected to Supabase and refreshed from production-backed analytics tables.')).toBeInTheDocument();
+    expect(screen.getByText('Credits, debits, and net movement')).toBeInTheDocument();
+    expect(screen.getByText('$17.00')).toBeInTheDocument();
 
     await waitFor(() => expect(analyticsApiState.listAnalyticsReport).toHaveBeenCalledTimes(1));
 

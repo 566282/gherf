@@ -630,8 +630,8 @@ export function AdminPanelPage() {
 
   return (
     <div className="space-y-8">
-      <Card className="relative overflow-hidden border border-foreground/10 bg-[radial-gradient(circle_at_top_left,rgba(255,156,76,0.2),transparent_36%),linear-gradient(135deg,rgba(10,12,16,0.95),rgba(20,24,31,0.98))]">
-        <div className="absolute inset-0 bg-[linear-gradient(120deg,transparent,rgba(255,255,255,0.03),transparent)]" />
+      <Card className="relative overflow-hidden border border-border bg-[radial-gradient(circle_at_top_left,hsl(var(--chart-1)/0.16),transparent_36%),linear-gradient(135deg,hsl(var(--color-surface))_0%,hsl(var(--color-surface-elevated))_100%)]">
+        <div className="absolute inset-0 bg-[linear-gradient(120deg,transparent,hsl(var(--color-foreground)/0.03),transparent)]" />
         <div className="relative flex flex-col gap-6 xl:flex-row xl:items-end xl:justify-between">
           <div className="max-w-4xl space-y-4">
             <p className="text-sm uppercase tracking-[0.35em] text-accent/80">Phase 7 admin console</p>
@@ -694,7 +694,7 @@ export function AdminPanelPage() {
 
         <div className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-6">
           <div className="rounded-2xl border border-border bg-background p-4">
-            <div className="flex items-start justify-between gap-3">
+            <div className="flex flex-wrap items-start justify-between gap-2">
               <p className="text-xs uppercase tracking-[0.2em] text-muted">Users</p>
               <span className={`rounded-full border px-2 py-1 text-[10px] uppercase tracking-[0.18em] ${statusBadgeClass(getMetricStatus(livePlatformStats.users, { healthy: 1, warning: 1 }).tone)}`}>
                 {getMetricStatus(livePlatformStats.users, { healthy: 1, warning: 1 }).label}
@@ -703,7 +703,7 @@ export function AdminPanelPage() {
             <p className="mt-2 text-3xl font-bold text-foreground">{livePlatformStats.users}</p>
           </div>
           <div className="rounded-2xl border border-border bg-background p-4">
-            <div className="flex items-start justify-between gap-3">
+            <div className="flex flex-wrap items-start justify-between gap-2">
               <p className="text-xs uppercase tracking-[0.2em] text-muted">Campaigns</p>
               <span className={`rounded-full border px-2 py-1 text-[10px] uppercase tracking-[0.18em] ${statusBadgeClass(getMetricStatus(livePlatformStats.campaigns, { healthy: 1, warning: 1 }).tone)}`}>
                 {getMetricStatus(livePlatformStats.campaigns, { healthy: 1, warning: 1 }).label}
@@ -712,7 +712,7 @@ export function AdminPanelPage() {
             <p className="mt-2 text-3xl font-bold text-foreground">{livePlatformStats.campaigns}</p>
           </div>
           <div className="rounded-2xl border border-border bg-background p-4">
-            <div className="flex items-start justify-between gap-3">
+            <div className="flex flex-wrap items-start justify-between gap-2">
               <p className="text-xs uppercase tracking-[0.2em] text-muted">Support tickets</p>
               <span className={`rounded-full border px-2 py-1 text-[10px] uppercase tracking-[0.18em] ${statusBadgeClass(getMetricStatus(livePlatformStats.supportTickets, { healthy: 1, warning: 6 }).tone)}`}>
                 {getMetricStatus(livePlatformStats.supportTickets, { healthy: 1, warning: 6 }).label}
@@ -721,7 +721,7 @@ export function AdminPanelPage() {
             <p className="mt-2 text-3xl font-bold text-foreground">{livePlatformStats.supportTickets}</p>
           </div>
           <div className="rounded-2xl border border-border bg-background p-4">
-            <div className="flex items-start justify-between gap-3">
+            <div className="flex flex-wrap items-start justify-between gap-2">
               <p className="text-xs uppercase tracking-[0.2em] text-muted">Audit logs</p>
               <span className={`rounded-full border px-2 py-1 text-[10px] uppercase tracking-[0.18em] ${statusBadgeClass(getMetricStatus(livePlatformStats.auditLogs, { healthy: 1, warning: 10 }).tone)}`}>
                 {getMetricStatus(livePlatformStats.auditLogs, { healthy: 1, warning: 10 }).label}
@@ -730,7 +730,7 @@ export function AdminPanelPage() {
             <p className="mt-2 text-3xl font-bold text-foreground">{livePlatformStats.auditLogs}</p>
           </div>
           <div className="rounded-2xl border border-border bg-background p-4">
-            <div className="flex items-start justify-between gap-3">
+            <div className="flex flex-wrap items-start justify-between gap-2">
               <p className="text-xs uppercase tracking-[0.2em] text-muted">Wallet accounts</p>
               <span className={`rounded-full border px-2 py-1 text-[10px] uppercase tracking-[0.18em] ${statusBadgeClass(getMetricStatus(livePlatformStats.walletAccounts, { healthy: 1, warning: 1 }).tone)}`}>
                 {getMetricStatus(livePlatformStats.walletAccounts, { healthy: 1, warning: 1 }).label}
@@ -739,7 +739,7 @@ export function AdminPanelPage() {
             <p className="mt-2 text-3xl font-bold text-foreground">{livePlatformStats.walletAccounts}</p>
           </div>
           <div className="rounded-2xl border border-border bg-background p-4">
-            <div className="flex items-start justify-between gap-3">
+            <div className="flex flex-wrap items-start justify-between gap-2">
               <p className="text-xs uppercase tracking-[0.2em] text-muted">Wallet activity</p>
               <span className={`rounded-full border px-2 py-1 text-[10px] uppercase tracking-[0.18em] ${statusBadgeClass(getMetricStatus(livePlatformStats.walletTransactions, { healthy: 1, warning: 1 }).tone)}`}>
                 {getMetricStatus(livePlatformStats.walletTransactions, { healthy: 1, warning: 1 }).label}
@@ -850,7 +850,7 @@ export function AdminPanelPage() {
           {recentActivityLogs.length ? (
             recentActivityLogs.map((entry) => (
               <div key={entry.id} className="rounded-2xl border border-border bg-background p-4">
-                <div className="flex items-start justify-between gap-3">
+                <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
                     <p className="text-xs uppercase tracking-[0.2em] text-muted">{entry.resourceType}</p>
                     <h3 className="mt-2 text-xl font-semibold text-foreground">{entry.action}</h3>
@@ -902,7 +902,7 @@ export function AdminPanelPage() {
                 to={module.path}
                 className="group rounded-2xl border border-border bg-surface p-4 transition hover:-translate-y-0.5 hover:border-accent/50 hover:bg-surface-elevated"
               >
-                <div className="flex items-start justify-between gap-3">
+                <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
                     <p className="text-xs uppercase tracking-[0.2em] text-muted">{module.section}</p>
                     <h3 className="mt-2 text-xl font-semibold text-foreground group-hover:text-accent">{module.title}</h3>

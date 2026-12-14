@@ -15,6 +15,7 @@ import {
   listWalletTransfers,
   listWithdrawalRequests,
   transferWalletBalance,
+  walletTransactionDirection,
 } from '@/services/api/wallet';
 import { evaluateWithdrawalPolicy, resolveMembershipPlan } from '@/services/api/membership';
 import { evaluateMultiplierPricing } from '@/services/api/membershipLifecycle';
@@ -221,6 +222,25 @@ export function RewardHistoryPage() {
       ...totals,
     };
   }, [profile?.rewardBalance, profile?.walletBalance, settings?.currency, transactions, walletAccounts]);
+
+  const walletFlow = useMemo(() => {
+    const totals = transactions.reduce(
+      (accumulator, transaction) => {
+        const amountValue = Math.abs(transaction.amount);
+
+        if (walletTransactionDirection(transaction.transactionType, transaction.amount) === 'debit') {
+          accumulator.debits += amountValue;
+        } else {
+          accumulator.credits += amountValue;
+        }
+
+        return accumulator;
+      },
+      { credits: 0, debits: 0 },
+    );
+
+    return { ...totals, netFlow: totals.credits - totals.debits };
+  }, [transactions]);
 
   const membershipPlan = resolveMembershipPlan(profile?.levelTier ?? 1);
   const membershipWithdrawalPolicy = evaluateWithdrawalPolicy({
@@ -439,35 +459,35 @@ export function RewardHistoryPage() {
 
   return (
     <div className="space-y-6">
-      <Card className="bg-[linear-gradient(135deg,rgba(12,16,22,0.98),rgba(19,24,32,0.96))]">
+      <Card className="bg-[radial-gradient(circle_at_top_left,hsl(var(--chart-1)/0.16),transparent_36%),linear-gradient(135deg,hsl(var(--color-surface))_0%,hsl(var(--color-surface-elevated))_100%)]">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
           <div>
             <p className="text-sm uppercase tracking-[0.24em] text-success">Wallet</p>
-            <h1 className="mt-2 text-3xl font-bold text-[hsl(210_40%_96%)]">Rewards, balances, and withdrawals</h1>
-            <p className="mt-2 max-w-2xl text-[hsl(210_40%_96%/0.8)]">
+            <h1 className="mt-2 text-3xl font-bold text-foreground">Rewards, balances, and withdrawals</h1>
+            <p className="mt-2 max-w-2xl text-muted">
               Track earnings, see what is pending, and move available funds into a withdrawal request with the correct payout method.
             </p>
             <div className="mt-4 flex flex-wrap gap-3">
-              <a href="#withdrawal-request" className="rounded-full border border-foreground/10 bg-foreground/5 px-4 py-2 text-sm text-[hsl(210_40%_96%)] transition hover:border-mint/30 hover:bg-mint/10">
+              <a href="#withdrawal-request" className="rounded-full border border-foreground/10 bg-foreground/5 px-4 py-2 text-sm text-foreground transition hover:border-success/30 hover:bg-success/10">
                 Request withdrawal
               </a>
-              <a href="#internal-transfer" className="rounded-full border border-foreground/10 bg-foreground/5 px-4 py-2 text-sm text-[hsl(210_40%_96%)] transition hover:border-mint/30 hover:bg-mint/10">
+              <a href="#internal-transfer" className="rounded-full border border-foreground/10 bg-foreground/5 px-4 py-2 text-sm text-foreground transition hover:border-success/30 hover:bg-success/10">
                 Move funds
               </a>
-              <a href="#wallet-summary" className="rounded-full border border-foreground/10 bg-foreground/5 px-4 py-2 text-sm text-[hsl(210_40%_96%)] transition hover:border-mint/30 hover:bg-mint/10">
+              <a href="#wallet-summary" className="rounded-full border border-foreground/10 bg-foreground/5 px-4 py-2 text-sm text-foreground transition hover:border-success/30 hover:bg-success/10">
                 View wallet summary
               </a>
             </div>
             <div className="mt-4 grid gap-3 md:grid-cols-3">
               <label className="grid gap-2">
-                <span className="text-sm text-[hsl(210_40%_96%/0.7)]">Wallet type</span>
+                <span className="text-sm text-muted">Wallet type</span>
                 <select className="input-base" value={transferFilterWalletType} onChange={(event) => setTransferFilterWalletType(event.target.value as 'all' | WalletAccountType)}>
                   <option value="all">All wallets</option>
                   {walletAccountTypes.map((value) => <option key={value} value={value}>{walletAccountLabels[value]}</option>)}
                 </select>
               </label>
               <label className="grid gap-2">
-                <span className="text-sm text-[hsl(210_40%_96%/0.7)]">Status</span>
+                <span className="text-sm text-muted">Status</span>
                 <select className="input-base" value={transferFilterStatus} onChange={(event) => setTransferFilterStatus(event.target.value as 'all' | WalletTransfer['status'])}>
                   <option value="all">All statuses</option>
                   <option value="completed">Completed</option>
@@ -477,7 +497,7 @@ export function RewardHistoryPage() {
                 </select>
               </label>
               <label className="grid gap-2">
-                <span className="text-sm text-[hsl(210_40%_96%/0.7)]">Currency</span>
+                <span className="text-sm text-muted">Currency</span>
                 <select className="input-base" value={transferFilterCurrency} onChange={(event) => setTransferFilterCurrency(event.target.value)}>
                   {transferCurrencyOptions.map((value) => (
                     <option key={value} value={value}>
@@ -488,8 +508,8 @@ export function RewardHistoryPage() {
               </label>
             </div>
           </div>
-          <div className="rounded-2xl border border-foreground/10 bg-foreground/[0.04] p-4 text-sm text-[hsl(210_40%_96%/0.8)] shadow-soft">
-            <p className="text-[hsl(210_40%_96%)]">Base currency: {settings?.currency ?? 'USD'}</p>
+          <div className="rounded-2xl border border-foreground/10 bg-foreground/[0.04] p-4 text-sm text-muted shadow-soft">
+            <p className="text-foreground">Base currency: {settings?.currency ?? 'USD'}</p>
             <p>Approval workflow: {settings?.approvalWorkflow ?? 'manual'}</p>
             <p>Supported methods: {supportedMethods.length}</p>
           </div>
@@ -814,6 +834,20 @@ export function RewardHistoryPage() {
               </div>
 
               <div className="mt-6 space-y-3">
+                <div className="grid gap-3 sm:grid-cols-3">
+                  <div className="rounded-xl border border-foreground/10 bg-foreground/[0.04] p-4 shadow-soft">
+                    <p className="text-sm text-mist/60">Credits</p>
+                    <p className="mt-2 text-xl font-semibold text-success">{formatCurrency(walletFlow.credits, summary.currency)}</p>
+                  </div>
+                  <div className="rounded-xl border border-foreground/10 bg-foreground/[0.04] p-4 shadow-soft">
+                    <p className="text-sm text-mist/60">Debits</p>
+                    <p className="mt-2 text-xl font-semibold text-warning">{formatCurrency(walletFlow.debits, summary.currency)}</p>
+                  </div>
+                  <div className="rounded-xl border border-foreground/10 bg-foreground/[0.04] p-4 shadow-soft">
+                    <p className="text-sm text-mist/60">Net flow</p>
+                    <p className="mt-2 text-xl font-semibold text-foreground">{formatCurrency(walletFlow.netFlow, summary.currency)}</p>
+                  </div>
+                </div>
                 <h3 className="text-lg font-semibold text-foreground">Recent wallet transactions</h3>
                 <div className="space-y-3">
                   {transactions.length ? transactions.map((transaction) => (

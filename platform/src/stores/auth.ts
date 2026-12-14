@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { supabase } from '@/services/supabase';
+import { supabase } from '@/services/supabase/client';
 import { getUserProfile } from '@/services/auth';
 import { UserProfile, AuthState } from '@/types';
 

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Card } from '@/components/ui/Card';
+import { LoadingState } from '@/components/ui/DesignSystem';
 import { Button } from '@/components/ui/Button';
 import {
   getClassroomRolloutSettings,
@@ -26,7 +27,7 @@ export function ClassroomOpsPage(): JSX.Element {
   });
 
   if (isLoading || !settings) {
-    return <p className="text-sm text-muted">Loading classroom rollout controls...</p>;
+    return <LoadingState label="Loading classroom rollout controls..." />;
   }
 
   const save = (patch: Partial<typeof settings>) => {

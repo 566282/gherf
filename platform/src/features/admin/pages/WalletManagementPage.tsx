@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { ErrorState } from '@/components/ui/DesignSystem';
 import { listMembershipLifecycleSettings, updateMembershipLifecycleSettings } from '@/services/api/membershipLifecycle';
 import {
   applyWalletAdjustment,
@@ -271,16 +272,7 @@ export function WalletManagementPage(): JSX.Element {
   };
 
   if (error) {
-    return (
-      <Card className="border border-border bg-surface-elevated p-6">
-        <p className="text-sm uppercase tracking-[0.24em] text-accent/70">Wallet management</p>
-        <h1 className="mt-2 text-3xl font-semibold text-foreground">Unable to load wallet data</h1>
-        <p className="mt-2 text-sm text-muted">Wallet settings and withdrawal queues could not be loaded from Supabase.</p>
-        <button type="button" onClick={() => void refetch()} className="mt-4 rounded-xl border border-border bg-surface px-4 py-2 text-sm text-foreground">
-          Retry
-        </button>
-      </Card>
-    );
+    return <ErrorState title="Unable to load wallet data" message="Wallet settings and withdrawal queues could not be loaded from Supabase." onRetry={() => void refetch()} />;
   }
 
   if (isLoading || !data) {

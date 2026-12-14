@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
-import { Tabs, Timeline } from '@/components/ui/DesignSystem';
+import { EmptyState, ErrorState, LoadingState, Tabs, Timeline } from '@/components/ui/DesignSystem';
 import { AdPlatformStatePanel, CampaignDetailPanel, MiniSeriesChart } from '../components/AdPlatformComponents';
 import { listAnalyticsReport, type AnalyticsReport } from '@/services/api/analytics';
 import { campaignToFormValues, listCampaigns, saveCampaign } from '@/services/api/campaigns';
@@ -564,9 +564,9 @@ export function VideoManagementPage(): JSX.Element {
         </div>
       </Card>
 
-      {isLoading ? <AdPlatformStatePanel tone="loading" title="Syncing live campaign sources" description="Pulling campaigns and analytics from Supabase before rendering the section tables." /> : null}
+      {isLoading ? <LoadingState label="Syncing live campaign sources" /> : null}
 
-      {loadError ? <AdPlatformStatePanel tone="error" title="Live campaign data unavailable" description="The operator workspace is using the local layout shell until the Supabase feed recovers." /> : null}
+      {loadError ? <ErrorState title="Live campaign data unavailable" message="The operator workspace is using the local layout shell until the Supabase feed recovers." /> : null}
 
       <Tabs tabs={adSectionTabs} activeTab={activeTab} onChange={setActiveTab} />
 

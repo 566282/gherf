@@ -5,6 +5,7 @@ import { AppPage } from '@/components/ui/AppPage';
 import { Card } from '@/components/ui/Card';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { LoadingState } from '@/components/ui/DesignSystem';
 import { RewardVaultWidget } from '@/components/ui/RewardVaultWidget';
 import { TelemetryDebugPanel } from '@/components/ui/TelemetryDebugPanel';
 import { useAuth } from '@/app/providers/AuthProvider';
@@ -75,7 +76,7 @@ function mapRecentActivity(walletActivity: WalletActivity[], rewardLedger: Rewar
     title: item.note ?? 'Wallet update',
     amount: Math.abs(item.amount),
     time: item.createdAt,
-    type: item.amount >= 0 ? 'earn' : 'task',
+    type: item.amount >= 0 ? ('earn' as const) : ('task' as const),
   }));
 
   const rewardEvents = rewardLedger.map((item) => ({
@@ -117,7 +118,7 @@ function mapWithdrawalRequests(withdrawals: WithdrawalRequest[]): DashboardMetri
     id: item.id,
     amount: item.amount,
     method: item.method.replace(/_/g, ' '),
-    status: item.status === 'approved' || item.status === 'paid' ? 'completed' : item.status === 'processing' ? 'processing' : item.status === 'rejected' ? 'rejected' : 'pending',
+    status: item.status === 'approved' || item.status === 'completed' ? 'completed' : item.status === 'processing' ? 'processing' : item.status === 'rejected' ? 'rejected' : 'pending',
     createdAt: item.createdAt,
   }));
 }
@@ -242,7 +243,6 @@ export function DashboardPage(): JSX.Element {
   }, [profile]);
 
   const dashboardViewData = dashboardQueryData ?? fallbackDashboardData;
-  const dashboardData = dashboardViewData;
   const [activityFilter, setActivityFilter] = useState<'all' | 'earn' | 'task' | 'referral'>('all');
   const [activityQuery, setActivityQuery] = useState('');
   const [visibleActivityCount, setVisibleActivityCount] = useState(ACTIVITY_BATCH_SIZE);
@@ -298,6 +298,10 @@ export function DashboardPage(): JSX.Element {
         </div>
       </div>
     );
+  }
+
+  if (!dashboardViewData) {
+    return <LoadingState label="Loading your dashboard..." className="min-h-[50vh]" />;
   }
 
   const supportLabel = dashboardViewData.supportTickets.length ? 'Support inbox' : 'Support tickets';
@@ -367,7 +371,7 @@ export function DashboardPage(): JSX.Element {
         <Link to="/app/wallet" className="group block h-full">
           <Card className="h-full border border-border bg-surface-elevated transition group-hover:border-accent/40 group-hover:bg-accent-soft">
             <p className="text-xs uppercase tracking-[0.2em] text-success">Rewards</p>
-            <p className="mt-2 text-2xl font-bold text-foreground">{formatCurrency(dashboardData.pendingRewards)}</p>
+            <p className="mt-2 text-2xl font-bold text-foreground">{formatCurrency(dashboardViewData.pendingRewards)}</p>
             <p className="mt-3 text-sm text-accent transition group-hover:text-accent">Check earnings →</p>
           </Card>
         </Link>
@@ -381,7 +385,7 @@ export function DashboardPage(): JSX.Element {
         <Link to="/help-center" className="group block h-full">
           <Card className="h-full border border-border bg-surface-elevated transition group-hover:border-accent/40 group-hover:bg-accent-soft">
             <p className="text-xs uppercase tracking-[0.2em] text-success">Support</p>
-            <p className="mt-2 text-2xl font-bold text-foreground">{dashboardData.supportTickets.length}</p>
+            <p className="mt-2 text-2xl font-bold text-foreground">{dashboardViewData.supportTickets.length}</p>
             <p className="mt-3 text-sm text-accent transition group-hover:text-accent">Open help center →</p>
           </Card>
         </Link>
@@ -391,22 +395,22 @@ export function DashboardPage(): JSX.Element {
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         <Card>
           <p className="text-xs uppercase tracking-[0.2em] text-success">Lifetime earnings</p>
-          <p className="mt-2 text-3xl font-bold text-foreground">{formatCurrency(dashboardData.currentEarnings)}</p>
+          <p className="mt-2 text-3xl font-bold text-foreground">{formatCurrency(dashboardViewData.currentEarnings)}</p>
           <p className="mt-1 text-xs text-muted">All wallet credits</p>
         </Card>
         <Card>
           <p className="text-xs uppercase tracking-[0.2em] text-success">Pending rewards</p>
-          <p className="mt-2 text-3xl font-bold text-accent">{formatCurrency(dashboardData.pendingRewards)}</p>
+          <p className="mt-2 text-3xl font-bold text-accent">{formatCurrency(dashboardViewData.pendingRewards)}</p>
           <p className="mt-1 text-xs text-muted">Awaiting approval</p>
         </Card>
         <Card>
           <p className="text-xs uppercase tracking-[0.2em] text-success">Tasks completed</p>
-          <p className="mt-2 text-3xl font-bold text-foreground">{dashboardData.completedTasks}</p>
+          <p className="mt-2 text-3xl font-bold text-foreground">{dashboardViewData.completedTasks}</p>
           <p className="mt-1 text-xs text-muted">Approved and claimed rewards</p>
         </Card>
         <Card>
           <p className="text-xs uppercase tracking-[0.2em] text-success">Wallet balance</p>
-          <p className="mt-2 text-3xl font-bold text-success">{formatCurrency(dashboardData.walletBalance)}</p>
+          <p className="mt-2 text-3xl font-bold text-success">{formatCurrency(dashboardViewData.walletBalance)}</p>
           <Link to="/app/wallet" className="mt-1 text-xs text-accent hover:text-accent">
             View details →
           </Link>
@@ -423,7 +427,7 @@ export function DashboardPage(): JSX.Element {
             <Link to="/help-center" className="text-sm text-accent hover:text-accent">Help center →</Link>
           </div>
           <div className="mt-4 space-y-3">
-            {dashboardData.supportTickets.length ? dashboardData.supportTickets.map((ticket) => (
+            {dashboardViewData.supportTickets.length ? dashboardViewData.supportTickets.map((ticket) => (
               <div key={ticket.id} className="rounded-lg border border-border bg-surface-elevated p-3">
                 <div className="flex items-start justify-between gap-3">
                   <div>
@@ -445,7 +449,7 @@ export function DashboardPage(): JSX.Element {
         <Card>
           <h2 className="text-lg font-semibold text-foreground">Campaign history</h2>
           <div className="mt-4 space-y-3">
-            {dashboardData.campaignHistory.length ? dashboardData.campaignHistory.map((campaign) => (
+            {dashboardViewData.campaignHistory.length ? dashboardViewData.campaignHistory.map((campaign) => (
               <div key={campaign.id} className="flex items-center justify-between rounded-lg border border-border bg-surface-elevated p-3">
                 <div>
                   <p className="text-sm font-medium text-foreground">{campaign.title}</p>
@@ -467,7 +471,7 @@ export function DashboardPage(): JSX.Element {
         <Card>
           <h2 className="text-lg font-semibold text-foreground">Withdrawal requests</h2>
           <div className="mt-4 space-y-3">
-            {dashboardData.withdrawalRequests.length ? dashboardData.withdrawalRequests.map((request) => (
+            {dashboardViewData.withdrawalRequests.length ? dashboardViewData.withdrawalRequests.map((request) => (
               <div key={request.id} className="flex items-center justify-between rounded-lg border border-border bg-surface-elevated p-3">
                 <div>
                   <p className="text-sm font-medium text-foreground">{request.method}</p>
@@ -520,10 +524,10 @@ export function DashboardPage(): JSX.Element {
         <Card>
           <div className="flex items-center justify-between">
             <h2 className="text-lg font-semibold text-foreground">Notifications</h2>
-            <span className="rounded-full bg-accent/20 px-2 py-1 text-xs text-accent">{dashboardData.notificationCount}</span>
+            <span className="rounded-full bg-accent/20 px-2 py-1 text-xs text-accent">{dashboardViewData.notificationCount}</span>
           </div>
           <div className="mt-4 space-y-3">
-            {dashboardData.recentNotifications.length ? dashboardData.recentNotifications.map((notification) => (
+            {dashboardViewData.recentNotifications.length ? dashboardViewData.recentNotifications.map((notification) => (
               <div key={notification.id} className="rounded-lg border border-border bg-surface-elevated p-3">
                 <div className="flex items-start justify-between gap-3">
                   <div>
@@ -550,18 +554,18 @@ export function DashboardPage(): JSX.Element {
           <div className="mt-4 space-y-3">
             <div className="rounded-lg border border-border bg-surface-elevated p-3">
               <p className="text-xs uppercase tracking-[0.2em] text-success">Season</p>
-              <p className="mt-2 text-sm font-medium text-foreground">{dashboardData.leaderboardSnapshot.seasonName}</p>
-              <p className="text-xs text-muted">{dashboardData.leaderboardSnapshot.seasonTheme}</p>
+              <p className="mt-2 text-sm font-medium text-foreground">{dashboardViewData.leaderboardSnapshot.seasonName}</p>
+              <p className="text-xs text-muted">{dashboardViewData.leaderboardSnapshot.seasonTheme}</p>
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="rounded-lg border border-border bg-surface-elevated p-3">
                 <p className="text-xs uppercase tracking-[0.2em] text-success">Modules</p>
-                <p className="mt-2 text-2xl font-bold text-foreground">{dashboardData.leaderboardSnapshot.activeModules}/{dashboardData.leaderboardSnapshot.totalModules}</p>
+                <p className="mt-2 text-2xl font-bold text-foreground">{dashboardViewData.leaderboardSnapshot.activeModules}/{dashboardViewData.leaderboardSnapshot.totalModules}</p>
               </div>
               <div className="rounded-lg border border-border bg-surface-elevated p-3">
                 <p className="text-xs uppercase tracking-[0.2em] text-success">Ends</p>
-                <p className="mt-2 text-sm font-medium text-foreground">{formatDate(dashboardData.leaderboardSnapshot.seasonEndsOn)}</p>
-                <p className="text-xs text-muted">{dashboardData.leaderboardSnapshot.leaderboardsEnabled ? 'Leaderboard active' : 'Leaderboard paused'}</p>
+                <p className="mt-2 text-sm font-medium text-foreground">{formatDate(dashboardViewData.leaderboardSnapshot.seasonEndsOn)}</p>
+                <p className="text-xs text-muted">{dashboardViewData.leaderboardSnapshot.leaderboardsEnabled ? 'Leaderboard active' : 'Leaderboard paused'}</p>
               </div>
             </div>
           </div>
@@ -573,11 +577,11 @@ export function DashboardPage(): JSX.Element {
           <div className="mt-4 space-y-3">
             <div className="flex items-baseline justify-between">
               <span className="text-sm text-muted">Active referrals</span>
-              <span className="text-2xl font-bold text-success">{dashboardData.referralCount}</span>
+              <span className="text-2xl font-bold text-success">{dashboardViewData.referralCount}</span>
             </div>
             <div className="flex items-baseline justify-between">
               <span className="text-sm text-muted">Referral earnings</span>
-              <span className="text-2xl font-bold text-foreground">{formatCurrency(dashboardData.referralEarnings)}</span>
+              <span className="text-2xl font-bold text-foreground">{formatCurrency(dashboardViewData.referralEarnings)}</span>
             </div>
             <Link
               to="/app/profile"
@@ -635,7 +639,7 @@ export function DashboardPage(): JSX.Element {
                 <div className="flex items-center gap-3">
                   <div
                     className={`h-2 w-2 rounded-full ${
-                      activity.type === 'earn' ? 'bg-mint' : activity.type === 'task' ? 'bg-info' : 'bg-ember'
+                      activity.type === 'earn' ? 'bg-success' : activity.type === 'task' ? 'bg-info' : 'bg-accent'
                     }`}
                   />
                   <div>

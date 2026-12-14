@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Card } from '@/components/ui/Card';
+import { ErrorState, LoadingState } from '@/components/ui/DesignSystem';
 import { listAnalyticsReport, type AnalyticsReport } from '@/services/api/analytics';
 
 function formatCurrency(value: number): string {
@@ -25,18 +26,23 @@ function formatDate(value: string): string {
 export function DashboardAnalyticsPage(): JSX.Element {
   const [report, setReport] = useState<AnalyticsReport | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     let active = true;
+    setIsLoading(true);
 
     void listAnalyticsReport(30)
       .then((nextReport) => {
         if (!active) return;
         setReport(nextReport);
+        setLoadFailed(false);
       })
       .catch(() => {
         if (!active) return;
         setReport(null);
+        setLoadFailed(true);
       })
       .finally(() => {
         if (active) {
@@ -47,7 +53,7 @@ export function DashboardAnalyticsPage(): JSX.Element {
     return () => {
       active = false;
     };
-  }, []);
+  }, [reloadKey]);
 
   const metrics = useMemo(() => {
     if (!report) {
@@ -80,6 +86,11 @@ export function DashboardAnalyticsPage(): JSX.Element {
           </div>
         </div>
       </Card>
+
+      {isLoading && !report ? <LoadingState label="Loading the analytics snapshot..." /> : null}
+      {!isLoading && loadFailed && !report ? (
+        <ErrorState message="Unable to load the analytics snapshot." onRetry={() => setReloadKey((value) => value + 1)} />
+      ) : null}
 
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {metrics.map((metric) => (

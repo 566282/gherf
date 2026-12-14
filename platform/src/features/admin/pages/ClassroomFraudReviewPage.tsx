@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { Card } from '@/components/ui/Card';
+import { EmptyState, ErrorState, LoadingState } from '@/components/ui/DesignSystem';
 import { supabase } from '@/services/supabase/client';
 
 type SessionRiskRow = {
@@ -37,8 +38,12 @@ export function ClassroomFraudReviewPage(): JSX.Element {
         <h1 className="text-3xl font-semibold text-foreground">Risk-held learning sessions</h1>
       </header>
 
-      {isLoading ? <p className="text-sm text-muted">Loading risk queue...</p> : null}
-      {error ? <p className="text-sm text-danger">Unable to load classroom risk queue.</p> : null}
+      {isLoading ? <LoadingState label="Loading risk queue..." /> : null}
+      {error ? <ErrorState message="Unable to load classroom risk queue." /> : null}
+
+      {!isLoading && !error && data.length === 0 ? (
+        <EmptyState title="No risk-held sessions." description="Sessions flagged for review will appear here." />
+      ) : null}
 
       <div className="space-y-3">
         {data.map((item) => (

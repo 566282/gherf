@@ -391,12 +391,12 @@ export function UserTasksPage() {
       setPageVisible(visible);
 
       if (!visible) {
-        setSession((current) => {
+        setSession((current): RewardSession => {
           if (current.status !== 'playing' && current.status !== 'verified') {
             return current;
           }
 
-          const nextSession = {
+          const nextSession: RewardSession = {
             ...current,
             status: 'blocked',
             hiddenEvents: current.hiddenEvents + 1,
@@ -422,12 +422,12 @@ export function UserTasksPage() {
     const handleWindowBlur = () => {
       setWindowFocused(false);
 
-      setSession((current) => {
+      setSession((current): RewardSession => {
         if (current.status !== 'playing' && current.status !== 'verified') {
           return current;
         }
 
-        const nextSession = {
+        const nextSession: RewardSession = {
           ...current,
           status: 'blocked',
           focusLossCount: current.focusLossCount + 1,
@@ -470,7 +470,7 @@ export function UserTasksPage() {
     }
 
     const intervalId = window.setInterval(() => {
-      setSession((current) => {
+      setSession((current): RewardSession => {
         if (current.status !== 'playing') {
           return current;
         }
@@ -506,7 +506,7 @@ export function UserTasksPage() {
           heartbeatCount,
           completionPercent,
           verifiedAt,
-          claimAvailableAt,
+          claimAvailableAt: claimableAt,
           status: verified ? 'verified' : current.status,
           claimMessage: verified ? `Verification passed. Reward unlocks in ${selectedCampaign.rewardDelaySeconds} seconds.` : current.claimMessage,
         };
@@ -612,12 +612,12 @@ export function UserTasksPage() {
   };
 
   const handlePauseSession = () => {
-    setSession((current) => {
+    setSession((current): RewardSession => {
       if (current.status !== 'playing') {
         return current;
       }
 
-      const nextSession = {
+      const nextSession: RewardSession = {
         ...current,
         status: 'paused',
         claimMessage: 'Session paused. Resume playback before the verification timer can continue.',
@@ -636,12 +636,12 @@ export function UserTasksPage() {
   };
 
   const handleResumeSession = () => {
-    setSession((current) => {
+    setSession((current): RewardSession => {
       if (current.status !== 'paused') {
         return current;
       }
 
-      const nextSession = {
+      const nextSession: RewardSession = {
         ...current,
         status: 'playing',
         claimMessage: 'Session resumed. Verification is still in progress.',
@@ -687,7 +687,7 @@ export function UserTasksPage() {
       return;
     }
 
-    setSession((current) => {
+    setSession((current): RewardSession => {
       if (current.status !== 'playing' && current.status !== 'verified') {
         return current;
       }
@@ -718,7 +718,7 @@ export function UserTasksPage() {
         heartbeatCount,
         completionPercent,
         verifiedAt,
-        claimAvailableAt,
+        claimAvailableAt: claimableAt,
         status: verified ? 'verified' : current.status,
         claimMessage: verified ? `Verification passed. Reward unlocks in ${selectedCampaign.rewardDelaySeconds} seconds.` : current.claimMessage,
       };
@@ -726,12 +726,12 @@ export function UserTasksPage() {
   };
 
   const handleSelfHostedSeeking = () => {
-    setSession((current) => {
+    setSession((current): RewardSession => {
       if (current.status !== 'playing' && current.status !== 'verified') {
         return current;
       }
 
-      const nextSession = {
+      const nextSession: RewardSession = {
         ...current,
         status: 'blocked',
         seekViolations: current.seekViolations + 1,
@@ -754,13 +754,13 @@ export function UserTasksPage() {
   };
 
   const handleSelfHostedEnded = () => {
-    setSession((current) => {
+    setSession((current): RewardSession => {
       const requiredSeconds = Math.max(1, Math.ceil((selectedCampaign.durationSeconds * selectedCampaign.thresholdPercent) / 100));
       const expectedHeartbeats = Math.max(2, Math.floor(requiredSeconds / 15));
       const verified = current.watchSeconds >= requiredSeconds && current.heartbeatCount >= expectedHeartbeats && current.antiCheatFlags.length === 0;
 
       if (!verified) {
-        const nextSession = {
+        const nextSession: RewardSession = {
           ...current,
           status: 'blocked',
           claimMessage: 'Video ended before the reward criteria were satisfied.',
@@ -773,7 +773,7 @@ export function UserTasksPage() {
         return nextSession;
       }
 
-      const nextSession = {
+      const nextSession: RewardSession = {
         ...current,
         status: 'verified',
         verifiedAt: current.verifiedAt ?? new Date().toISOString(),
@@ -794,6 +794,11 @@ export function UserTasksPage() {
 
   const handleClaimReward = async () => {
     setClaimDenialMessage(null);
+
+    if (!user) {
+      setClaimDenialMessage('Sign in to claim rewards.');
+      return;
+    }
 
     if (alreadyClaimed) {
       setClaimDenialMessage('This campaign has already been rewarded for your account.');

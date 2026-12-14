@@ -3,6 +3,7 @@ import { Navigate, useLocation } from 'react-router-dom';
 import { hasRoleAccess } from '@/lib/rbac';
 import type { AppRole } from '@/types/auth';
 import { useAuth } from '@/app/providers/AuthProvider';
+import { LoadingState } from '@/components/ui/DesignSystem';
 
 interface ProtectedRouteProps {
   minimumRole?: AppRole;
@@ -13,7 +14,7 @@ export function ProtectedRoute({ children, minimumRole = 'registered_user' }: Pr
   const { isLoading, isAuthenticated, profile } = useAuth();
 
   if (isLoading) {
-    return <div className="grid min-h-screen place-items-center text-mist">Loading session...</div>;
+    return <LoadingState label="Loading session..." className="min-h-screen" />;
   }
 
   if (!isAuthenticated || !profile) {

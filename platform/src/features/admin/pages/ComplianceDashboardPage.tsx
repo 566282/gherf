@@ -1,10 +1,17 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
+import { Modal } from '@/components/ui/DesignSystem';
+import { useAuth } from '@/app/providers/AuthProvider';
 import { listWithdrawalComplianceReviews } from '@/services/api/taskCompliance';
 import { listTaskVerificationEvents } from '@/services/api/taskVerification';
 import { listComplianceAppeals } from '@/services/api/appeals';
-import { listSuspensionNotices } from '@/services/api/complianceEnforcement';
+import {
+  applyComplianceEnforcement,
+  listRecentComplianceRiskScores,
+  listSuspensionNotices,
+  type ComplianceRiskScoreItem,
+} from '@/services/api/complianceEnforcement';
 import {
   getDefaultTaskComplianceAlertThresholds,
   getDefaultTaskComplianceRolloutConfig,
@@ -18,6 +25,7 @@ import {
 } from '@/services/api/complianceRollout';
 
 export function ComplianceDashboardPage(): JSX.Element {
+  const { profile } = useAuth();
   const [reviews, setReviews] = useState<Array<Record<string, unknown>>>([]);
   const [verifications, setVerifications] = useState<Array<Record<string, unknown>>>([]);
   const [appeals, setAppeals] = useState<Array<Record<string, unknown>>>([]);
@@ -27,19 +35,56 @@ export function ComplianceDashboardPage(): JSX.Element {
   const [alertThresholds, setAlertThresholds] = useState<TaskComplianceAlertThresholds>(getDefaultTaskComplianceAlertThresholds());
   const [isSavingControls, setIsSavingControls] = useState(false);
   const [controlsMessage, setControlsMessage] = useState('');
+  const [riskScores, setRiskScores] = useState<ComplianceRiskScoreItem[]>([]);
+  const [enforcementReason, setEnforcementReason] = useState('');
+  const [enforcementMessage, setEnforcementMessage] = useState('');
+  const [isApplyingEnforcement, setIsApplyingEnforcement] = useState(false);
+  const [pendingEnforcement, setPendingEnforcement] = useState<{
+    item: ComplianceRiskScoreItem;
+    action: 'suspend' | 'ban';
+  } | null>(null);
 
   const reload = async () => {
-    const [nextReviews, nextVerifications, nextAppeals, nextNotices] = await Promise.all([
+    const [nextReviews, nextVerifications, nextAppeals, nextNotices, nextRiskScores] = await Promise.all([
       listWithdrawalComplianceReviews(80),
       listTaskVerificationEvents(120),
       listComplianceAppeals(80),
       listSuspensionNotices(undefined, 80),
+      listRecentComplianceRiskScores(25),
     ]);
 
     setReviews(nextReviews as unknown as Array<Record<string, unknown>>);
     setVerifications(nextVerifications);
     setAppeals(nextAppeals as unknown as Array<Record<string, unknown>>);
     setNotices(nextNotices);
+    setRiskScores(nextRiskScores);
+  };
+
+  const handleManualEnforcement = async (item: ComplianceRiskScoreItem, action: 'suspend' | 'ban') => {
+    const reason = enforcementReason.trim();
+
+    if (!reason) return;
+
+    setPendingEnforcement(null);
+    setIsApplyingEnforcement(true);
+    setEnforcementMessage('');
+
+    try {
+      await applyComplianceEnforcement({
+        userId: item.userId,
+        riskScore: item.score,
+        reason,
+        actorUserId: profile?.id ?? null,
+        actionType: action,
+      });
+      setEnforcementMessage(`${action === 'ban' ? 'Ban' : 'Suspension'} applied to ${item.fullName ?? item.email ?? item.userId}.`);
+      setEnforcementReason('');
+      await reload();
+    } catch (error) {
+      setEnforcementMessage(error instanceof Error ? error.message : 'Unable to apply the enforcement action.');
+    } finally {
+      setIsApplyingEnforcement(false);
+    }
   };
 
   const loadControls = async () => {
@@ -91,6 +136,11 @@ export function ComplianceDashboardPage(): JSX.Element {
     };
   }, [appeals, notices, reviews, verifications]);
 
+  const enforceableRiskScores = useMemo(
+    () => riskScores.filter((item) => item.level === 'high' || item.level === 'critical'),
+    [riskScores],
+  );
+
   return (
     <div className="space-y-6">
       <Card className="border border-border bg-surface-elevated">
@@ -116,6 +166,117 @@ export function ComplianceDashboardPage(): JSX.Element {
           {statusMessage ? <p className="mt-2 text-sm text-muted">{statusMessage}</p> : null}
         </div>
       </Card>
+
+      <Card className="space-y-4">
+        <div>
+          <p className="text-sm uppercase tracking-[0.24em] text-accent/70">Manual enforcement</p>
+          <h2 className="text-2xl font-semibold text-foreground">Suspend or ban after review</h2>
+          <p className="mt-2 text-sm text-muted">
+            Automatic enforcement stops at an account hold. Review the risk score, then apply a suspension or ban here.
+          </p>
+        </div>
+
+        <label className="grid gap-2">
+          <span className="text-sm text-muted">Reason for the decision</span>
+          <input
+            className="input-base"
+            value={enforcementReason}
+            onChange={(event) => setEnforcementReason(event.target.value)}
+            placeholder="Explain why this action applies"
+          />
+        </label>
+
+        {enforcementMessage ? <p className="text-sm text-muted">{enforcementMessage}</p> : null}
+
+        <div className="space-y-3">
+          {enforceableRiskScores.length ? enforceableRiskScores.map((item) => (
+            <div
+              key={item.userId}
+              className="flex flex-col gap-3 rounded-2xl border border-border bg-surface p-4 md:flex-row md:items-center md:justify-between"
+            >
+              <div className="min-w-0">
+                <p className="font-medium text-foreground">{item.fullName || item.email || item.userId}</p>
+                <p className="text-xs text-muted">{item.email ?? item.userId}</p>
+              </div>
+              <div className="flex flex-wrap items-center gap-3">
+                <p className="text-sm text-muted">
+                  Risk score: <span className="font-semibold text-foreground">{item.score} / 100</span> · {item.level}
+                </p>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  onClick={() => setPendingEnforcement({ item, action: 'suspend' })}
+                  disabled={!enforcementReason.trim() || isApplyingEnforcement}
+                >
+                  Suspend
+                </Button>
+                <Button
+                  type="button"
+                  onClick={() => setPendingEnforcement({ item, action: 'ban' })}
+                  disabled={!enforcementReason.trim() || isApplyingEnforcement}
+                >
+                  Ban
+                </Button>
+              </div>
+            </div>
+          )) : <p className="rounded-2xl border border-border bg-surface p-4 text-sm text-muted">No high or critical risk scores right now. The list shows only high and critical users.</p>}
+          {riskScores.length > enforceableRiskScores.length ? (
+            <p className="text-xs text-muted">
+              {riskScores.length - enforceableRiskScores.length} low or medium risk user
+              {riskScores.length - enforceableRiskScores.length === 1 ? ' is' : 's are'} hidden from this list.
+            </p>
+          ) : null}
+        </div>
+      </Card>
+
+      <Modal
+        open={Boolean(pendingEnforcement)}
+        title={
+          pendingEnforcement
+            ? `${pendingEnforcement.action === 'ban' ? 'Ban' : 'Suspend'} ${
+                pendingEnforcement.item.fullName || pendingEnforcement.item.email || pendingEnforcement.item.userId
+              }?`
+            : 'Confirm the action'
+        }
+        onClose={() => {
+          if (!isApplyingEnforcement) setPendingEnforcement(null);
+        }}
+      >
+        {pendingEnforcement ? (
+          <div className="space-y-4">
+            <p className="text-sm text-muted">
+              Risk score: {pendingEnforcement.item.score} / 100 · {pendingEnforcement.item.level}
+            </p>
+            <p className="text-sm text-muted">Reason: {enforcementReason.trim()}</p>
+            <p className="text-sm text-muted">
+              {pendingEnforcement.action === 'ban'
+                ? 'This bans the account and notifies the user.'
+                : 'This suspends the account and notifies the user.'}
+            </p>
+            <div className="flex flex-wrap gap-3">
+              <Button
+                type="button"
+                onClick={() => void handleManualEnforcement(pendingEnforcement.item, pendingEnforcement.action)}
+                disabled={isApplyingEnforcement}
+              >
+                {isApplyingEnforcement
+                  ? 'Applying...'
+                  : pendingEnforcement.action === 'ban'
+                    ? 'Yes, ban the account'
+                    : 'Yes, suspend the account'}
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={() => setPendingEnforcement(null)}
+                disabled={isApplyingEnforcement}
+              >
+                Cancel
+              </Button>
+            </div>
+          </div>
+        ) : null}
+      </Modal>
 
       <Card className="space-y-5">
         <div className="flex flex-col gap-2 md:flex-row md:items-end md:justify-between">

@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { Card } from '@/components/ui/Card';
+import { EmptyState, ErrorState, LoadingState } from '@/components/ui/DesignSystem';
 import { listLearningCourses } from '@/services/api/classroom';
 
 export function ClassroomCatalogPage(): JSX.Element {
@@ -15,8 +16,12 @@ export function ClassroomCatalogPage(): JSX.Element {
         <h1 className="text-3xl font-semibold text-foreground">Courses and publication state</h1>
       </header>
 
-      {isLoading ? <p className="text-sm text-muted">Loading classroom catalog...</p> : null}
-      {error ? <p className="text-sm text-danger">Unable to load classroom catalog.</p> : null}
+      {isLoading ? <LoadingState label="Loading classroom catalog..." /> : null}
+      {error ? <ErrorState message="Unable to load classroom catalog." /> : null}
+
+      {!isLoading && !error && courses.length === 0 ? (
+        <EmptyState title="No courses published yet." description="Published courses will appear here once added." />
+      ) : null}
 
       <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
         {courses.map((course) => (

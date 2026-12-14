@@ -1,27 +1,31 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { Card } from '@/components/ui/Card';
+import { EmptyState, ErrorState, LoadingState } from '@/components/ui/DesignSystem';
 import { useAuth } from '@/app/providers/AuthProvider';
 import { listLearningHomeFeed } from '@/services/api/classroom';
 
 export function MyLearningPage(): JSX.Element {
   const { profile } = useAuth();
 
-  const { data, isLoading, error } = useQuery({
+  const { data, isLoading, error, refetch } = useQuery({
     queryKey: ['classroom-my-learning', profile?.id],
     queryFn: () => listLearningHomeFeed({ userId: profile?.id, limit: 50 }),
     enabled: Boolean(profile?.id),
   });
 
   if (isLoading) {
-    return <p className="text-sm text-muted">Loading your learning progress...</p>;
+    return <LoadingState label="Loading your learning progress..." />;
   }
 
   if (error) {
     return (
-      <Card className="p-4">
-        <p className="text-sm text-danger">Unable to load your learning progress.</p>
-      </Card>
+      <ErrorState
+        message="Unable to load your learning progress."
+        onRetry={() => {
+          void refetch();
+        }}
+      />
     );
   }
 
@@ -49,12 +53,15 @@ export function MyLearningPage(): JSX.Element {
       </div>
 
       {!data?.continueLearning.length ? (
-        <Card className="p-4">
-          <p className="text-sm text-muted">No active enrollments. Explore the classroom catalog to begin.</p>
-          <Link to="/app/classroom" className="mt-2 inline-flex text-sm font-medium text-accent">
-            Open classroom home
-          </Link>
-        </Card>
+        <EmptyState
+          title="No active enrollments."
+          description="Explore the classroom catalog to begin."
+          action={
+            <Link to="/app/classroom" className="inline-flex rounded-xl border border-border bg-surface px-4 py-2 text-sm font-medium text-accent">
+              Open classroom home
+            </Link>
+          }
+        />
       ) : null}
     </div>
   );

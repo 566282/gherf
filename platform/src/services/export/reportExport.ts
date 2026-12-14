@@ -13,6 +13,7 @@ export type AnalyticsDatasetKey =
   | 'campaignPerformance'
   | 'rewardDistribution'
   | 'withdrawalStatistics'
+  | 'walletTransactions'
   | 'referralPerformance'
   | 'geographicStatistics'
   | 'deviceStatistics'
@@ -32,6 +33,7 @@ const DATASET_LABELS: Record<Exclude<AnalyticsDatasetKey, 'all'>, string> = {
   campaignPerformance: 'Campaign Performance',
   rewardDistribution: 'Reward Distribution',
   withdrawalStatistics: 'Withdrawal Statistics',
+  walletTransactions: 'Wallet Transactions',
   referralPerformance: 'Referral Performance',
   geographicStatistics: 'Geographic Statistics',
   deviceStatistics: 'Device Statistics',
@@ -113,6 +115,27 @@ function toDatasetRows(report: AnalyticsReport, dataset: Exclude<AnalyticsDatase
           total_requests: report.withdrawalStatistics.totalRequests,
           total_volume: report.withdrawalStatistics.totalVolume,
           approved_rate_percent: report.withdrawalStatistics.approvedRate,
+        })),
+      ];
+    case 'walletTransactions':
+      return [
+        ...report.walletTransactions.byType.map((entry) => ({
+          section: 'by_type',
+          label: entry.label,
+          value: entry.value,
+          total_transactions: report.walletTransactions.totalTransactions,
+          credits: report.walletTransactions.credits,
+          debits: report.walletTransactions.debits,
+          net_flow: report.walletTransactions.netFlow,
+        })),
+        ...report.walletTransactions.byDay.map((entry) => ({
+          section: 'by_day',
+          label: entry.label,
+          value: entry.value,
+          total_transactions: report.walletTransactions.totalTransactions,
+          credits: report.walletTransactions.credits,
+          debits: report.walletTransactions.debits,
+          net_flow: report.walletTransactions.netFlow,
         })),
       ];
     case 'referralPerformance':

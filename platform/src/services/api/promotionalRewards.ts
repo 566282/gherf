@@ -1,6 +1,6 @@
 import { supabase } from '@/services/supabase/client';
 
-export type PromotionalSurface = 'home' | 'signup' | 'membership-plans';
+export type PromotionalSurface = 'home' | 'membership-plans';
 
 export interface PromotionalWheelSegment {
   id: string;
@@ -245,7 +245,7 @@ export const defaultPromotionalSpinSettings: PromotionalSpinSettings = {
   enabled: false,
   rolloutStage: 'internal',
   enabledStages: ['internal'],
-  triggerSurfaces: ['home', 'signup'],
+  triggerSurfaces: ['home'],
   cooldownMinutes: 720,
   showOncePerGuest: true,
   showReopenButton: true,
@@ -295,7 +295,7 @@ function toSurfaceList(value: unknown, fallback: PromotionalSurface[]): Promotio
     return fallback;
   }
 
-  const filtered = value.filter((entry): entry is PromotionalSurface => entry === 'home' || entry === 'signup' || entry === 'membership-plans');
+  const filtered = value.filter((entry): entry is PromotionalSurface => entry === 'home' || entry === 'membership-plans');
   return filtered.length ? filtered : fallback;
 }
 

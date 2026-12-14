@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { Card } from '@/components/ui/Card';
+import { EmptyState, LoadingState } from '@/components/ui/DesignSystem';
 import { listClassroomAnalyticsDaily, listLearningLeaderboard } from '@/services/api/classroom';
 
 export function ClassroomAnalyticsPage(): JSX.Element {
@@ -38,7 +39,8 @@ export function ClassroomAnalyticsPage(): JSX.Element {
 
       <section className="space-y-3">
         <h2 className="text-xl font-semibold text-foreground">Recent daily aggregates</h2>
-        {loadingAnalytics ? <p className="text-sm text-muted">Loading analytics snapshots...</p> : null}
+        {loadingAnalytics ? <LoadingState label="Loading analytics snapshots..." /> : null}
+        {!loadingAnalytics && !analytics.length ? <EmptyState title="No analytics snapshots yet." description="Daily aggregates will appear once classroom activity is recorded." /> : null}
         <div className="space-y-2">
           {analytics.map((row) => (
             <Card key={row.periodDate} className="space-y-2 p-3">
@@ -51,7 +53,8 @@ export function ClassroomAnalyticsPage(): JSX.Element {
 
       <section className="space-y-3">
         <h2 className="text-xl font-semibold text-foreground">Leaderboard</h2>
-        {loadingLeaderboard ? <p className="text-sm text-muted">Loading leaderboard...</p> : null}
+        {loadingLeaderboard ? <LoadingState label="Loading leaderboard..." /> : null}
+        {!loadingLeaderboard && !leaderboard.length ? <EmptyState title="No leaderboard rows yet." description="Leaderboard entries will appear after learners earn scores." /> : null}
         <div className="space-y-2">
           {leaderboard.map((row) => (
             <Card key={`${row.userId}-${row.rank}`} className="flex items-center justify-between p-3">

@@ -275,18 +275,6 @@ export async function markAppealPaymentSettled(input: {
     },
   });
 
-  await dispatchComplianceLifecycleEvent({
-    userId,
-    event: 'appeal_decided',
-    title: input.decision === 'approved' ? 'Appeal approved' : input.decision === 'rejected' ? 'Appeal rejected' : 'Appeal requires more information',
-    message: `Appeal decision: ${input.decision}. ${input.reason}`,
-    metadata: {
-      appealId: input.appealId,
-      reviewerId: input.reviewerId,
-      decision: input.decision,
-    },
-    notifyAdmins: true,
-  });
 }
 
 export async function decideComplianceAppeal(input: {
@@ -342,7 +330,9 @@ export async function decideComplianceAppeal(input: {
     },
   });
 
-  await sendUserNotification(userId, {
+  await dispatchComplianceLifecycleEvent({
+    userId,
+    event: 'appeal_decided',
     title: input.decision === 'approved' ? 'Appeal approved' : input.decision === 'rejected' ? 'Appeal rejected' : 'Appeal review update',
     message:
       input.decision === 'approved'
@@ -350,11 +340,12 @@ export async function decideComplianceAppeal(input: {
         : input.decision === 'rejected'
           ? 'Your appeal was rejected. You can contact support for further assistance.'
           : 'Your appeal needs more information and remains under review.',
-    type: input.decision === 'approved' ? 'success' : input.decision === 'rejected' ? 'warning' : 'info',
-    category: 'transactional',
     metadata: {
       appealId: input.appealId,
       decision: input.decision,
+      reviewerId: input.reviewerId,
+      reason: input.reason,
     },
+    notifyAdmins: true,
   });
 }

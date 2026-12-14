@@ -15,10 +15,18 @@ import type {
   CmsReusableBlockKey,
 } from '@/types';
 
-type SettingRow = {
-  key: string;
-  value: unknown;
-};
+// Pages import the CMS document types from this module.
+export type {
+  CmsConfig,
+  CmsContentItem,
+  CmsDocumentState,
+  CmsHomeContent,
+  CmsOperationalSnapshot,
+  CmsPageContent,
+  CmsPageKey,
+  CmsPublicationStatus,
+  CmsRevision,
+} from '@/types';
 
 const CMS_SETTING_KEY = 'cms_content_config';
 
@@ -649,14 +657,16 @@ function mergeCmsConfig(value: unknown): CmsConfig {
   }
 
   const siteName = typeof value.siteName === 'string' && value.siteName.trim().length > 0 ? value.siteName : DEFAULT_CONFIG.siteName;
+  const pagesInput = isRecord(value.pages) ? value.pages : {};
+  const blocksInput = isRecord(value.reusableBlocks) ? value.reusableBlocks : {};
 
   const pages = Object.entries(DEFAULT_CONFIG.pages).reduce<Record<CmsPageKey, CmsPageContent>>((accumulator, [key, fallback]) => {
-    accumulator[key as CmsPageKey] = toPageContent(value.pages?.[key], fallback);
+    accumulator[key as CmsPageKey] = toPageContent(pagesInput[key], fallback);
     return accumulator;
   }, {} as Record<CmsPageKey, CmsPageContent>);
 
   const reusableBlocks = Object.entries(DEFAULT_CONFIG.reusableBlocks).reduce<Record<CmsReusableBlockKey, CmsPricingTableBlock>>((accumulator, [key, fallback]) => {
-    accumulator[key as CmsReusableBlockKey] = toPricingTableBlock(value.reusableBlocks?.[key], fallback);
+    accumulator[key as CmsReusableBlockKey] = toPricingTableBlock(blocksInput[key], fallback);
     return accumulator;
   }, {} as Record<CmsReusableBlockKey, CmsPricingTableBlock>);
 
@@ -718,8 +728,9 @@ export async function listCmsConfig(): Promise<CmsConfig> {
     return accumulator;
   }, { ...DEFAULT_CONFIG.pages }) : DEFAULT_CONFIG.pages;
 
-  const legacyCustomPages = settings?.value && isRecord(settings.value) && Array.isArray((settings.value as Record<string, unknown>).customPages)
-    ? (settings.value as Record<string, unknown>).customPages
+  const settingsValue = isRecord(settings?.value) ? settings.value : {};
+  const legacyCustomPages = Array.isArray(settingsValue.customPages)
+    ? settingsValue.customPages
         .map((entry) => toCustomPageFromRow(entry))
         .filter((entry): entry is CmsCustomPage => Boolean(entry && entry.slug.trim()))
     : DEFAULT_CONFIG.customPages;
