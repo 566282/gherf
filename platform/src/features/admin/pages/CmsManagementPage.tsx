@@ -429,7 +429,7 @@ function CustomPagesEditor({
         <div>
           <p className="text-sm uppercase tracking-[0.24em] text-accent/70">Custom pages</p>
           <h2 className="mt-2 text-2xl font-semibold text-foreground">Create new public pages</h2>
-          <p className="mt-2 max-w-3xl text-sm text-muted/70">These pages are stored in Supabase and can be routed at `/pages/:slug`.</p>
+          <p className="mt-2 max-w-3xl text-sm text-muted/70">These pages are stored and can be routed at `/pages/:slug`.</p>
         </div>
         <button
           type="button"
@@ -612,7 +612,7 @@ export function CmsManagementPage(): JSX.Element {
         setDocumentStates(snapshot.documents);
         lastSavedConfig.current = JSON.stringify(snapshot.config);
         setIsLoading(false);
-        setStatusMessage('CMS content loaded from Supabase-backed storage.');
+        setStatusMessage('CMS content loaded.');
       })
       .catch(() => {
         setIsLoading(false);
@@ -679,7 +679,7 @@ export function CmsManagementPage(): JSX.Element {
     try {
       await updateCmsConfig(config);
       lastSavedConfig.current = JSON.stringify(config);
-      setStatusMessage('CMS draft saved to Supabase-backed storage.');
+      setStatusMessage('CMS draft saved.');
     } finally {
       setIsSaving(false);
     }
@@ -806,7 +806,7 @@ export function CmsManagementPage(): JSX.Element {
             <p className="text-sm uppercase tracking-[0.24em] text-accent/70">Publishing controls</p>
             <h2 className="mt-2 text-3xl font-semibold text-foreground">Editable site-wide content</h2>
             <p className="mt-2 max-w-3xl text-muted/75">
-              Each section below persists to Supabase-backed CMS storage, so administrators can update public-facing copy without a deploy.
+              Each section below is saved to CMS storage, so administrators can update public-facing copy without a deploy.
             </p>
           </div>
 

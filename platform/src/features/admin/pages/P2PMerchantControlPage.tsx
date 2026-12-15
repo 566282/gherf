@@ -176,7 +176,7 @@ export function P2PMerchantControlPage(): JSX.Element {
     if (!selectedRollout && nextRollouts.length) setSelectedRollout(String(nextRollouts[0].flag_key));
     if (!selectedMerchantId && nextMerchants.length) setSelectedMerchantId(String(nextMerchants[0].id));
 
-    setStatusMessage('P2P merchant control plane synced from Supabase.');
+    setStatusMessage('P2P merchant control plane synced.');
   };
 
   useEffect(() => {

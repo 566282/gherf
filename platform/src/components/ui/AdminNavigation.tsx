@@ -26,7 +26,7 @@ export function AdminNavigation({
           </button>
         )}
         <Link to="/admin" className="text-lg font-bold text-accent">
-          Admin Panel
+          Admin
         </Link>
       </div>
 

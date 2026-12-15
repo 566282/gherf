@@ -1,4 +1,4 @@
-import { Card } from '@/components/ui/Card';
+
 import type { AnalyticsReport } from '@/services/api/analytics';
 import type { Campaign } from '@/types';
 
@@ -45,11 +45,11 @@ function normalizeList(values: string[] | undefined, fallback = 'All'): string {
 
 function stateToneClasses(tone: StateTone): string {
   if (tone === 'loading') {
-    return 'border-sky-500/20 bg-sky-500/10 text-sky-100';
+    return 'border-info/20 bg-info/10 text-info';
   }
 
   if (tone === 'error') {
-    return 'border-rose-500/20 bg-rose-500/10 text-rose-100';
+    return 'border-error/20 bg-error/10 text-error';
   }
 
   return 'border-border bg-surface text-muted';
@@ -175,6 +175,6 @@ export function AdPlatformStatePanel({ tone, title, description }: { tone: State
     <div className={`rounded-2xl border p-8 text-center ${stateToneClasses(tone)}`}>
       <p className="text-sm font-medium text-foreground">{title}</p>
       <p className="mt-2 text-sm text-muted">{description}</p>
-    </div>
-  );
-}
+        </div>
+   );
+ }

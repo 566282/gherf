@@ -43,7 +43,7 @@ function getMetricCard(label: string): HTMLElement {
     throw new Error(`Unable to find metric card for ${label}`);
   }
 
-  return container;
+  return container as HTMLElement;
 }
 
 function createDeferred<T>() {
@@ -560,7 +560,7 @@ describe('Admin enterprise routes', () => {
       </MemoryRouter>,
     );
 
-    expect(await screen.findByText('Supabase feed unavailable')).toBeInTheDocument();
+    expect(await screen.findByText('Live feed unavailable')).toBeInTheDocument();
     expect(screen.getAllByText('Live campaign data unavailable').length).toBeGreaterThan(0);
   });
 });

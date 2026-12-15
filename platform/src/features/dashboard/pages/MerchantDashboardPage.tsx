@@ -309,7 +309,7 @@ export function MerchantDashboardPage(): JSX.Element {
           <p className="rounded-xl border border-border bg-surface px-4 py-2 text-sm text-muted">{statusMessage}</p>
         </div>
         {lowLiquidity ? (
-          <p className="mt-3 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-200">
+          <p className="mt-3 rounded-xl border border-warning/30 bg-warning/10 px-4 py-3 text-sm text-warning">
             Available liquidity is below the minimum operating threshold ({formatCurrency(minOperatingBalance, merchant?.preferredCurrency ?? 'USD')}).
             Matching eligibility may be reduced until funds are topped up.
           </p>

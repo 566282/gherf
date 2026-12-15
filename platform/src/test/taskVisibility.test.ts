@@ -32,7 +32,7 @@ describe('task visibility campaign filter', () => {
     mockTasksOrder.mockReturnValue({ in: mockTasksIn });
     mockTasksSelect.mockReturnValue({ order: mockTasksOrder });
 
-    mockedSupabase.from.mockImplementation((table: string) => {
+    (mockedSupabase.from as any).mockImplementation((table: string) => {
       if (table === 'campaigns') {
         return {
           select: mockCampaignsSelect,

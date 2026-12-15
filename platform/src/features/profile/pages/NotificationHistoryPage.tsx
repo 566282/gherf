@@ -90,7 +90,7 @@ export function NotificationHistoryPage(): JSX.Element {
       <div className="space-y-6">
         <Card>
           <h1 className="text-3xl font-bold text-foreground">Notifications</h1>
-          <p className="mt-2 text-mist/80">Sign in to view your notification history.</p>
+          <p className="mt-2 text-muted">Sign in to view your notification history.</p>
         </Card>
       </div>
     );
@@ -184,11 +184,11 @@ export function NotificationHistoryPage(): JSX.Element {
               <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
                 <div>
                   <p className="text-lg font-semibold text-foreground">{item.title}</p>
-                  <p className="mt-1 text-sm text-mist/80">{item.message}</p>
+                  <p className="mt-1 text-sm text-muted">{item.message}</p>
                 </div>
                 <div className="flex flex-col items-end gap-2 text-right text-xs uppercase tracking-[0.18em] text-success/70">
                   <p>{item.isRead ? 'Read' : 'Unread'}</p>
-                  <p className="normal-case tracking-normal text-mist/70">{formatTime(item.createdAt)}</p>
+                  <p className="normal-case tracking-normal text-muted">{formatTime(item.createdAt)}</p>
                   {!item.isRead ? (
                     <button
                       type="button"
@@ -202,11 +202,11 @@ export function NotificationHistoryPage(): JSX.Element {
               </div>
             </article>
           )) : (
-            <p className="rounded-2xl border border-foreground/10 bg-foreground/[0.04] p-4 text-sm text-mist/80">No notifications match this filter.</p>
+            <p className="rounded-2xl border border-foreground/10 bg-foreground/[0.04] p-4 text-sm text-muted">No notifications match this filter.</p>
           )}
         </div>
 
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-sm text-mist/70">
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-sm text-muted">
           <p>
             Showing {pageItems.length} of {filteredNotifications.length} notifications
           </p>

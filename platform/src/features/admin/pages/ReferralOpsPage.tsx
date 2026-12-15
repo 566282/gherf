@@ -38,18 +38,18 @@ function statusClass(status: string): string {
   const normalized = status.toLowerCase();
 
   if (normalized.includes('paid') || normalized.includes('available') || normalized.includes('resolved')) {
-    return 'border-emerald-500/20 bg-emerald-500/10 text-emerald-300';
+    return 'border-success/20 bg-success/10 text-success';
   }
 
   if (normalized.includes('held') || normalized.includes('pending') || normalized.includes('investigating') || normalized.includes('open')) {
-    return 'border-amber-500/20 bg-amber-500/10 text-amber-300';
+    return 'border-warning/20 bg-warning/10 text-warning';
   }
 
   if (normalized.includes('blocked')) {
-    return 'border-rose-500/20 bg-rose-500/10 text-rose-300';
+    return 'border-error/20 bg-error/10 text-error';
   }
 
-  return 'border-foreground/10 bg-foreground/5 text-mist/80';
+  return 'border-foreground/10 bg-foreground/5 text-muted';
 }
 
 function toCsv(rows: Array<Record<string, string | number | null | undefined>>): string {
@@ -96,7 +96,7 @@ export function ReferralOpsPage(): JSX.Element {
         setFraudStatusFilter(reviewState.fraudStatusFilter);
         setSearchQuery(reviewState.searchQuery);
         setSelectedPreset(reviewState.selectedPreset);
-        setSyncMessage('Referral ops synced from Supabase.');
+        setSyncMessage('Referral ops synced.');
       })
       .catch(() => {
         if (!active) return;
@@ -188,7 +188,7 @@ export function ReferralOpsPage(): JSX.Element {
 
     try {
       await updateReferralOpsReviewState(filters, profile?.id);
-      setActionMessage('Saved shared referral filter set to Supabase.');
+      setActionMessage('Saved shared referral filter set.');
     } catch {
       setActionMessage('Unable to save the shared referral filter set.');
     }
@@ -201,7 +201,7 @@ export function ReferralOpsPage(): JSX.Element {
       setFraudStatusFilter(filters.fraudStatusFilter);
       setSearchQuery(filters.searchQuery);
       setSelectedPreset(filters.selectedPreset);
-      setActionMessage('Restored the shared referral filter set from Supabase.');
+      setActionMessage('Restored the shared referral filter set.');
     } catch {
       setActionMessage('Unable to restore the shared referral filter set.');
     }
@@ -339,7 +339,7 @@ export function ReferralOpsPage(): JSX.Element {
           {referralOpsReviewPresets.map((preset) => (
             <Button
               key={preset.key}
-              variant={selectedPreset === preset.key ? 'default' : 'ghost'}
+              variant={selectedPreset === preset.key ? 'primary' : 'ghost'}
               className="h-auto justify-start px-4 py-3 text-left"
               onClick={() => void applyPreset(preset.key)}
             >
@@ -413,8 +413,8 @@ export function ReferralOpsPage(): JSX.Element {
                     </div>
                     {!releaseWindow.eligible ? <p className="mt-2 text-xs text-muted">Release unlocks after {formatDate(releaseWindow.unlockAt)}.</p> : null}
                     <p className="mt-1 text-xs text-muted">{policy.reason}</p>
-                    {policy.requiresHold ? <p className="mt-1 text-xs text-amber-300">Hold review required before release.</p> : null}
-                    {policy.requiresEscalation ? <p className="mt-1 text-xs text-rose-300">Escalation required before payout.</p> : null}
+                    {policy.requiresHold ? <p className="mt-1 text-xs text-warning">Hold review required before release.</p> : null}
+                    {policy.requiresEscalation ? <p className="mt-1 text-xs text-error">Escalation required before payout.</p> : null}
                   </td>
                 </tr>
                 );
@@ -435,14 +435,14 @@ export function ReferralOpsPage(): JSX.Element {
         <div>
           <p className="text-sm uppercase tracking-[0.24em] text-accent/70">Backfill validation</p>
           <h2 className="mt-2 text-2xl font-semibold text-foreground">Migration sanity checks</h2>
-          <p className="mt-2 max-w-3xl text-muted">Verify that the seeded referral program, backfilled attributions, fraud flags, and leaderboard snapshots are present in Supabase.</p>
+          <p className="mt-2 max-w-3xl text-muted">Verify that the seeded referral program, backfilled attributions, fraud flags, and leaderboard snapshots are present.</p>
         </div>
 
         <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
           {backfillChecks.map((check) => (
             <div key={check.key} className="rounded-2xl border border-border bg-surface p-4">
               <p className="text-sm font-medium text-foreground">{check.label}</p>
-              <p className={`mt-2 text-sm ${check.passed ? 'text-emerald-300' : 'text-amber-300'}`}>{check.passed ? 'Pass' : 'Review required'}</p>
+              <p className={`mt-2 text-sm ${check.passed ? 'text-success' : 'text-warning'}`}>{check.passed ? 'Pass' : 'Review required'}</p>
               <p className="mt-2 text-xs text-muted">{check.detail}</p>
             </div>
           ))}

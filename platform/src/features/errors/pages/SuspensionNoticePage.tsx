@@ -17,14 +17,14 @@ export function SuspensionNoticePage(): JSX.Element {
 
   return (
     <div className="grid min-h-[70vh] place-items-center px-4 py-12">
-      <Card className="w-full max-w-2xl border border-rose-500/40 bg-rose-950/20">
-        <p className="text-sm uppercase tracking-[0.24em] text-rose-300">Compliance Notice</p>
+      <Card className="w-full max-w-2xl border border-error/40 bg-error/10">
+        <p className="text-sm uppercase tracking-[0.24em] text-error">Compliance Notice</p>
         <h1 className="mt-2 text-3xl font-semibold text-foreground">Account restricted</h1>
-        <p className="mt-3 text-mist/80">
+        <p className="mt-3 text-muted">
           {activeNotice ? String(activeNotice.message ?? 'Your account is temporarily restricted by compliance policy.') : 'Your account is temporarily restricted by compliance policy.'}
         </p>
 
-        <div className="mt-5 rounded-xl border border-rose-500/30 bg-black/30 p-4 text-sm text-mist/80">
+        <div className="mt-5 rounded-xl border border-error/30 bg-background/30 p-4 text-sm text-muted">
           <p className="font-medium text-foreground">What you can do next</p>
           <ul className="mt-2 list-disc space-y-1 pl-5">
             <li>Review failed verification or enforcement details.</li>
@@ -34,9 +34,9 @@ export function SuspensionNoticePage(): JSX.Element {
         </div>
 
         <div className="mt-6 flex flex-wrap gap-3">
-          <Link to="/app/profile" className="rounded-xl border border-foreground/10 px-4 py-2 text-sm text-mist hover:bg-foreground/5">Open profile</Link>
-          <Link to="/app/onboarding" className="rounded-xl border border-foreground/10 px-4 py-2 text-sm text-mist hover:bg-foreground/5">Update social/task profile</Link>
-          <Link to="/help-center" className="rounded-xl border border-foreground/10 px-4 py-2 text-sm text-mist hover:bg-foreground/5">Open help center</Link>
+          <Link to="/app/profile" className="rounded-xl border border-foreground/10 px-4 py-2 text-sm text-muted hover:bg-foreground/5">Open profile</Link>
+          <Link to="/app/onboarding" className="rounded-xl border border-foreground/10 px-4 py-2 text-sm text-muted hover:bg-foreground/5">Update social/task profile</Link>
+          <Link to="/help-center" className="rounded-xl border border-foreground/10 px-4 py-2 text-sm text-muted hover:bg-foreground/5">Open help center</Link>
         </div>
       </Card>
     </div>

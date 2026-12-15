@@ -88,30 +88,30 @@ function formatScore(score: number): string {
 function decisionTone(decision: FraudDecision): string {
   switch (decision) {
     case 'Block':
-      return 'border-rose-500/20 bg-rose-500/10 text-rose-600';
+      return 'border-error/20 bg-error/10 text-error';
     case 'Quarantine':
-      return 'border-amber-500/20 bg-amber-500/10 text-amber-600';
+      return 'border-warning/20 bg-warning/10 text-warning';
     case 'Review':
-      return 'border-sky-500/20 bg-sky-500/10 text-sky-600';
+      return 'border-info/20 bg-info/10 text-info';
     default:
-      return 'border-emerald-500/20 bg-emerald-500/10 text-emerald-600';
+      return 'border-success/20 bg-success/10 text-success';
   }
 }
 
 function scoreTone(score: number, thresholds: FraudThresholds): string {
   if (score >= thresholds.block) {
-    return 'text-rose-600';
+    return 'text-error';
   }
 
   if (score >= thresholds.quarantine) {
-    return 'text-amber-600';
+    return 'text-warning';
   }
 
   if (score >= thresholds.review) {
-    return 'text-sky-600';
+    return 'text-info';
   }
 
-  return 'text-emerald-600';
+  return 'text-success';
 }
 
 export function FraudDetectionPage(): JSX.Element {
@@ -133,11 +133,11 @@ export function FraudDetectionPage(): JSX.Element {
         if (!active) return;
 
         setThresholds(config.thresholds);
-        setSyncMessage(config.savedAt ? `Synced policy from Supabase. Last saved ${formatTime(config.savedAt)}.` : 'Loaded default fraud policy from Supabase settings.');
+        setSyncMessage(config.savedAt ? `Policy synced. Last saved ${formatTime(config.savedAt)}.` : 'Loaded default fraud policy settings.');
       })
       .catch(() => {
         if (!active) return;
-        setSyncMessage('Using local defaults until the fraud policy can be loaded from Supabase.');
+        setSyncMessage('Using local defaults until the fraud policy can be loaded.');
       });
 
     void listFraudPolicyAuditTrail()
@@ -183,8 +183,8 @@ export function FraudDetectionPage(): JSX.Element {
       await updateFraudDetectionConfig(thresholds, profile?.id);
       const config = await listFraudDetectionConfig();
       setThresholds(config.thresholds);
-      setSyncMessage(config.savedAt ? `Synced policy from Supabase. Last saved ${formatTime(config.savedAt)}.` : 'Saved fraud policy to Supabase.');
-      setSaveMessage('Fraud policy saved to Supabase.');
+      setSyncMessage(config.savedAt ? `Policy synced. Last saved ${formatTime(config.savedAt)}.` : 'Saved fraud policy.');
+      setSaveMessage('Fraud policy saved.');
     } catch (error) {
       setSaveMessage(error instanceof Error ? error.message : 'Unable to save the fraud policy.');
     } finally {
@@ -196,7 +196,7 @@ export function FraudDetectionPage(): JSX.Element {
     const [config, auditTrail] = await Promise.all([listFraudDetectionConfig(), listFraudPolicyAuditTrail()]);
     setThresholds(config.thresholds);
     setPolicyAuditTrail(auditTrail);
-    setSyncMessage(config.savedAt ? `Synced policy from Supabase. Last saved ${formatTime(config.savedAt)}.` : 'Loaded default fraud policy from Supabase settings.');
+    setSyncMessage(config.savedAt ? `Policy synced. Last saved ${formatTime(config.savedAt)}.` : 'Loaded default fraud policy settings.');
   };
 
   const rollbackToAuditEntry = async (entry: FraudPolicyAuditEntry): Promise<void> => {
@@ -255,8 +255,8 @@ export function FraudDetectionPage(): JSX.Element {
           <div className="rounded-2xl border border-foreground/10 bg-surface-elevated p-4 text-sm text-muted">
             <p>Backend status</p>
             <p className="mt-1 text-foreground">{syncMessage}</p>
-            {saveMessage ? <p className="mt-1 text-emerald-600">{saveMessage}</p> : null}
-            {rollbackMessage ? <p className="mt-1 text-amber-600">{rollbackMessage}</p> : null}
+            {saveMessage ? <p className="mt-1 text-success">{saveMessage}</p> : null}
+            {rollbackMessage ? <p className="mt-1 text-warning">{rollbackMessage}</p> : null}
           </div>
         </div>
       </Card>
@@ -274,12 +274,12 @@ export function FraudDetectionPage(): JSX.Element {
         </Card>
         <Card className="border-border bg-surface-elevated">
           <p className="text-sm text-muted">Quarantined</p>
-          <p className="mt-2 text-3xl font-bold text-amber-600">{stats.quarantined}</p>
+          <p className="mt-2 text-3xl font-bold text-warning">{stats.quarantined}</p>
           <p className="mt-1 text-xs text-muted">Scores between quarantine and block thresholds.</p>
         </Card>
         <Card className="border-border bg-surface-elevated">
           <p className="text-sm text-muted">Blocked</p>
-          <p className="mt-2 text-3xl font-bold text-rose-600">{stats.blocked}</p>
+          <p className="mt-2 text-3xl font-bold text-error">{stats.blocked}</p>
           <p className="mt-1 text-xs text-muted">Scores above the block threshold are auto-blocked.</p>
         </Card>
       </div>
@@ -467,7 +467,7 @@ export function FraudDetectionPage(): JSX.Element {
                     <p className="font-semibold text-foreground">{signal.label}</p>
                     <p className="text-xs uppercase tracking-[0.2em] text-muted">{signal.category}</p>
                   </div>
-                  <span className="rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-1 text-xs text-emerald-600">
+                  <span className="rounded-full border border-success/20 bg-success/10 px-3 py-1 text-xs text-success">
                     Active
                   </span>
                 </div>
@@ -506,12 +506,12 @@ export function FraudDetectionPage(): JSX.Element {
                   <div className="mt-3 flex flex-wrap gap-2">
                     {explanation.reasons.length ? (
                       explanation.reasons.slice(0, 4).map((reason) => (
-                        <span key={reason} className="rounded-full border border-amber-500/20 bg-amber-500/10 px-3 py-1 text-xs text-amber-700">
+                        <span key={reason} className="rounded-full border border-warning/20 bg-warning/10 px-3 py-1 text-xs text-warning">
                           {reason}
                         </span>
                       ))
                     ) : (
-                      <span className="rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-1 text-xs text-emerald-700">
+                      <span className="rounded-full border border-success/20 bg-success/10 px-3 py-1 text-xs text-success">
                         No active signals
                       </span>
                     )}
@@ -573,19 +573,19 @@ export function FraudDetectionPage(): JSX.Element {
           <div className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
             <div className="rounded-xl border border-foreground/10 bg-foreground/5 px-3 py-2 text-center">
               <p className="text-muted">Monitor</p>
-              <p className="font-semibold text-emerald-600">{stats.monitored}</p>
+              <p className="font-semibold text-success">{stats.monitored}</p>
             </div>
             <div className="rounded-xl border border-foreground/10 bg-foreground/5 px-3 py-2 text-center">
               <p className="text-muted">Review</p>
-              <p className="font-semibold text-sky-600">{stats.underReview}</p>
+              <p className="font-semibold text-info">{stats.underReview}</p>
             </div>
             <div className="rounded-xl border border-foreground/10 bg-foreground/5 px-3 py-2 text-center">
               <p className="text-muted">Quarantine</p>
-              <p className="font-semibold text-amber-600">{stats.quarantined}</p>
+              <p className="font-semibold text-warning">{stats.quarantined}</p>
             </div>
             <div className="rounded-xl border border-foreground/10 bg-foreground/5 px-3 py-2 text-center">
               <p className="text-muted">Block</p>
-              <p className="font-semibold text-rose-600">{stats.blocked}</p>
+              <p className="font-semibold text-error">{stats.blocked}</p>
             </div>
           </div>
         </div>
@@ -621,13 +621,13 @@ export function FraudDetectionPage(): JSX.Element {
                         user.activeSignals.map((signal) => (
                           <span
                             key={signal}
-                            className="rounded-full border border-amber-500/20 bg-amber-500/10 px-3 py-1 text-xs text-amber-700"
+                            className="rounded-full border border-warning/20 bg-warning/10 px-3 py-1 text-xs text-warning"
                           >
                             {signal}
                           </span>
                         ))
                       ) : (
-                        <span className="rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-1 text-xs text-emerald-700">
+                        <span className="rounded-full border border-success/20 bg-success/10 px-3 py-1 text-xs text-success">
                           Clear
                         </span>
                       )}

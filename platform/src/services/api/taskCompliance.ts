@@ -284,7 +284,7 @@ export async function createWithdrawalCompliancePrecheck(input: CompliancePreche
   const rolloutDecision = evaluateTaskComplianceRolloutDecision({
     userId: input.userId,
     riskScore: decision.riskScore,
-    desiredState: decision.state === 'rejected' ? 'held_compliance' : decision.state,
+    desiredState: decision.state === 'rejected' ? 'held_compliance' : (decision.state as 'approved' | 'held_compliance' | 'bypassed'),
     config: rolloutConfig,
   });
 

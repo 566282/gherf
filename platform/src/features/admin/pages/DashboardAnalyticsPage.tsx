@@ -78,7 +78,7 @@ export function DashboardAnalyticsPage(): JSX.Element {
           <div className="max-w-3xl space-y-3">
             <p className="text-sm uppercase tracking-[0.35em] text-accent/70">Executive reporting</p>
             <h1 className="text-4xl font-semibold tracking-tight text-foreground md:text-5xl">Dashboard analytics</h1>
-            <p className="text-base text-muted">Live metrics from Supabase-backed analytics tables.</p>
+            <p className="text-base text-muted">Live metrics from analytics data.</p>
           </div>
 
           <div className="rounded-2xl border border-border bg-surface-elevated px-4 py-3 text-sm text-muted">

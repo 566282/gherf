@@ -73,6 +73,6 @@ describe('DashboardAnalyticsPage', () => {
     expect(await screen.findByText('Total users')).toBeInTheDocument();
     expect(screen.getByText('$84,200')).toBeInTheDocument();
     expect(screen.getByText('Homepage hero takeover')).toBeInTheDocument();
-    expect(screen.getByText('Live metrics from Supabase-backed analytics tables.')).toBeInTheDocument();
+    expect(screen.getByText('Live metrics from analytics data.')).toBeInTheDocument();
   });
 });

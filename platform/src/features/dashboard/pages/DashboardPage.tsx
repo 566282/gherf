@@ -335,7 +335,7 @@ export function DashboardPage(): JSX.Element {
               </Link>
               <button
                 onClick={() => void refetch()}
-                className="rounded-xl border border-border bg-surface-elevated px-4 py-2 text-sm text-mist transition hover:border-accent/40 hover:text-success"
+                className="rounded-xl border border-border bg-surface-elevated px-4 py-2 text-sm text-muted transition hover:border-accent/40 hover:text-success"
               >
                 {isFetching ? 'Refreshing…' : '↻ Refresh'}
               </button>
@@ -513,7 +513,7 @@ export function DashboardPage(): JSX.Element {
             }}
             aria-expanded={insightsExpanded}
             aria-controls="dashboard-insights-panel"
-            className="rounded-full border border-border px-3 py-1.5 text-sm text-mist transition hover:border-accent/40 hover:text-success"
+            className="rounded-full border border-border px-3 py-1.5 text-sm text-muted transition hover:border-accent/40 hover:text-success"
           >
             {insightsExpanded ? 'Collapse' : 'Expand'}
           </button>

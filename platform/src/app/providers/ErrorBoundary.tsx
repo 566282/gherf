@@ -1,4 +1,4 @@
-import { Component, type ErrorInfo, type PropsWithChildren } from 'react';
+import { Component, type ErrorInfo, type PropsWithChildren, type ReactNode } from 'react';
 import { Card } from '@/components/ui/Card';
 import { logError } from '@/lib/logger';
 
@@ -25,7 +25,7 @@ export class ErrorBoundary extends Component<PropsWithChildren, ErrorBoundarySta
     window.location.reload();
   };
 
-  override render(): JSX.Element {
+  override render(): ReactNode {
     if (this.state.hasError) {
       return (
         <div className="min-h-screen flex items-center justify-center px-4 py-10 bg-[radial-gradient(circle_at_top,rgba(201,130,78,0.08),transparent_25%),linear-gradient(180deg,#07111d_0%,#0b1422_100%)]">

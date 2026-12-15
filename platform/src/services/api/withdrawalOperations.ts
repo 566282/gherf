@@ -239,7 +239,7 @@ export const DEFAULT_WITHDRAWAL_RUNTIME_SETTINGS: WithdrawalRuntimeSettings = {
 
 export function buildWithdrawalMonitoringSummary(
   queue: WithdrawalOperationsQueueItem[],
-  settings: Pick<WithdrawalRuntimeSettings, 'assignmentSlaHours' | 'reminderCadenceHours' | 'maxReassignments' | 'enableAutoAssignment' | 'enableDuplicatePrevention' | 'disputeAutoEscalationHours'>,
+  settings: Pick<WithdrawalRuntimeSettings, 'assignmentSlaHours' | 'reminderCadenceHours' | 'maxReassignments' | 'enableAutoAssignment' | 'enableDuplicatePrevention' | 'disputeAutoEscalationHours' | 'reminderNotificationsEnabled'>,
   now = new Date(),
 ): WithdrawalMonitoringSummary {
   const referenceTime = now instanceof Date ? now.getTime() : new Date(now).getTime();

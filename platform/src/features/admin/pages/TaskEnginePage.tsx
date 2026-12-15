@@ -277,7 +277,7 @@ export function TaskEnginePage(): JSX.Element {
         <h1 className="text-3xl font-semibold text-foreground">Admin can create any task</h1>
         <p className="max-w-4xl text-sm text-muted">
           The editor is data-driven: define the task type, reward, requirements, verification rules, fraud checks, and expiry,
-          then save the row directly to Supabase.
+          then save the row directly.
         </p>
         <div className="flex flex-wrap gap-3">
           <Link to="/admin/campaigns/new" className="rounded-xl border border-border bg-surface px-4 py-2 text-sm text-foreground transition hover:border-accent/50 hover:text-accent">
@@ -301,7 +301,7 @@ export function TaskEnginePage(): JSX.Element {
         <Card className="border border-border bg-surface-elevated">
           <p className="text-sm text-muted">Existing tasks</p>
           <p className="mt-2 text-3xl font-bold text-foreground">{taskGroups.length}</p>
-          <p className="mt-2 text-sm text-muted">Loaded from the current Supabase campaigns.</p>
+          <p className="mt-2 text-sm text-muted">Loaded from the current campaigns.</p>
         </Card>
         <Card className="border border-border bg-surface-elevated">
           <p className="text-sm text-muted">Requirements</p>
@@ -498,7 +498,7 @@ export function TaskEnginePage(): JSX.Element {
                   <input className="input-base" value={requirement.key} onChange={(event) => updateRequirement(index, 'key', event.target.value)} placeholder="location" />
                   <input className="input-base" value={requirement.label} onChange={(event) => updateRequirement(index, 'label', event.target.value)} placeholder="Scan only on site" />
                   <input className="input-base" value={requirement.value} onChange={(event) => updateRequirement(index, 'value', event.target.value)} placeholder="optional value" />
-                  <button type="button" onClick={() => removeRequirement(index)} className="rounded-xl border border-border bg-surface px-3 py-2 text-sm text-muted transition hover:border-rose-500/40 hover:text-rose-300">
+                  <button type="button" onClick={() => removeRequirement(index)} className="rounded-xl border border-border bg-surface px-3 py-2 text-sm text-muted transition hover:border-error/40 hover:text-error">
                     Remove
                   </button>
                 </div>
@@ -524,9 +524,9 @@ export function TaskEnginePage(): JSX.Element {
 
           <div className="space-y-2">
             {savedMessage ? <p className="text-sm text-success">{savedMessage}</p> : null}
-            {formError ? <p className="text-sm text-rose-300">{formError}</p> : null}
+            {formError ? <p className="text-sm text-error">{formError}</p> : null}
             {blockingIssues.length ? (
-              <div className="space-y-2 rounded-2xl border border-amber-500/20 bg-amber-500/10 p-4 text-sm text-amber-200">
+              <div className="space-y-2 rounded-2xl border border-warning/20 bg-warning/10 p-4 text-sm text-warning">
                 {blockingIssues.map((issue) => (
                   <p key={`${issue.field}-${issue.message}`}>{issue.message}</p>
                 ))}
@@ -580,12 +580,12 @@ export function TaskEnginePage(): JSX.Element {
               <div className="mt-3 flex flex-wrap gap-2">
                 {fraudBlockReasons.length ? (
                   fraudBlockReasons.map((reason) => (
-                    <span key={reason} className="rounded-full border border-rose-500/20 bg-rose-500/10 px-3 py-1 text-xs text-rose-300">
+                    <span key={reason} className="rounded-full border border-error/20 bg-error/10 px-3 py-1 text-xs text-error">
                       {reason}
                     </span>
                   ))
                 ) : (
-                  <span className="rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-1 text-xs text-emerald-300">
+                  <span className="rounded-full border border-success/20 bg-success/10 px-3 py-1 text-xs text-success">
                     No fraud checks selected
                   </span>
                 )}
@@ -596,11 +596,11 @@ export function TaskEnginePage(): JSX.Element {
               <p className="text-sm font-medium text-foreground">Validation preview</p>
               <div className="mt-3 space-y-2 text-sm text-muted">
                 {validationIssues.length ? validationIssues.map((issue) => (
-                  <p key={`${issue.field}-${issue.message}`} className={issue.severity === 'error' ? 'text-rose-300' : 'text-amber-200'}>
+                  <p key={`${issue.field}-${issue.message}`} className={issue.severity === 'error' ? 'text-error' : 'text-warning'}>
                     {issue.severity === 'warning' ? 'Warning: ' : 'Error: '}{issue.message}
                   </p>
                 )) : (
-                  <p className="text-emerald-300">No validation blockers detected.</p>
+                  <p className="text-success">No validation blockers detected.</p>
                 )}
               </div>
             </div>

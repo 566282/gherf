@@ -61,7 +61,7 @@ export function ReportsPage(): JSX.Element {
             id: item.id,
             action: item.action,
             resourceType: item.resourceType,
-            reason: item.reason,
+            reason: item.reason ?? '',
             createdAt: item.createdAt,
           })),
         );

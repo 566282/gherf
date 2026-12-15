@@ -37,7 +37,7 @@ describe('Admin shell smoke check', () => {
       </MemoryRouter>,
     );
 
-    expect(screen.getByText('Admin Panel')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Admin' })).toBeInTheDocument();
     expect(screen.getByText('Admin shell smoke content')).toBeInTheDocument();
     expect(screen.getByLabelText('Admin navigation')).toBeInTheDocument();
     expect(screen.getByRole('main')).toBeInTheDocument();

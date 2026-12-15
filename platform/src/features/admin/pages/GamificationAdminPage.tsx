@@ -214,7 +214,7 @@ export function GamificationAdminPage() {
                   <p className="text-3xl font-bold text-foreground">
                     <AnimatedCounter value={activeModules} />
                   </p>
-                  <p className="text-xs uppercase tracking-[0.2em] text-mist/50">of {gamificationModules.length}</p>
+                  <p className="text-xs uppercase tracking-[0.2em] text-muted/50">of {gamificationModules.length}</p>
                 </div>
               </div>
             </div>
@@ -229,13 +229,13 @@ export function GamificationAdminPage() {
             <div className="rounded-2xl border border-foreground/10 bg-foreground/5 p-4">
               <p className="text-sm text-muted">Season end</p>
               <p className="mt-2 text-3xl font-bold text-foreground">{daysRemaining}d</p>
-              <p className="text-xs uppercase tracking-[0.2em] text-mist/50">Countdown to wrap-up</p>
+              <p className="text-xs uppercase tracking-[0.2em] text-muted/50">Countdown to wrap-up</p>
             </div>
           </div>
         </div>
       </Card>
 
-      {statusMessage ? <p className="rounded-xl border border-foreground/10 bg-foreground/5 px-4 py-3 text-sm text-mist/80">{statusMessage}</p> : null}
+      {statusMessage ? <p className="rounded-xl border border-foreground/10 bg-foreground/5 px-4 py-3 text-sm text-muted">{statusMessage}</p> : null}
 
       <div className="grid gap-6 xl:grid-cols-[1.05fr_0.95fr]">
         <Card>
@@ -244,52 +244,52 @@ export function GamificationAdminPage() {
               <p className="text-sm uppercase tracking-[0.24em] text-success/70">Global tuning</p>
               <h2 className="mt-2 text-2xl font-semibold text-foreground">Season and reward controls</h2>
             </div>
-            <div className="rounded-xl border border-foreground/10 bg-foreground/5 px-4 py-2 text-sm text-mist/80">
+            <div className="rounded-xl border border-foreground/10 bg-foreground/5 px-4 py-2 text-sm text-muted">
               Reset hour {String(config.dailyResetHour).padStart(2, '0')}:00
             </div>
           </div>
 
           <div className="mt-4 grid gap-4 md:grid-cols-2">
             <label className="grid gap-2 md:col-span-2">
-              <span className="text-sm text-mist/70">Season name</span>
+              <span className="text-sm text-muted">Season name</span>
               <input className="input-base" value={config.seasonName} onChange={(event) => setConfig((current) => ({ ...current, seasonName: event.target.value }))} />
               <p className="form-hint">Use a concise label users will see in the app and leaderboards.</p>
             </label>
             <label className="grid gap-2 md:col-span-2">
-              <span className="text-sm text-mist/70">Season theme</span>
+              <span className="text-sm text-muted">Season theme</span>
               <input className="input-base" value={config.seasonTheme} onChange={(event) => setConfig((current) => ({ ...current, seasonTheme: event.target.value }))} />
               <p className="form-hint">This frames missions, badges, and rewards for the current season.</p>
             </label>
             <label className="grid gap-2">
-              <span className="text-sm text-mist/70">Season ends on</span>
+              <span className="text-sm text-muted">Season ends on</span>
               <input className="input-base" type="date" value={config.seasonEndsOn} onChange={(event) => setConfig((current) => ({ ...current, seasonEndsOn: event.target.value }))} />
             </label>
             <label className="grid gap-2">
-              <span className="text-sm text-mist/70">XP per level</span>
+              <span className="text-sm text-muted">XP per level</span>
               <input className="input-base" type="number" min="50" step="10" value={config.xpPerLevel} onChange={(event) => setConfig((current) => ({ ...current, xpPerLevel: Number(event.target.value) }))} />
             </label>
             <label className="grid gap-2">
-              <span className="text-sm text-mist/70">Daily reset hour</span>
+              <span className="text-sm text-muted">Daily reset hour</span>
               <input className="input-base" type="number" min="0" max="23" step="1" value={config.dailyResetHour} onChange={(event) => setConfig((current) => ({ ...current, dailyResetHour: Number(event.target.value) }))} />
             </label>
             <label className="grid gap-2">
-              <span className="text-sm text-mist/70">Max wheel spins</span>
+              <span className="text-sm text-muted">Max wheel spins</span>
               <input className="input-base" type="number" min="0" step="1" value={config.maxDailyWheelSpins} onChange={(event) => setConfig((current) => ({ ...current, maxDailyWheelSpins: Number(event.target.value) }))} />
             </label>
             <label className="grid gap-2">
-              <span className="text-sm text-mist/70">Daily login XP</span>
+              <span className="text-sm text-muted">Daily login XP</span>
               <input className="input-base" type="number" min="0" step="1" value={config.dailyLoginBonus} onChange={(event) => setConfig((current) => ({ ...current, dailyLoginBonus: Number(event.target.value) }))} />
             </label>
             <label className="grid gap-2">
-              <span className="text-sm text-mist/70">Streak bonus per day</span>
+              <span className="text-sm text-muted">Streak bonus per day</span>
               <input className="input-base" type="number" min="0" step="1" value={config.streakBonusPerDay} onChange={(event) => setConfig((current) => ({ ...current, streakBonusPerDay: Number(event.target.value) }))} />
             </label>
             <label className="grid gap-2 md:col-span-2">
-              <span className="text-sm text-mist/70">Spin bonus XP</span>
+              <span className="text-sm text-muted">Spin bonus XP</span>
               <input className="input-base" type="number" min="0" step="1" value={config.spinBonusXp} onChange={(event) => setConfig((current) => ({ ...current, spinBonusXp: Number(event.target.value) }))} />
             </label>
             <label className="grid gap-2 md:col-span-2">
-              <span className="text-sm text-mist/70">Mystery reward pool</span>
+              <span className="text-sm text-muted">Mystery reward pool</span>
               <textarea
                 className="input-base min-h-28"
                 value={config.mysteryRewardPool.join(', ')}
@@ -312,10 +312,10 @@ export function GamificationAdminPage() {
               <div>
                 <p className="text-sm uppercase tracking-[0.24em] text-success/70">Daily task plan</p>
                 <h3 className="mt-1 text-xl font-semibold text-foreground">Customize the daily quest experience</h3>
-                <p className="mt-1 text-sm text-mist/70">Plan presets tune the quest for starter, balanced, premium, or custom engagement tiers.</p>
+                <p className="mt-1 text-sm text-muted">Plan presets tune the quest for starter, balanced, premium, or custom engagement tiers.</p>
               </div>
               <label className="grid gap-2 min-w-[12rem]">
-                <span className="text-xs uppercase tracking-[0.2em] text-mist/60">Plan mode</span>
+                <span className="text-xs uppercase tracking-[0.2em] text-muted">Plan mode</span>
                 <select
                   className="input-base"
                   value={config.dailyTaskPlan.mode}
@@ -336,31 +336,31 @@ export function GamificationAdminPage() {
 
             <div className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
               <label className="grid gap-2">
-                <span className="text-sm text-mist/70">Task title</span>
+                <span className="text-sm text-muted">Task title</span>
                 <input className="input-base" value={config.dailyTaskPlan.title} onChange={(event) => setConfig((current) => ({ ...current, dailyTaskPlan: { ...current.dailyTaskPlan, title: event.target.value } }))} />
               </label>
               <label className="grid gap-2 xl:col-span-2">
-                <span className="text-sm text-mist/70">Task description</span>
+                <span className="text-sm text-muted">Task description</span>
                 <input className="input-base" value={config.dailyTaskPlan.description} onChange={(event) => setConfig((current) => ({ ...current, dailyTaskPlan: { ...current.dailyTaskPlan, description: event.target.value } }))} />
               </label>
               <label className="grid gap-2">
-                <span className="text-sm text-mist/70">Reward label</span>
+                <span className="text-sm text-muted">Reward label</span>
                 <input className="input-base" value={config.dailyTaskPlan.rewardLabel} onChange={(event) => setConfig((current) => ({ ...current, dailyTaskPlan: { ...current.dailyTaskPlan, rewardLabel: event.target.value } }))} />
               </label>
               <label className="grid gap-2">
-                <span className="text-sm text-mist/70">XP reward</span>
+                <span className="text-sm text-muted">XP reward</span>
                 <input className="input-base" type="number" min="0" step="1" value={config.dailyTaskPlan.xpReward} onChange={(event) => setConfig((current) => ({ ...current, dailyTaskPlan: { ...current.dailyTaskPlan, xpReward: Number(event.target.value) } }))} />
               </label>
               <label className="grid gap-2">
-                <span className="text-sm text-mist/70">Completion target</span>
+                <span className="text-sm text-muted">Completion target</span>
                 <input className="input-base" type="number" min="1" step="1" value={config.dailyTaskPlan.completionTarget} onChange={(event) => setConfig((current) => ({ ...current, dailyTaskPlan: { ...current.dailyTaskPlan, completionTarget: Number(event.target.value) } }))} />
               </label>
               <label className="grid gap-2">
-                <span className="text-sm text-mist/70">Cooldown hours</span>
+                <span className="text-sm text-muted">Cooldown hours</span>
                 <input className="input-base" type="number" min="0" step="1" value={config.dailyTaskPlan.cooldownHours} onChange={(event) => setConfig((current) => ({ ...current, dailyTaskPlan: { ...current.dailyTaskPlan, cooldownHours: Number(event.target.value) } }))} />
               </label>
               <label className="grid gap-2">
-                <span className="text-sm text-mist/70">Max daily claims</span>
+                <span className="text-sm text-muted">Max daily claims</span>
                 <input className="input-base" type="number" min="1" step="1" value={config.dailyTaskPlan.maxDailyClaims} onChange={(event) => setConfig((current) => ({ ...current, dailyTaskPlan: { ...current.dailyTaskPlan, maxDailyClaims: Number(event.target.value) } }))} />
               </label>
             </div>
@@ -388,9 +388,9 @@ export function GamificationAdminPage() {
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <p className="font-medium text-foreground">{module.title}</p>
-                      <p className="mt-1 text-sm text-mist/70">{module.description}</p>
+                      <p className="mt-1 text-sm text-muted">{module.description}</p>
                     </div>
-                    <label className="flex items-center gap-2 rounded-full border border-foreground/10 bg-foreground/5 px-3 py-2 text-sm text-mist/80">
+                    <label className="flex items-center gap-2 rounded-full border border-foreground/10 bg-foreground/5 px-3 py-2 text-sm text-muted">
                       <input
                         type="checkbox"
                         checked={moduleConfig?.enabled ?? false}
@@ -402,19 +402,19 @@ export function GamificationAdminPage() {
 
                   <div className="mt-4 grid gap-3 md:grid-cols-2">
                     <label className="grid gap-2">
-                      <span className="text-sm text-mist/70">Cadence</span>
+                      <span className="text-sm text-muted">Cadence</span>
                       <input className="input-base" value={moduleConfig?.cadence ?? ''} onChange={(event) => updateModule(module.id, { cadence: event.target.value })} />
                     </label>
                     <label className="grid gap-2">
-                      <span className="text-sm text-mist/70">Reward label</span>
+                      <span className="text-sm text-muted">Reward label</span>
                       <input className="input-base" value={moduleConfig?.rewardLabel ?? ''} onChange={(event) => updateModule(module.id, { rewardLabel: event.target.value })} />
                     </label>
                     <label className="grid gap-2">
-                      <span className="text-sm text-mist/70">XP reward</span>
+                      <span className="text-sm text-muted">XP reward</span>
                       <input className="input-base" type="number" min="0" step="1" value={moduleConfig?.xpReward ?? 0} onChange={(event) => updateModule(module.id, { xpReward: Number(event.target.value) })} />
                     </label>
                     <label className="grid gap-2">
-                      <span className="text-sm text-mist/70">Admin note</span>
+                      <span className="text-sm text-muted">Admin note</span>
                       <input className="input-base" value={moduleConfig?.note ?? ''} onChange={(event) => updateModule(module.id, { note: event.target.value })} />
                     </label>
                   </div>

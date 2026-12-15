@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
-import { EmptyState, ErrorState, LoadingState, Tabs, Timeline } from '@/components/ui/DesignSystem';
+import { ErrorState, LoadingState, Tabs, Timeline } from '@/components/ui/DesignSystem';
 import { AdPlatformStatePanel, CampaignDetailPanel, MiniSeriesChart } from '../components/AdPlatformComponents';
 import { listAnalyticsReport, type AnalyticsReport } from '@/services/api/analytics';
 import { campaignToFormValues, listCampaigns, saveCampaign } from '@/services/api/campaigns';
@@ -16,7 +16,7 @@ type SectionCardProps = {
   eyebrow: string;
   title: string;
   description: string;
-  children: JSX.Element;
+  children: ReactNode;
 };
 
 type FormatSummary = {
@@ -112,25 +112,18 @@ function statusTone(status: string): string {
   const normalized = status.toLowerCase();
 
   if (normalized.includes('active') || normalized.includes('live') || normalized.includes('published') || normalized.includes('approved') || normalized.includes('enabled') || normalized.includes('granted') || normalized.includes('healthy') || normalized.includes('delivered')) {
-    return 'border-emerald-500/20 bg-emerald-500/10 text-emerald-300';
+    return 'border-success/20 bg-success/10 text-success';
   }
 
   if (normalized.includes('pause') || normalized.includes('review') || normalized.includes('pending') || normalized.includes('scheduled') || normalized.includes('assigned') || normalized.includes('staged') || normalized.includes('draft') || normalized.includes('flag')) {
-    return 'border-amber-500/20 bg-amber-500/10 text-amber-300';
+    return 'border-warning/20 bg-warning/10 text-warning';
   }
 
   if (normalized.includes('reject') || normalized.includes('block') || normalized.includes('frozen') || normalized.includes('disabled') || normalized.includes('revoked') || normalized.includes('archived') || normalized.includes('quarantined')) {
-    return 'border-rose-500/20 bg-rose-500/10 text-rose-300';
+    return 'border-error/20 bg-error/10 text-error';
   }
 
-  return 'border-foreground/10 bg-foreground/5 text-mist/80';
-}
-
-function riskTone(risk: string): string {
-  const normalized = risk.toLowerCase();
-  if (normalized.includes('high')) return 'border-rose-500/20 bg-rose-500/10 text-rose-300';
-  if (normalized.includes('medium')) return 'border-amber-500/20 bg-amber-500/10 text-amber-300';
-  return 'border-emerald-500/20 bg-emerald-500/10 text-emerald-300';
+  return 'border-foreground/10 bg-foreground/5 text-muted';
 }
 
 function normalizeList(values: string[] | undefined, fallback = 'All'): string {
@@ -229,7 +222,7 @@ export function VideoManagementPage(): JSX.Element {
   const emptyTone = loadError ? 'error' : 'empty';
   const emptyTitle = loadError ? 'Live campaign data unavailable' : 'No live campaigns loaded yet';
   const emptyDescription = loadError
-    ? 'Supabase did not return campaign data, so the page is showing the local workspace shell until the feed recovers.'
+    ? 'Campaign data did not load, so the page is showing the local workspace until the feed recovers.'
     : 'No live campaigns are available yet, so the workspace is showing its local section layout.';
 
   const liveFormats = useMemo<FormatSummary[]>(() => {
@@ -384,7 +377,7 @@ export function VideoManagementPage(): JSX.Element {
       setStatusMessage(`${campaign.title} moved to ${nextStatus}.`);
     } catch {
       setCampaigns((current) => current.map((entry) => (entry.id === campaign.id ? { ...entry, status: previousStatus } : entry)));
-      setStatusMessage(`Updated ${campaign.title} locally. Connect Supabase to persist the moderation change.`);
+      setStatusMessage(`Updated ${campaign.title} locally. Reconnect to save the moderation change.`);
     } finally {
       setStatusSavingId(null);
     }
@@ -513,7 +506,7 @@ export function VideoManagementPage(): JSX.Element {
               <div className="rounded-xl border border-border bg-surface p-3">
                 <p className="text-xs uppercase tracking-[0.2em] text-muted">Live campaigns</p>
                 <p className="mt-2 text-2xl font-bold text-foreground">{isLoading ? '…' : campaigns.length}</p>
-                <p className="mt-1 text-xs text-muted">Fetched from Supabase in real time.</p>
+                <p className="mt-1 text-xs text-muted">Fetched in real time.</p>
               </div>
               <div className="rounded-xl border border-border bg-surface p-3">
                 <p className="text-xs uppercase tracking-[0.2em] text-muted">Targeting sets</p>
@@ -560,13 +553,13 @@ export function VideoManagementPage(): JSX.Element {
             <h2 className="mt-2 text-3xl font-semibold text-foreground">Campaign and reporting feed</h2>
             <p className="mt-2 max-w-3xl text-muted">{statusMessage}</p>
           </div>
-          <p className={`text-sm ${loadError ? 'text-rose-300' : 'text-muted'}`}>{isLoading ? 'Refreshing live sources...' : loadError ? 'Supabase feed unavailable' : 'Updated from Supabase'} </p>
+          <p className={`text-sm ${loadError ? 'text-error' : 'text-muted'}`}>{isLoading ? 'Refreshing live sources...' : loadError ? 'Live feed unavailable' : 'Updated'} </p>
         </div>
       </Card>
 
       {isLoading ? <LoadingState label="Syncing live campaign sources" /> : null}
 
-      {loadError ? <ErrorState title="Live campaign data unavailable" message="The operator workspace is using the local layout shell until the Supabase feed recovers." /> : null}
+      {loadError ? <ErrorState title="Live campaign data unavailable" message="The operator workspace is using the local layout shell until the live feed recovers." /> : null}
 
       <Tabs tabs={adSectionTabs} activeTab={activeTab} onChange={setActiveTab} />
 
@@ -781,7 +774,7 @@ export function VideoManagementPage(): JSX.Element {
 
           <div className="grid gap-4 lg:grid-cols-2">
             {analyticsAlerts.map((alert) => (
-              <div key={alert.title} className={`rounded-2xl border p-4 ${alert.tone === 'high' ? 'border-rose-500/20 bg-rose-500/10' : alert.tone === 'medium' ? 'border-amber-500/20 bg-amber-500/10' : 'border-emerald-500/20 bg-emerald-500/10'}`}>
+              <div key={alert.title} className={`rounded-2xl border p-4 ${alert.tone === 'high' ? 'border-error/20 bg-error/10' : alert.tone === 'medium' ? 'border-warning/20 bg-warning/10' : 'border-success/20 bg-success/10'}`}>
                 <p className="text-xs uppercase tracking-[0.2em] text-muted">Alert</p>
                 <p className="mt-2 text-lg font-semibold text-foreground">{alert.title}</p>
                 <p className="mt-1 text-sm text-muted">{alert.description}</p>

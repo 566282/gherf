@@ -95,8 +95,8 @@ export function NotificationCenterPage(): JSX.Element {
 
   useEffect(() => {
     void loadData()
-      .then(() => setStatusMessage('Notification center backed by Supabase templates, queue, and retry history.'))
-      .catch(() => setStatusMessage('Notification center loaded from local defaults until Supabase data is available.'));
+      .then(() => setStatusMessage('Notification center ready with templates, queue, and retry history.'))
+      .catch(() => setStatusMessage('Notification center loaded from local defaults until live data is available.'));
   }, [queuePage]);
 
   useEffect(() => {
@@ -557,7 +557,7 @@ export function NotificationCenterPage(): JSX.Element {
       <div className="grid gap-6 xl:grid-cols-2">
         <Card className="space-y-4 border border-border bg-surface-elevated">
           <p className="text-sm uppercase tracking-[0.24em] text-accent/70">Templates</p>
-          <h2 className="text-2xl font-semibold text-foreground">Live Supabase templates</h2>
+          <h2 className="text-2xl font-semibold text-foreground">Live templates</h2>
           <div className="overflow-hidden rounded-2xl border border-border bg-surface">
             <table className="min-w-full text-left text-sm">
               <thead className="bg-surface-elevated text-muted">

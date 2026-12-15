@@ -51,6 +51,7 @@ const pageLabels: Record<CmsPageKey, string> = {
   'landing-pages': 'Landing pages',
   'advertiser-pages': 'Advertiser pages',
   'user-guides': 'User guides',
+  'membership-plans': 'Membership plans',
 };
 
 export const cmsPageKeys = Object.keys(pageLabels) as CmsPageKey[];
@@ -206,6 +207,9 @@ const defaultItems: Record<CmsPageKey, CmsContentItem[]> = {
     { title: 'Request withdrawals', body: 'Withdrawals are policy-controlled. Free-tier members cannot withdraw, limits and fees apply, and requests may be scheduled, held, or delayed by compliance and plan requirements.', meta: 'Payouts' },
     { title: 'Understand promotional reward reservations', body: 'Spin-wheel rewards may create vault reservations that require registration, verification, referrals, membership actions, and completion before expiry before release.', meta: 'Promotion' },
     { title: 'Manage notifications and security', body: 'Watch in-app status and notification history, keep credentials secure, verify email, enable MFA when possible, and revoke unfamiliar active sessions promptly.', meta: 'Support' },
+  ],
+  'membership-plans': [
+    { title: 'Choose a membership plan', body: 'Compare free and paid tiers, then upgrade when you need withdrawal access and higher earning limits.', meta: 'Membership' },
   ],
 };
 
@@ -430,6 +434,16 @@ const defaultPages: Record<CmsPageKey, CmsPageContent> = {
     ctaHref: '/',
     highlights: ['Account creation and secure sign-in', 'Daily task completion and reward claims', 'Wallet usage and withdrawal guidance'],
     items: defaultItems['user-guides'],
+  },
+  'membership-plans': {
+    eyebrow: 'Membership',
+    title: 'Membership plans for free and paid tiers.',
+    summary: 'Compare free and paid membership options.',
+    body: 'Upgrade when you need withdrawal access and higher earning limits.',
+    ctaLabel: 'View plans',
+    ctaHref: '/membership-plans',
+    highlights: ['Free tier available', 'Paid tiers unlock withdrawals'],
+    items: defaultItems['membership-plans'],
   },
 };
 

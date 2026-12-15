@@ -405,7 +405,7 @@ function mergeGamificationConfig(value: unknown): GamificationConfig {
   }
 
   const modules = gamificationModules.reduce<Record<GamificationModuleId, GamificationModuleConfig>>((accumulator, definition) => {
-    accumulator[definition.id] = mergeModuleConfig(definition, value.modules?.[definition.id]);
+    accumulator[definition.id] = mergeModuleConfig(definition, isRecord(value.modules) ? value.modules[definition.id] : undefined);
     return accumulator;
   }, fallback.modules);
 

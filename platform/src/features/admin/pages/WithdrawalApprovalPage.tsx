@@ -39,9 +39,9 @@ function formatDate(value: string | null): string {
 }
 
 function riskTone(level: string): string {
-  if (level === 'critical' || level === 'high') return 'text-rose-300 border-rose-500/20 bg-rose-500/10';
-  if (level === 'medium') return 'text-amber-300 border-amber-500/20 bg-amber-500/10';
-  return 'text-emerald-300 border-emerald-500/20 bg-emerald-500/10';
+  if (level === 'critical' || level === 'high') return 'text-error border-error/20 bg-error/10';
+  if (level === 'medium') return 'text-warning border-warning/20 bg-warning/10';
+  return 'text-success border-success/20 bg-success/10';
 }
 
 export function WithdrawalApprovalPage(): JSX.Element {
@@ -187,7 +187,7 @@ export function WithdrawalApprovalPage(): JSX.Element {
   };
 
   if (error) {
-    return <ErrorState title="Unable to load withdrawal queue" message="The withdrawal operations dashboard could not load from Supabase." onRetry={() => void refetch()} />;
+    return <ErrorState title="Unable to load withdrawal queue" message="The withdrawal operations dashboard could not load." onRetry={() => void refetch()} />;
   }
 
   if (isLoading || !data) {

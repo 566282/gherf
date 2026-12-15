@@ -75,7 +75,7 @@ describe('AnalyticsReportingPage', () => {
 
     expect(await screen.findByText('Enterprise analytics')).toBeInTheDocument();
     expect(screen.getAllByText('Live dashboard').length).toBeGreaterThan(0);
-    expect(screen.getByText('Connected to Supabase and refreshed from production-backed analytics tables.')).toBeInTheDocument();
+    expect(screen.getByText('Connected and refreshed from live analytics data.')).toBeInTheDocument();
     expect(screen.getByText('Credits, debits, and net movement')).toBeInTheDocument();
     expect(screen.getByText('$17.00')).toBeInTheDocument();
 

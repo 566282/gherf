@@ -184,7 +184,7 @@ export function BusinessVerificationQueuePage(): JSX.Element {
             reviewerNotes: requirementNoteById[item.id] ?? '',
           };
         })
-        .filter((item): item is { requirementId: string; status: 'approved' | 'rejected' | 'waived'; reviewerNotes?: string } => Boolean(item));
+        .filter((item): item is { requirementId: string; status: 'approved' | 'rejected' | 'waived'; reviewerNotes: string } => Boolean(item));
 
       await reviewBusinessOnboardingRequest({
         requestId: selectedRequest.id,

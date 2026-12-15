@@ -96,7 +96,7 @@ export function RewardVaultWidget({ userId }: RewardVaultWidgetProps): JSX.Eleme
         <div>
           <p className="text-xs uppercase tracking-[0.2em] text-success/70">Reward vault</p>
           <h3 className="mt-1 text-lg font-semibold text-foreground">Pending promotional rewards</h3>
-          <p className="text-sm text-mist/75">{loading ? 'Loading...' : `${pendingCount} pending · $${totalPending.toFixed(2)} reserved`}</p>
+          <p className="text-sm text-muted">{loading ? 'Loading...' : `${pendingCount} pending · $${totalPending.toFixed(2)} reserved`}</p>
         </div>
         <div className="flex gap-2">
           <Button type="button" variant="ghost" onClick={() => void refresh()}>
@@ -109,20 +109,20 @@ export function RewardVaultWidget({ userId }: RewardVaultWidgetProps): JSX.Eleme
       </div>
 
       {topReservation ? (
-        <div className="mt-4 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3">
-          <p className="text-sm text-amber-100">Next step: {blockingStepLabel(topReservation.nextBlockingStep)}</p>
-          <p className="mt-1 text-xs text-amber-200/90">Countdown: {formatCountdown(topReservation.expiresAt)}</p>
+        <div className="mt-4 rounded-xl border border-warning/30 bg-warning/10 p-3">
+          <p className="text-sm text-warning">Next step: {blockingStepLabel(topReservation.nextBlockingStep)}</p>
+          <p className="mt-1 text-xs text-warning">Countdown: {formatCountdown(topReservation.expiresAt)}</p>
         </div>
       ) : (
-        <p className="mt-4 text-sm text-mist/70">No active vault reservations.</p>
+        <p className="mt-4 text-sm text-muted">No active vault reservations.</p>
       )}
 
-      <p className="mt-3 text-xs text-mist/60">{syncMessage}</p>
+      <p className="mt-3 text-xs text-muted">{syncMessage}</p>
 
       {openPanel ? (
         <div className="fixed inset-0 z-50">
           <button type="button" onClick={() => setOpenPanel(false)} className="absolute inset-0 bg-black/50" aria-label="Close reward vault panel" />
-          <aside className={`absolute ${isMobile ? 'bottom-0 left-0 right-0 max-h-[85vh] rounded-t-3xl' : 'right-0 top-0 h-full w-[32rem]'} overflow-y-auto border border-foreground/10 bg-slate-950 p-5 shadow-2xl`}>
+          <aside className={`absolute ${isMobile ? 'bottom-0 left-0 right-0 max-h-[85vh] rounded-t-3xl' : 'right-0 top-0 h-full w-[32rem]'} overflow-y-auto border border-foreground/10 bg-surface p-5 shadow-2xl`}>
             <div className="flex items-center justify-between gap-3">
               <h4 className="text-xl font-semibold text-foreground">Reward vault details</h4>
               <Button type="button" variant="ghost" onClick={() => setOpenPanel(false)}>
@@ -136,8 +136,8 @@ export function RewardVaultWidget({ userId }: RewardVaultWidgetProps): JSX.Eleme
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <p className="text-sm font-semibold text-foreground">{reservation.currency} {reservation.amount.toFixed(2)}</p>
-                      <p className="text-xs text-mist/70">Status: {reservation.status.replace(/_/g, ' ')}</p>
-                      <p className="text-xs text-mist/70">Expires in {formatCountdown(reservation.expiresAt)}</p>
+                      <p className="text-xs text-muted">Status: {reservation.status.replace(/_/g, ' ')}</p>
+                      <p className="text-xs text-muted">Expires in {formatCountdown(reservation.expiresAt)}</p>
                     </div>
                     <Button
                       type="button"
@@ -150,7 +150,7 @@ export function RewardVaultWidget({ userId }: RewardVaultWidgetProps): JSX.Eleme
 
                   <ul className="mt-3 space-y-2 text-xs">
                     {reservation.requirements.map((requirement) => (
-                      <li key={requirement.key} className="flex items-center justify-between rounded-lg border border-foreground/10 px-2 py-1 text-mist/80">
+                      <li key={requirement.key} className="flex items-center justify-between rounded-lg border border-foreground/10 px-2 py-1 text-muted">
                         <span>{blockingStepLabel(requirement.key)}</span>
                         <span>{requirement.completed}/{requirement.required} · {requirement.status}</span>
                       </li>
@@ -158,7 +158,7 @@ export function RewardVaultWidget({ userId }: RewardVaultWidgetProps): JSX.Eleme
                   </ul>
                 </article>
               )) : (
-                <p className="text-sm text-mist/70">No reservations yet.</p>
+                <p className="text-sm text-muted">No reservations yet.</p>
               )}
             </div>
 
@@ -168,10 +168,10 @@ export function RewardVaultWidget({ userId }: RewardVaultWidgetProps): JSX.Eleme
                 {history.length ? history.map((event) => (
                   <div key={event.id} className="rounded-lg border border-foreground/10 bg-foreground/5 px-3 py-2">
                     <p className="text-xs font-semibold text-foreground">{event.event_type.replace(/_/g, ' ')}</p>
-                    <p className="text-xs text-mist/70">{new Date(event.created_at).toLocaleString()}</p>
+                    <p className="text-xs text-muted">{new Date(event.created_at).toLocaleString()}</p>
                   </div>
                 )) : (
-                  <p className="text-sm text-mist/70">No vault events yet.</p>
+                  <p className="text-sm text-muted">No vault events yet.</p>
                 )}
               </div>
             </div>

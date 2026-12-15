@@ -745,6 +745,7 @@ export const cmsPageKeys = [
   'landing-pages',
   'advertiser-pages',
   'user-guides',
+  'membership-plans',
 ] as const;
 
 export type CmsPageKey = (typeof cmsPageKeys)[number];

@@ -96,7 +96,6 @@ import { ClassroomCourseBuilderPage } from '@/features/admin/pages/ClassroomCour
 import { AdminPanelPage } from '@/features/admin/pages/AdminPanelPage';
 import { CmsManagementPage } from '@/features/admin/pages/CmsManagementPage';
 import { UsersManagementPage } from '@/features/admin/pages/UsersManagementPage';
-import { PlatformSettingsPage } from '@/features/admin/pages/PlatformSettingsPage';
 import { AuditLogsPage } from '@/features/admin/pages/AuditLogsPage';
 import { WithdrawalApprovalPage } from '@/features/admin/pages/WithdrawalApprovalPage';
 

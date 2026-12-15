@@ -166,7 +166,7 @@ export async function runExternalAmlScreening(limit = 25): Promise<ExternalAmlSc
   if (mocked) {
     results = merchants.map((merchant) => buildMockAmlResult(merchant, settings.providerName));
   } else {
-    const response = await fetch(settings.providerUrl, {
+    const response = await fetch(settings.providerUrl as string, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

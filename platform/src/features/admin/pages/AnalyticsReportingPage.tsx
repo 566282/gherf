@@ -48,13 +48,13 @@ const enterpriseAnalyticsCoverage = [
 ];
 
 const dataSourceLabels = [
-  'Supabase profiles',
-  'Supabase campaigns',
-  'Supabase rewards',
-  'Supabase referrals',
-  'Supabase withdrawals',
-  'Supabase wallet transactions',
-  'Supabase submissions',
+  'Profiles',
+  'Campaigns',
+  'Rewards',
+  'Referrals',
+  'Withdrawals',
+  'Wallet transactions',
+  'Submissions',
 ];
 
 function formatCurrency(value: number): string {
@@ -145,7 +145,7 @@ export function AnalyticsReportingPage(): JSX.Element {
         if (cancelled) return;
 
         setReport(nextReport);
-        setStatusMessage(`Analytics ready for last ${rangeDays} days via Supabase.`);
+        setStatusMessage(`Analytics ready for last ${rangeDays} days.`);
         setLastRefreshedAt(new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }));
       } catch {
         if (!cancelled) {
@@ -234,7 +234,7 @@ export function AnalyticsReportingPage(): JSX.Element {
 
             <div className="rounded-xl border border-border bg-background/60 p-3">
               <p className="text-xs uppercase tracking-[0.2em] text-muted">Live dashboard</p>
-              <p className="mt-1 text-sm text-foreground/80">Connected to Supabase and refreshed from production-backed analytics tables.</p>
+              <p className="mt-1 text-sm text-foreground/80">Connected and refreshed from live analytics data.</p>
               <p className="mt-1 text-xs text-muted">Last refreshed: {lastRefreshedAt ?? 'pending first sync'}</p>
               <div className="mt-2 flex flex-wrap gap-2">
                 {dataSourceLabels.map((label) => (
@@ -310,6 +310,24 @@ export function AnalyticsReportingPage(): JSX.Element {
         <MiniSeriesChart title="Task completion" subtitle="Approved submissions as a share of daily submissions" series={report.taskCompletion} chartVar="--chart-4" />
         <MiniSeriesChart title="Retention" subtitle="Returning users as a share of daily active users" series={report.retention} chartVar="--chart-5" />
       </div>
+
+      <Card>
+        <p className="text-sm uppercase tracking-[0.24em] text-accent/70">Conversion funnel</p>
+        <h2 className="mt-2 text-2xl font-semibold text-foreground">End-to-end conversion</h2>
+        <div className="mt-4 space-y-3">
+          {report.conversionFunnels.map((step) => (
+            <div key={step.step}>
+              <div className="mb-1 flex items-center justify-between text-sm text-foreground/80">
+                <span>{step.step}</span>
+                <span>{formatNumber(step.users)} ({step.conversionFromPrevious.toFixed(1)}%)</span>
+              </div>
+              <div className="h-2 rounded-full bg-border">
+                <div className="h-2 rounded-full bg-accent" style={{ width: `${(step.users / funnelMax) * 100}%` }} />
+              </div>
+            </div>
+          ))}
+        </div>
+      </Card>
 
       <Card>
         <p className="text-sm uppercase tracking-[0.24em] text-accent/70">Campaign performance</p>
@@ -418,26 +436,26 @@ export function AnalyticsReportingPage(): JSX.Element {
           <h3 className="mt-2 text-xl font-semibold text-foreground">Referral growth, commissions, and risk controls</h3>
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
             <div className="rounded-xl border border-foreground/10 bg-foreground/5 p-3">
-              <p className="text-xs text-mist/70">Qualified referrals</p>
+              <p className="text-xs text-muted">Qualified referrals</p>
               <p className="mt-1 text-xl font-semibold text-foreground">{formatNumber(report.referralPerformance.qualifiedReferrals)}</p>
             </div>
             <div className="rounded-xl border border-foreground/10 bg-foreground/5 p-3">
-              <p className="text-xs text-mist/70">Referral commissions</p>
+              <p className="text-xs text-muted">Referral commissions</p>
               <p className="mt-1 text-xl font-semibold text-foreground">{formatCurrency(report.referralPerformance.referralCommissions)}</p>
             </div>
             <div className="rounded-xl border border-foreground/10 bg-foreground/5 p-3">
-              <p className="text-xs text-mist/70">Active programs</p>
+              <p className="text-xs text-muted">Active programs</p>
               <p className="mt-1 text-xl font-semibold text-foreground">{formatNumber(report.referralPerformance.activePrograms)}</p>
             </div>
             <div className="rounded-xl border border-foreground/10 bg-foreground/5 p-3">
-              <p className="text-xs text-mist/70">Fraud flags</p>
+              <p className="text-xs text-muted">Fraud flags</p>
               <p className="mt-1 text-xl font-semibold text-foreground">{formatNumber(report.referralPerformance.fraudFlags)}</p>
             </div>
           </div>
           <div className="mt-4 space-y-2">
             {report.referralPerformance.referralsByDay.slice(-8).map((entry) => (
               <div key={entry.label} className="flex items-center justify-between rounded-lg border border-foreground/10 bg-foreground/5 px-3 py-2 text-sm">
-                <span className="text-mist/80">{entry.label}</span>
+                <span className="text-muted">{entry.label}</span>
                 <span className="text-foreground">{formatNumber(entry.value)}</span>
               </div>
             ))}
@@ -449,57 +467,57 @@ export function AnalyticsReportingPage(): JSX.Element {
           <h3 className="mt-2 text-xl font-semibold text-foreground">Programs, leaderboard, and fraud signals</h3>
           <div className="mt-4 grid gap-4 lg:grid-cols-2">
             <div className="space-y-3 rounded-xl border border-foreground/10 bg-foreground/5 p-3">
-              <p className="text-xs uppercase tracking-[0.2em] text-mist/70">Programs by activity</p>
+              <p className="text-xs uppercase tracking-[0.2em] text-muted">Programs by activity</p>
               {report.referralPerformance.programsByActivity.length ? (
                 report.referralPerformance.programsByActivity.map((program) => (
                   <div key={program.programId} className="rounded-lg border border-foreground/10 bg-black/10 px-3 py-2 text-sm">
                     <div className="flex items-center justify-between gap-3">
                       <span className="text-foreground">{program.programName}</span>
-                      <span className="text-mist/80">{program.status}</span>
+                      <span className="text-muted">{program.status}</span>
                     </div>
-                    <div className="mt-1 flex items-center justify-between text-xs text-mist/70">
+                    <div className="mt-1 flex items-center justify-between text-xs text-muted">
                       <span>{formatNumber(program.referredUsers)} referred</span>
                       <span>{formatCurrency(program.referralCommissions)}</span>
                     </div>
                   </div>
                 ))
               ) : (
-                <p className="text-sm text-mist/70">No referral programs found.</p>
+                <p className="text-sm text-muted">No referral programs found.</p>
               )}
             </div>
 
             <div className="space-y-3 rounded-xl border border-foreground/10 bg-foreground/5 p-3">
-              <p className="text-xs uppercase tracking-[0.2em] text-mist/70">Leaderboard</p>
+              <p className="text-xs uppercase tracking-[0.2em] text-muted">Leaderboard</p>
               {report.referralPerformance.leaderboard.length ? (
                 report.referralPerformance.leaderboard.map((entry) => (
                   <div key={`${entry.programId}-${entry.profileId}-${entry.periodKey}`} className="rounded-lg border border-foreground/10 bg-black/10 px-3 py-2 text-sm">
                     <div className="flex items-center justify-between gap-3">
                       <span className="text-foreground">{entry.profileId}</span>
-                      <span className="text-mist/80">#{entry.rank ?? '-'}</span>
+                      <span className="text-muted">#{entry.rank ?? '-'}</span>
                     </div>
-                    <div className="mt-1 flex items-center justify-between text-xs text-mist/70">
+                    <div className="mt-1 flex items-center justify-between text-xs text-muted">
                       <span>{formatNumber(entry.referralCount)} referrals</span>
                       <span>{formatCurrency(entry.commissionTotal)}</span>
                     </div>
                   </div>
                 ))
               ) : (
-                <p className="text-sm text-mist/70">No leaderboard snapshots yet.</p>
+                <p className="text-sm text-muted">No leaderboard snapshots yet.</p>
               )}
             </div>
           </div>
 
           <div className="mt-4 space-y-2">
-            <p className="text-xs uppercase tracking-[0.2em] text-mist/70">Fraud signals</p>
+            <p className="text-xs uppercase tracking-[0.2em] text-muted">Fraud signals</p>
             {report.referralPerformance.fraudSignals.length ? (
               report.referralPerformance.fraudSignals.map((signal) => (
                 <div key={`${signal.ruleKey}-${signal.severity}-${signal.status}`} className="flex items-center justify-between rounded-lg border border-foreground/10 bg-foreground/5 px-3 py-2 text-sm">
-                  <span className="text-mist/80">{signal.ruleKey}</span>
+                  <span className="text-muted">{signal.ruleKey}</span>
                   <span className="text-foreground">{formatNumber(signal.count)} {signal.severity} / {signal.status}</span>
                 </div>
               ))
             ) : (
-              <p className="text-sm text-mist/70">No referral fraud signals in the selected range.</p>
+              <p className="text-sm text-muted">No referral fraud signals in the selected range.</p>
             )}
           </div>
         </Card>

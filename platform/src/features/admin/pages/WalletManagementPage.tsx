@@ -27,9 +27,9 @@ function formatDate(value: string): string {
 }
 
 function statusTone(status: string): string {
-  if (status === 'approved' || status === 'completed' || status === 'paid') return 'text-emerald-300 border-emerald-500/20 bg-emerald-500/10';
-  if (status === 'processing' || status === 'pending' || status === 'held') return 'text-amber-300 border-amber-500/20 bg-amber-500/10';
-  return 'text-rose-300 border-rose-500/20 bg-rose-500/10';
+  if (status === 'approved' || status === 'completed' || status === 'paid') return 'text-success border-success/20 bg-success/10';
+  if (status === 'processing' || status === 'pending' || status === 'held') return 'text-warning border-warning/20 bg-warning/10';
+  return 'text-error border-error/20 bg-error/10';
 }
 
 const walletAccountLabels: Record<WalletAccountType, string> = {
@@ -95,7 +95,7 @@ export function WalletManagementPage(): JSX.Element {
     return {
       pendingWithdrawals: walletWithdrawals.filter((item) => item.status === 'pending' || item.status === 'held').length,
       processingWithdrawals: walletWithdrawals.filter((item) => item.status === 'processing').length,
-      approvedWithdrawals: walletWithdrawals.filter((item) => item.status === 'approved' || item.status === 'completed' || item.status === 'paid').length,
+      approvedWithdrawals: walletWithdrawals.filter((item) => item.status === 'approved' || item.status === 'completed').length,
       transactionCount: walletTransactions.length,
       accountCount: walletAccounts.length,
       totalBalance: walletAccounts.reduce((sum, account) => sum + account.availableBalance, 0),
@@ -118,8 +118,8 @@ export function WalletManagementPage(): JSX.Element {
       return;
     }
 
-    setMembershipFeeBlockEnabled(walletSettings.blockWithoutFeeSettlement);
-    setMembershipFeeThreshold(walletSettings.membershipFeeEnforcementStartWithdrawalCount);
+    setMembershipFeeBlockEnabled(walletSettings.blockWithoutFeeSettlement ?? true);
+    setMembershipFeeThreshold(walletSettings.membershipFeeEnforcementStartWithdrawalCount ?? 2);
     setInternalTransfersEnabled(walletSettings.internalTransfersEnabled ?? false);
     setInternalTransferUnlockPrice(walletSettings.internalTransferUnlockPrice ?? 65);
     setMultiplierPremiumEnabled(walletSettings.multiplierPremiumEnabled ?? false);
@@ -272,7 +272,7 @@ export function WalletManagementPage(): JSX.Element {
   };
 
   if (error) {
-    return <ErrorState title="Unable to load wallet data" message="Wallet settings and withdrawal queues could not be loaded from Supabase." onRetry={() => void refetch()} />;
+    return <ErrorState title="Unable to load wallet data" message="Wallet settings and withdrawal queues could not be loaded." onRetry={() => void refetch()} />;
   }
 
   if (isLoading || !data) {
@@ -292,7 +292,7 @@ export function WalletManagementPage(): JSX.Element {
       <Card className="border border-border bg-surface-elevated p-6">
         <p className="text-sm uppercase tracking-[0.24em] text-accent/70">Finance operations</p>
         <h1 className="mt-2 text-3xl font-semibold text-foreground">Wallet management</h1>
-        <p className="mt-2 text-sm text-muted">Withdrawal review and ledger activity backed by Supabase.</p>
+        <p className="mt-2 text-sm text-muted">Withdrawal review and ledger activity.</p>
         <div className="mt-4 grid gap-3 md:grid-cols-4">
           <div className="rounded-xl border border-border bg-surface p-4">
             <p className="text-xs uppercase tracking-[0.2em] text-muted">Pending</p>
@@ -323,7 +323,7 @@ export function WalletManagementPage(): JSX.Element {
             <p className="text-sm uppercase tracking-[0.24em] text-accent/70">Policy controls</p>
             <h2 className="mt-2 text-2xl font-semibold text-foreground">Membership fee blocking and rollout mode</h2>
           </div>
-          <p className="text-sm text-muted">Persisted in Supabase and applied to the withdrawal flow immediately.</p>
+          <p className="text-sm text-muted">Saved and applied to the withdrawal flow immediately.</p>
         </div>
         <div className="mt-4 grid gap-4 lg:grid-cols-[1.3fr_1fr]">
           <div className="rounded-xl border border-border bg-surface p-4">
@@ -404,7 +404,7 @@ export function WalletManagementPage(): JSX.Element {
 
           <div className="rounded-xl border border-border bg-surface p-4 lg:col-span-2">
             <p className="text-sm font-medium text-foreground">Membership rules engine v2</p>
-            <p className="mt-1 text-sm text-muted">Switch the rollout state between shadow, progressive, and enforced. The value is stored in Supabase and used by the lifecycle service.</p>
+            <p className="mt-1 text-sm text-muted">Switch the rollout state between shadow, progressive, and enforced. The value is saved and used by the lifecycle service.</p>
             <div className="mt-4 grid gap-2 sm:grid-cols-3">
               {(['shadow', 'progressive', 'enforced'] as const).map((mode) => {
                 const isActive = membershipEngineMode === mode;
@@ -478,7 +478,7 @@ export function WalletManagementPage(): JSX.Element {
         <div className="flex items-center justify-between gap-3">
           <div>
             <p className="text-sm uppercase tracking-[0.24em] text-accent/70">Wallet balances</p>
-            <h2 className="mt-2 text-2xl font-semibold text-foreground">Supabase wallet accounts</h2>
+            <h2 className="mt-2 text-2xl font-semibold text-foreground">Wallet accounts</h2>
           </div>
           <p className="text-sm text-muted">Total balance {formatCurrency(summary.totalBalance, currency)}</p>
         </div>
@@ -500,7 +500,7 @@ export function WalletManagementPage(): JSX.Element {
             <p className="text-sm uppercase tracking-[0.24em] text-accent/70">Admin adjustments</p>
             <h2 className="mt-2 text-2xl font-semibold text-foreground">Apply wallet credits or debits</h2>
           </div>
-          <p className="text-sm text-muted">This writes through Supabase RPC and updates the wallet account plus transaction ledger.</p>
+          <p className="text-sm text-muted">This updates the wallet account and the transaction ledger.</p>
         </div>
         <div className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-5">
           <label className="grid gap-2 xl:col-span-2">

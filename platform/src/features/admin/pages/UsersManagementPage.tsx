@@ -89,7 +89,7 @@ export function UsersManagementPage(): JSX.Element {
     setMemberPlanTier(String(selectedUser?.levelTier ?? 1));
   }, [selectedUser?.levelTier, selectedUserId]);
 
-  const handleAction = async (action: () => Promise<void>) => {
+  const handleAction = async (action: () => Promise<unknown>) => {
     try {
       await action();
       await loadUsers();
@@ -131,8 +131,8 @@ export function UsersManagementPage(): JSX.Element {
     <div className="space-y-6">
       <Card>
         <h1 className="text-3xl font-semibold tracking-tight text-foreground">Users management</h1>
-        <p className="mt-2 text-mist/80">Suspend, ban, verify, edit, and rebalance user accounts from one place.</p>
-        {usersError ? <p className="mt-3 rounded-lg border border-red-400/30 bg-red-500/10 px-3 py-2 text-sm text-red-100">{usersError}</p> : null}
+        <p className="mt-2 text-muted">Suspend, ban, verify, edit, and rebalance user accounts from one place.</p>
+        {usersError ? <p className="mt-3 rounded-lg border border-error/30 bg-error/10 px-3 py-2 text-sm text-error">{usersError}</p> : null}
         <div className="mt-4 grid gap-3 md:grid-cols-3">
           <input className="input-base" placeholder="Search name, email, referral code" value={query} onChange={(event) => setQuery(event.target.value)} />
           <select className="input-base" value={role} onChange={(event) => setRole(event.target.value as AppRole | 'all')}>
@@ -148,12 +148,12 @@ export function UsersManagementPage(): JSX.Element {
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h2 className="text-2xl font-semibold text-foreground">Create managed user</h2>
-            <p className="mt-2 text-sm text-mist/70">Provision a new Supabase Auth account and assign the profile role and membership tier in one step.</p>
+            <p className="mt-2 text-sm text-muted">Create a new user account and assign the profile role and membership tier in one step.</p>
           </div>
         </div>
         <form className="mt-4 grid gap-4 md:grid-cols-2" onSubmit={(event) => void handleCreateUser(event)} noValidate autoComplete="off">
           <label className="grid gap-2">
-            <span className="text-sm text-mist/70">Full name</span>
+            <span className="text-sm text-muted">Full name</span>
             <input
               id="admin-create-user-full-name"
               name="admin-create-user-full-name"
@@ -166,7 +166,7 @@ export function UsersManagementPage(): JSX.Element {
             />
           </label>
           <label className="grid gap-2">
-            <span className="text-sm text-mist/70">Email address</span>
+            <span className="text-sm text-muted">Email address</span>
             <input
               id="admin-create-user-email"
               name="admin-create-user-email"
@@ -182,7 +182,7 @@ export function UsersManagementPage(): JSX.Element {
             />
           </label>
           <label className="grid gap-2">
-            <span className="text-sm text-mist/70">Password</span>
+            <span className="text-sm text-muted">Password</span>
             <input
               id="admin-create-user-password"
               name="admin-create-user-password"
@@ -196,7 +196,7 @@ export function UsersManagementPage(): JSX.Element {
             />
           </label>
           <label className="grid gap-2">
-            <span className="text-sm text-mist/70">Role</span>
+            <span className="text-sm text-muted">Role</span>
             <select className="input-base" value={newUserRole} onChange={(event) => setNewUserRole(event.target.value as AppRole)}>
               {roleOptions.filter((option) => option.value !== 'all').map((option) => (
                 <option key={option.value} value={option.value}>
@@ -206,7 +206,7 @@ export function UsersManagementPage(): JSX.Element {
             </select>
           </label>
           <label className="grid gap-2">
-            <span className="text-sm text-mist/70">Membership tier</span>
+            <span className="text-sm text-muted">Membership tier</span>
             <select className="input-base" value={newUserLevelTier} onChange={(event) => setNewUserLevelTier(event.target.value)}>
               {membershipPlanOptions.map((option) => (
                 <option key={option.value} value={String(option.value)}>
@@ -214,7 +214,7 @@ export function UsersManagementPage(): JSX.Element {
                 </option>
               ))}
             </select>
-            <p className="text-xs text-mist/60">The tier is stored at bootstrap, so the new account starts with the right withdrawal access.</p>
+            <p className="text-xs text-muted">The tier is stored at bootstrap, so the new account starts with the right withdrawal access.</p>
           </label>
           <div className="md:col-span-2 flex flex-wrap items-center gap-3">
             <button
@@ -224,7 +224,7 @@ export function UsersManagementPage(): JSX.Element {
             >
               {isCreatingUser ? 'Creating user...' : 'Create user'}
             </button>
-            {creationFeedback ? <p className="text-sm text-mist/70">{creationFeedback}</p> : null}
+            {creationFeedback ? <p className="text-sm text-muted">{creationFeedback}</p> : null}
           </div>
         </form>
       </Card>
@@ -233,7 +233,7 @@ export function UsersManagementPage(): JSX.Element {
         <Card>
           <div className="overflow-auto">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-foreground/10 text-mist/70">
+              <thead className="border-b border-foreground/10 text-muted">
                 <tr>
                   <th className="py-3 pr-4">User</th>
                   <th className="py-3 pr-4">Role</th>
@@ -244,11 +244,11 @@ export function UsersManagementPage(): JSX.Element {
               </thead>
               <tbody>
                 {users.map((user) => (
-                  <tr key={user.id} className="border-b border-foreground/5 text-mist/90">
+                  <tr key={user.id} className="border-b border-foreground/5 text-muted/90">
                     <td className="py-4 pr-4">
                       <button className="text-left text-foreground transition hover:text-accent" onClick={() => setSelectedUserId(user.id)}>
                         <div className="font-medium">{user.fullName ?? 'Unnamed user'}</div>
-                        <div className="text-xs text-mist/60">{user.email}</div>
+                        <div className="text-xs text-muted">{user.email}</div>
                       </button>
                     </td>
                     <td className="py-4 pr-4">{user.role}</td>
@@ -264,9 +264,9 @@ export function UsersManagementPage(): JSX.Element {
                           <button type="button" className="rounded-lg border border-foreground/10 px-3 py-1 hover:bg-foreground/5" onClick={() => void handleAction(() => suspendUser(user.id, reason || 'Temporary moderation action'))}>Suspend</button>
                         )}
                         {user.status === 'banned' ? (
-                          <button type="button" className="rounded-lg border border-foreground/10 px-3 py-1 text-mist/80 hover:bg-foreground/5" onClick={() => void handleAction(() => unbanUser(user.id))}>Unban</button>
+                          <button type="button" className="rounded-lg border border-foreground/10 px-3 py-1 text-muted hover:bg-foreground/5" onClick={() => void handleAction(() => unbanUser(user.id))}>Unban</button>
                         ) : (
-                          <button type="button" className="rounded-lg border border-foreground/10 px-3 py-1 text-mist/80 hover:bg-foreground/5" onClick={() => void handleAction(() => banUser(user.id, reason || 'Policy violation'))}>Ban</button>
+                          <button type="button" className="rounded-lg border border-foreground/10 px-3 py-1 text-muted hover:bg-foreground/5" onClick={() => void handleAction(() => banUser(user.id, reason || 'Policy violation'))}>Ban</button>
                         )}
                       </div>
                     </td>
@@ -280,7 +280,7 @@ export function UsersManagementPage(): JSX.Element {
         <Card>
           <h2 className="text-2xl font-semibold text-foreground">Selected user</h2>
           {selectedUser ? (
-            <div className="mt-4 space-y-4 text-sm text-mist/80">
+            <div className="mt-4 space-y-4 text-sm text-muted">
               <div className="space-y-1">
                 <p className="text-lg font-medium text-foreground">{selectedUser.fullName ?? 'Unnamed user'}</p>
                 <p>{selectedUser.email}</p>
@@ -307,7 +307,7 @@ export function UsersManagementPage(): JSX.Element {
                     </option>
                   ))}
                 </select>
-                <p className="text-xs text-mist/60">Tier 0 is the free membership level. Starter members and above can withdraw funds.</p>
+                <p className="text-xs text-muted">Tier 0 is the free membership level. Starter members and above can withdraw funds.</p>
               </label>
               <div className="space-y-2 rounded-xl border border-foreground/10 bg-foreground/5 p-4">
                 <p>Wallet: {formatCurrency(selectedUser.walletBalance)}</p>
@@ -328,13 +328,13 @@ export function UsersManagementPage(): JSX.Element {
                 <button type="button" className="rounded-xl border border-foreground/10 px-4 py-2 hover:bg-foreground/5" onClick={() => void handleAction(() => adjustWalletBalance(selectedUser.id, Number(adjustment), reason || 'Manual balance adjustment'))}>
                   Adjust balance
                 </button>
-                <button type="button" className="rounded-xl border border-foreground/10 px-4 py-2 hover:bg-foreground/5" onClick={() => selectedUser.email ? void handleAction(() => resetUserPassword(selectedUser.email)) : undefined}>
+                <button type="button" className="rounded-xl border border-foreground/10 px-4 py-2 hover:bg-foreground/5" onClick={() => selectedUser.email ? void handleAction(() => resetUserPassword(selectedUser.email as string)) : undefined}>
                   Reset password
                 </button>
               </div>
             </div>
           ) : (
-            <p className="mt-4 text-mist/70">Select a user to manage their account.</p>
+            <p className="mt-4 text-muted">Select a user to manage their account.</p>
           )}
         </Card>
       </div>

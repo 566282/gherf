@@ -62,7 +62,7 @@ export function ProfilePage(): JSX.Element {
     return (
       <Card className="border border-foreground/10 bg-foreground/5">
         <h1 className="text-2xl font-semibold tracking-tight text-foreground">Profile</h1>
-        <p className="mt-2 text-mist/80">Sign in to view your account profile.</p>
+        <p className="mt-2 text-muted">Sign in to view your account profile.</p>
       </Card>
     );
   }
@@ -147,7 +147,7 @@ export function ProfilePage(): JSX.Element {
   const handleStartTotpEnrollment = async () => {
     setSecurityMessage(null);
     try {
-      const enrolled = await enrollTotpFactor('InvestPro Authenticator');
+      const enrolled = await enrollTotpFactor('Go4Wealth Authenticator');
       setTotpFactorId(enrolled.factorId);
       setTotpQrCode(enrolled.qrCode);
       setSecurityMessage('Scan the QR code in your authenticator app, then enter the 6-digit code.');
@@ -207,7 +207,8 @@ export function ProfilePage(): JSX.Element {
             <PageHeader
               eyebrow="Account"
               title={profile.fullName ?? 'Unnamed user'}
-              description={profile.email}
+                             description={profile.email ?? undefined}
+
             />
             {isEarner ? (
               <div className="mt-4 flex flex-wrap gap-3">
@@ -229,7 +230,7 @@ export function ProfilePage(): JSX.Element {
               </div>
             ) : null}
           </div>
-          <div className="grid gap-2 text-sm text-mist/80">
+          <div className="grid gap-2 text-sm text-muted">
             <span>Referral code: {profile.referralCode}</span>
             <span>Wallet balance: {formatCurrency(profile.walletBalance)}</span>
             <span>Reputation: {profile.reputationScore}</span>
@@ -238,12 +239,12 @@ export function ProfilePage(): JSX.Element {
         </div>
         <div className="mt-6 grid gap-3 md:grid-cols-2">
           <label className="grid gap-2">
-            <span className="text-sm text-mist/80">Display name</span>
+            <span className="text-sm text-muted">Display name</span>
             <input className="input-base" value={displayName} onChange={(event) => setDisplayName(event.target.value)} />
           </label>
           <div className="grid gap-2">
-            <span className="text-sm text-mist/80">Security</span>
-            <div className="rounded-xl border border-foreground/10 bg-foreground/5 p-4 text-sm text-mist/80">
+            <span className="text-sm text-muted">Security</span>
+            <div className="rounded-xl border border-foreground/10 bg-foreground/5 p-4 text-sm text-muted">
               <p>Email verified: {profile.isEmailVerified ? 'Yes' : 'No'}</p>
               <p>Two-factor enabled: {profile.twoFactorEnabled ? 'Yes' : 'No'}</p>
               <p>Level: {profile.levelLabel}</p>
@@ -255,18 +256,18 @@ export function ProfilePage(): JSX.Element {
             {saving ? 'Saving...' : 'Save profile'}
           </button>
           {nextTierCandidates.map((plan) => (
-            <div key={plan.level} className="flex flex-col gap-1 rounded-xl border border-foreground/10 px-4 py-2 text-mist">
+            <div key={plan.level} className="flex flex-col gap-1 rounded-xl border border-foreground/10 px-4 py-2 text-muted">
               <button className="text-left hover:text-foreground" onClick={() => void handleUpgradePlan(plan.level)}>
                 Upgrade to Tier {plan.level} ({plan.label})
               </button>
-              <p className="text-xs text-mist/70">
+              <p className="text-xs text-muted">
                 {upgradeQuotes[plan.level]
                   ? `Provider: ${upgradeQuotes[plan.level].provider} · Fee: ${formatCurrency(upgradeQuotes[plan.level].fee, plan.currency)} · Total: ${formatCurrency(upgradeQuotes[plan.level].total, plan.currency)}`
                   : 'Loading fee quote...'}
               </p>
             </div>
           ))}
-          <button className="rounded-xl border border-foreground/10 px-4 py-2 text-mist hover:bg-foreground/5" onClick={() => void refreshProfile()}>
+          <button className="rounded-xl border border-foreground/10 px-4 py-2 text-muted hover:bg-foreground/5" onClick={() => void refreshProfile()}>
             Refresh
           </button>
         </div>
@@ -276,7 +277,7 @@ export function ProfilePage(): JSX.Element {
       <div className="grid gap-6 lg:grid-cols-3">
         <Card>
           <h2 className="text-xl font-semibold">Membership timeline</h2>
-          <ul className="mt-4 space-y-2 text-sm text-mist/80">
+          <ul className="mt-4 space-y-2 text-sm text-muted">
             <li>Current plan: Tier {profile.levelTier} ({profile.levelLabel})</li>
             <li>Wallet balance: {formatCurrency(profile.walletBalance)}</li>
             <li>Reward balance: {formatCurrency(profile.rewardBalance)}</li>
@@ -284,16 +285,16 @@ export function ProfilePage(): JSX.Element {
         </Card>
         <Card>
           <h2 className="text-xl font-semibold">Withdrawal eligibility</h2>
-          <p className="mt-3 text-sm text-mist/80">Status: {withdrawalPolicy.allowed ? 'Eligible' : withdrawalPolicy.reason}</p>
-          <p className="mt-2 text-sm text-mist/80">Minimum: {formatCurrency(withdrawalPolicy.minThreshold)}</p>
-          <p className="mt-2 text-sm text-mist/80">Maximum: {formatCurrency(withdrawalPolicy.maxWithdrawal)}</p>
-          <p className="mt-2 text-sm text-mist/80">Hold window: {withdrawalPolicy.holdDays} day(s)</p>
+          <p className="mt-3 text-sm text-muted">Status: {withdrawalPolicy.allowed ? 'Eligible' : withdrawalPolicy.reason}</p>
+          <p className="mt-2 text-sm text-muted">Minimum: {formatCurrency(withdrawalPolicy.minThreshold)}</p>
+          <p className="mt-2 text-sm text-muted">Maximum: {formatCurrency(withdrawalPolicy.maxWithdrawal)}</p>
+          <p className="mt-2 text-sm text-muted">Hold window: {withdrawalPolicy.holdDays} day(s)</p>
         </Card>
         <Card>
           <h2 className="text-xl font-semibold">Multiplier premium</h2>
-          <p className="mt-3 text-sm text-mist/80">Activation price: {formatCurrency(multiplierPricing.amount, multiplierPricing.currency)}</p>
-          <p className="mt-2 text-sm text-mist/80">Gateway required: {multiplierPricing.requiresGatewayPayment ? 'Yes' : 'No'}</p>
-          <p className="mt-2 text-sm text-mist/80">Formula: {multiplierPricing.priceFormula}</p>
+          <p className="mt-3 text-sm text-muted">Activation price: {formatCurrency(multiplierPricing.amount, multiplierPricing.currency)}</p>
+          <p className="mt-2 text-sm text-muted">Gateway required: {multiplierPricing.requiresGatewayPayment ? 'Yes' : 'No'}</p>
+          <p className="mt-2 text-sm text-muted">Formula: {multiplierPricing.priceFormula}</p>
         </Card>
       </div>
 
@@ -301,7 +302,7 @@ export function ProfilePage(): JSX.Element {
         <Card>
           <h2 className="text-xl font-semibold">Badges</h2>
           <div className="mt-4 flex flex-wrap gap-2">
-            {profile.badges.length ? profile.badges.map((badge) => <span key={badge} className="rounded-full bg-success/15 px-3 py-1 text-sm text-success">{badge}</span>) : <p className="text-sm text-mist/60">No badges yet.</p>}
+            {profile.badges.length ? profile.badges.map((badge) => <span key={badge} className="rounded-full bg-success/15 px-3 py-1 text-sm text-success">{badge}</span>) : <p className="text-sm text-muted">No badges yet.</p>}
           </div>
         </Card>
         <Card>
@@ -309,13 +310,13 @@ export function ProfilePage(): JSX.Element {
             <h2 className="text-xl font-semibold">Notifications</h2>
             <Link to={`${shellBase}/notifications`} className="text-sm text-accent/90 hover:text-accent">Open inbox →</Link>
           </div>
-          <ul className="mt-4 space-y-3 text-sm text-mist/80">
+          <ul className="mt-4 space-y-3 text-sm text-muted">
             {notifications.length ? notifications.map((item) => <li key={item.id} className="rounded-xl border border-foreground/10 bg-foreground/5 p-3"><p className="font-medium text-foreground">{item.title}</p><p>{item.message}</p></li>) : <li>No notifications yet.</li>}
           </ul>
         </Card>
         <Card>
           <h2 className="text-xl font-semibold">Reward history</h2>
-          <ul className="mt-4 space-y-3 text-sm text-mist/80">
+          <ul className="mt-4 space-y-3 text-sm text-muted">
             {rewards.length ? rewards.map((item) => <li key={item.id} className="rounded-xl border border-foreground/10 bg-foreground/5 p-3"><p className="font-medium text-foreground">{item.action}</p><p>{formatCurrency(item.amount, item.currency)}</p></li>) : <li>No reward activity yet.</li>}
           </ul>
           <div className="mt-4 flex flex-wrap gap-3">
@@ -327,7 +328,7 @@ export function ProfilePage(): JSX.Element {
 
       <Card>
         <h2 className="text-xl font-semibold">Wallet activity</h2>
-        <ul className="mt-4 space-y-3 text-sm text-mist/80">
+        <ul className="mt-4 space-y-3 text-sm text-muted">
           {walletActivity.length ? walletActivity.map((item) => <li key={item.id} className="flex items-center justify-between rounded-xl border border-foreground/10 bg-foreground/5 p-3"><span>{item.note ?? 'Wallet update'}</span><span>{formatCurrency(item.amount)} · {formatCurrency(item.balanceAfter)}</span></li>) : <li>No wallet transactions yet.</li>}
         </ul>
         {isEarner ? (
@@ -340,13 +341,13 @@ export function ProfilePage(): JSX.Element {
 
       <Card>
         <h2 className="text-xl font-semibold">Security center</h2>
-        <p className="mt-2 text-sm text-mist/70">Manage two-factor authentication and active device sessions.</p>
+        <p className="mt-2 text-sm text-muted">Manage two-factor authentication and active device sessions.</p>
         {securityMessage ? <p className="mt-3 text-sm text-success">{securityMessage}</p> : null}
 
         <div className="mt-6 grid gap-6 lg:grid-cols-2">
           <div className="rounded-xl border border-foreground/10 bg-foreground/5 p-4">
             <h3 className="text-lg font-semibold text-foreground">Two-factor authentication</h3>
-            <ul className="mt-3 space-y-2 text-sm text-mist/80">
+            <ul className="mt-3 space-y-2 text-sm text-muted">
               {mfaFactors.length === 0 ? <li>No factors enrolled.</li> : mfaFactors.map((factor) => (
                 <li key={factor.id} className="flex items-center justify-between gap-3 rounded-lg border border-foreground/10 bg-black/10 px-3 py-2">
                   <span>{factor.friendlyName ?? factor.factorType} · {factor.status}</span>
@@ -366,7 +367,7 @@ export function ProfilePage(): JSX.Element {
                   {totpQrCode ? <div dangerouslySetInnerHTML={{ __html: totpQrCode }} /> : null}
                 </div>
                 <input className="input-base" placeholder="Enter 6-digit code" value={totpCode} onChange={(event) => setTotpCode(event.target.value)} />
-                <button className="rounded-xl border border-foreground/10 px-4 py-2 text-mist hover:bg-foreground/5" onClick={() => void handleVerifyTotp()}>
+                <button className="rounded-xl border border-foreground/10 px-4 py-2 text-muted hover:bg-foreground/5" onClick={() => void handleVerifyTotp()}>
                   Verify and enable 2FA
                 </button>
               </div>
@@ -375,12 +376,12 @@ export function ProfilePage(): JSX.Element {
 
           <div className="rounded-xl border border-foreground/10 bg-foreground/5 p-4">
             <h3 className="text-lg font-semibold text-foreground">Active sessions</h3>
-            <ul className="mt-3 space-y-2 text-sm text-mist/80">
+            <ul className="mt-3 space-y-2 text-sm text-muted">
               {deviceSessions.length === 0 ? <li>No active sessions recorded.</li> : deviceSessions.map((session) => (
                 <li key={session.id} className="rounded-lg border border-foreground/10 bg-black/10 p-3">
                   <p className="text-foreground">{session.isCurrentSession ? 'Current device' : 'Device session'}{session.isTrusted ? ' · trusted' : ''}</p>
-                  <p className="text-xs text-mist/70">Last seen: {new Date(session.lastSeenAt).toLocaleString()}</p>
-                  <p className="text-xs text-mist/70">Expires: {new Date(session.expiresAt).toLocaleString()}</p>
+                  <p className="text-xs text-muted">Last seen: {new Date(session.lastSeenAt).toLocaleString()}</p>
+                  <p className="text-xs text-muted">Expires: {new Date(session.expiresAt).toLocaleString()}</p>
                   {!session.isCurrentSession && !session.isRevoked ? (
                     <button className="mt-2 rounded-lg border border-foreground/15 px-2 py-1 text-xs hover:bg-foreground/10" onClick={() => void handleRevokeSession(session.sessionId)}>
                       Revoke

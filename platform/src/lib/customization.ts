@@ -138,7 +138,7 @@ export function mergeCustomizationConfig(value: unknown): AdminCustomizationConf
     },
     tokens: {
       spacing: tokens?.spacing === 'compact' || tokens?.spacing === 'balanced' || tokens?.spacing === 'cozy' ? tokens.spacing : defaultTokens.spacing,
-      typography: themeFontOptions.some((option) => option.value === tokens?.typography) ? tokens.typography : defaultTokens.typography,
+      typography: themeFontOptions.some((option) => option.value === tokens?.typography) ? (tokens!.typography as 'Inter' | 'Geist' | 'Plus Jakarta Sans') : defaultTokens.typography,
       radius: tokens?.radius === 'sharp' || tokens?.radius === 'balanced' || tokens?.radius === 'soft' ? tokens.radius : defaultTokens.radius,
       elevation: tokens?.elevation === 'flat' || tokens?.elevation === 'layered' || tokens?.elevation === 'floating' ? tokens.elevation : defaultTokens.elevation,
       animations: tokens?.animations === 'calm' || tokens?.animations === 'polished' || tokens?.animations === 'expressive' ? tokens.animations : defaultTokens.animations,

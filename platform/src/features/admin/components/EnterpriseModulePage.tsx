@@ -21,24 +21,24 @@ function statusTone(status: string): string {
   const normalized = status.toLowerCase();
 
   if (normalized.includes('active') || normalized.includes('live') || normalized.includes('published') || normalized.includes('approved') || normalized.includes('enabled') || normalized.includes('granted') || normalized.includes('healthy') || normalized.includes('delivered')) {
-    return 'border-emerald-500/20 bg-emerald-500/10 text-emerald-300';
+    return 'border-success/20 bg-success/10 text-success';
   }
 
   if (normalized.includes('pause') || normalized.includes('review') || normalized.includes('pending') || normalized.includes('scheduled') || normalized.includes('assigned') || normalized.includes('staged') || normalized.includes('draft') || normalized.includes('flag')) {
-    return 'border-amber-500/20 bg-amber-500/10 text-amber-300';
+    return 'border-warning/20 bg-warning/10 text-warning';
   }
 
   if (normalized.includes('reject') || normalized.includes('block') || normalized.includes('frozen') || normalized.includes('disabled') || normalized.includes('revoked') || normalized.includes('archived') || normalized.includes('quarantined')) {
-    return 'border-rose-500/20 bg-rose-500/10 text-rose-300';
+    return 'border-error/20 bg-error/10 text-error';
   }
 
-  return 'border-foreground/10 bg-foreground/5 text-mist/80';
+  return 'border-foreground/10 bg-foreground/5 text-muted';
 }
 
 function riskTone(risk: EnterpriseModuleRecord['risk']): string {
-  if (risk === 'High') return 'border-rose-500/20 bg-rose-500/10 text-rose-300';
-  if (risk === 'Medium') return 'border-amber-500/20 bg-amber-500/10 text-amber-300';
-  return 'border-emerald-500/20 bg-emerald-500/10 text-emerald-300';
+  if (risk === 'High') return 'border-error/20 bg-error/10 text-error';
+  if (risk === 'Medium') return 'border-warning/20 bg-warning/10 text-warning';
+  return 'border-success/20 bg-success/10 text-success';
 }
 
 function normalizeText(value: string): string {
@@ -75,7 +75,7 @@ export function EnterpriseModulePage({ config }: { config: EnterpriseModuleConfi
   const [currentPage, setCurrentPage] = useState(1);
   const [exportScope, setExportScope] = useState<ExportScope>('filtered');
   const [activity, setActivity] = useState<EnterpriseModuleActivityItem[]>(config.activity);
-  const [syncMessage, setSyncMessage] = useState('Loading Supabase-linked module state...');
+  const [syncMessage, setSyncMessage] = useState('Loading module state...');
   const moduleKey = useMemo(() => getModuleKey(config), [config]);
 
   useEffect(() => {
@@ -85,7 +85,7 @@ export function EnterpriseModulePage({ config }: { config: EnterpriseModuleConfi
     setActivity(config.activity);
     setSelectedIds([]);
     setCurrentPage(1);
-    setSyncMessage('Loading Supabase-linked module state...');
+    setSyncMessage('Loading module state...');
 
     void listAdminModuleCatalog()
       .then((catalog) => {
@@ -105,20 +105,20 @@ export function EnterpriseModulePage({ config }: { config: EnterpriseModuleConfi
           void updateAdminModuleCatalog(moduleKey, { records: config.records, activity: config.activity }, profile?.id)
             .then(() => {
               if (!active) return;
-              setSyncMessage('Seeded Supabase with the module defaults.');
+              setSyncMessage('Module defaults saved.');
             })
             .catch(() => {
               if (!active) return;
-              setSyncMessage('Using seeded defaults until the Supabase catalog can be created.');
+              setSyncMessage('Using defaults until the module catalog is ready.');
             });
           return;
         }
 
-        setSyncMessage('Synced from Supabase.');
+        setSyncMessage('Module state synced.');
       })
       .catch(() => {
         if (!active) return;
-        setSyncMessage('Using seeded defaults until Supabase data is available.');
+        setSyncMessage('Using defaults until module data is available.');
       });
 
     return () => {
@@ -210,9 +210,9 @@ export function EnterpriseModulePage({ config }: { config: EnterpriseModuleConfi
 
     try {
       await updateAdminModuleCatalog(moduleKey, { records: nextRows, activity: [activityEntry, ...activity].slice(0, 8) }, profile?.id);
-      setSyncMessage(`Saved ${targetIds.length} changes to Supabase.`);
+      setSyncMessage(`Saved ${targetIds.length} changes.`);
     } catch {
-      setSyncMessage('Saved locally, but the Supabase write did not complete.');
+      setSyncMessage('Saved locally, but the sync did not complete.');
     }
   };
 

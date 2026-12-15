@@ -21,7 +21,7 @@ export function P2PDisputesPage(): JSX.Element {
   const refresh = async (): Promise<void> => {
     const queue = await listP2PDisputes(150);
     setDisputes(queue);
-    setStatusMessage('Dispute queue synced from Supabase.');
+    setStatusMessage('Dispute queue synced.');
   };
 
   useEffect(() => {

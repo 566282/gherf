@@ -120,7 +120,7 @@ export function PromotionalSpinPopup({ surface }: PromotionalSpinPopupProps): JS
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="fixed bottom-5 right-5 z-40 rounded-full bg-amber-400 px-4 py-2 text-sm font-semibold text-slate-900 shadow-xl transition hover:bg-amber-300"
+          className="fixed bottom-5 right-5 z-40 rounded-full bg-warning px-4 py-2 text-sm font-semibold text-background shadow-xl transition hover:bg-warning/80"
         >
           {reopenLabel}
         </button>
@@ -152,7 +152,7 @@ export function PromotionalSpinPopup({ surface }: PromotionalSpinPopupProps): JS
           />
 
           {resultMessage ? (
-            <p className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-sm text-amber-200">{resultMessage}</p>
+            <p className="rounded-xl border border-warning/30 bg-warning/10 px-3 py-2 text-sm text-warning">{resultMessage}</p>
           ) : null}
 
           <div className="flex flex-wrap gap-3">

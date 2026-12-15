@@ -20,7 +20,7 @@ export function P2PRiskConsolePage(): JSX.Element {
 
     setSignals(nextSignals);
     setScores(nextScores);
-    setStatusMessage('Risk console synced from Supabase.');
+    setStatusMessage('Risk console synced.');
   };
 
   useEffect(() => {

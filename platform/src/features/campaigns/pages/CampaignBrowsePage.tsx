@@ -48,7 +48,7 @@ export function CampaignBrowsePage() {
         <p className="text-sm uppercase tracking-[0.24em] text-accent/80">Campaigns</p>
         <h1 className="mt-2 text-3xl font-semibold tracking-tight text-foreground">Browse campaigns</h1>
         <p className="mt-2 max-w-3xl text-muted">
-          Explore live campaigns loaded from Supabase and complete tasks to earn rewards.
+          Browse active campaigns and complete tasks to earn rewards.
           {query ? ` Showing results for “${query}”.` : ''}
         </p>
         <div className="mt-4 flex flex-wrap gap-3">
@@ -88,13 +88,13 @@ export function CampaignBrowsePage() {
       ) : (
         <EmptyState
           title={hasQuery ? 'No campaigns match that search.' : 'No campaigns available yet.'}
-          description={hasQuery ? 'Try a broader term or clear the query to see the current campaign list.' : 'Campaigns will appear here once they are published in Supabase.'}
+          description={hasQuery ? 'Try a broader term or clear the query to see the current campaign list.' : 'Campaigns will appear here once they are published.'}
           action={<Link to="/app/campaigns" className="rounded-full bg-accent px-4 py-2 text-sm font-semibold text-accent-foreground transition hover:bg-accent-strong">Reset search</Link>}
         />
       )}
 
       {error ? (
-        <ErrorState message="Unable to refresh campaigns from Supabase right now." />
+        <ErrorState message="Unable to refresh campaigns right now." />
       ) : null}
     </div>
   );

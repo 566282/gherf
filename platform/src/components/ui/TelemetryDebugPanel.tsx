@@ -46,18 +46,18 @@ export function TelemetryDebugPanel(): JSX.Element | null {
   }, [records]);
 
   return (
-    <aside className="fixed bottom-4 right-4 z-50 w-[22rem] max-w-[calc(100vw-2rem)] rounded-2xl border border-foreground/15 bg-background/95 p-3 text-xs text-mist shadow-2xl backdrop-blur">
+    <aside className="fixed bottom-4 right-4 z-50 w-[22rem] max-w-[calc(100vw-2rem)] rounded-2xl border border-foreground/15 bg-background/95 p-3 text-xs text-muted shadow-2xl backdrop-blur">
       <div className="flex items-center justify-between gap-3">
         <div>
           <p className="text-[11px] uppercase tracking-[0.22em] text-success/80">Telemetry</p>
-          <p className="mt-1 text-mist/80">{summary}</p>
+          <p className="mt-1 text-muted">{summary}</p>
         </div>
         <button
           type="button"
           onClick={() => setExpanded((current) => !current)}
           aria-expanded={expanded}
           aria-controls="telemetry-debug-panel"
-          className="rounded-full border border-foreground/20 px-3 py-1 text-[11px] text-mist transition hover:border-success/40 hover:text-success"
+          className="rounded-full border border-foreground/20 px-3 py-1 text-[11px] text-muted transition hover:border-success/40 hover:text-success"
         >
           {expanded ? 'Hide panel' : 'Show panel'}
         </button>
@@ -69,7 +69,7 @@ export function TelemetryDebugPanel(): JSX.Element | null {
           <button
             type="button"
             onClick={() => setRecords([])}
-            className="rounded-full border border-foreground/20 px-2 py-0.5 text-[10px] text-mist transition hover:border-success/40 hover:text-success"
+            className="rounded-full border border-foreground/20 px-2 py-0.5 text-[10px] text-muted transition hover:border-success/40 hover:text-success"
           >
             Clear
           </button>
@@ -82,14 +82,14 @@ export function TelemetryDebugPanel(): JSX.Element | null {
                 <p className="font-medium text-foreground">
                   {record.area} / {record.action}
                 </p>
-                <p className="mt-1 text-[10px] text-mist/70">{new Date(record.timestamp).toLocaleTimeString()}</p>
+                <p className="mt-1 text-[10px] text-muted">{new Date(record.timestamp).toLocaleTimeString()}</p>
                 {record.metadata ? (
-                  <pre className="mt-1 overflow-x-auto whitespace-pre-wrap break-words text-[10px] text-mist/70">{JSON.stringify(record.metadata, null, 2)}</pre>
+                  <pre className="mt-1 overflow-x-auto whitespace-pre-wrap break-words text-[10px] text-muted">{JSON.stringify(record.metadata, null, 2)}</pre>
                 ) : null}
               </div>
             ))
           ) : (
-            <p className="text-[11px] text-mist/70">Trigger dashboard interactions to inspect event payloads.</p>
+            <p className="text-[11px] text-muted">Trigger dashboard interactions to inspect event payloads.</p>
           )}
         </div>
       </div>

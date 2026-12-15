@@ -22,7 +22,7 @@ describe('public campaign visibility', () => {
     mockIn.mockReturnValue({ order: mockOrder });
     mockSelect.mockReturnValue({ in: mockIn });
 
-    mockedSupabase.from.mockImplementation((table: string) => {
+    (mockedSupabase.from as any).mockImplementation((table: string) => {
       if (table === 'campaigns') {
         return {
           select: mockSelect,

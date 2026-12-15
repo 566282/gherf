@@ -39,12 +39,12 @@ function formatDate(value: string) {
 
 function statusStyle(status: string) {
   if (status === 'active') return 'badge bg-success/20 text-success';
-  if (status === 'paused') return 'badge bg-amber-500/20 text-amber-300';
-  if (status === 'scheduled') return 'badge bg-sky-500/20 text-sky-300';
-  if (status === 'completed') return 'badge bg-emerald-500/20 text-emerald-300';
-  if (status === 'archived') return 'badge bg-foreground/10 text-mist';
+  if (status === 'paused') return 'badge bg-warning/15 text-warning';
+  if (status === 'scheduled') return 'badge bg-info/15 text-info';
+  if (status === 'completed') return 'badge bg-success/15 text-success';
+  if (status === 'archived') return 'badge bg-foreground/10 text-muted';
 
-  return 'badge bg-slate-700 text-mist';
+  return 'badge bg-surface-elevated text-muted';
 }
 
 function formatType(value: string) {
@@ -176,19 +176,19 @@ export function CampaignManagementPage() {
 
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         <Card className="border border-foreground/5 bg-foreground/5">
-          <p className="text-sm text-mist/70">Total campaigns</p>
+          <p className="text-sm text-muted">Total campaigns</p>
           <p className="mt-3 text-3xl font-bold text-foreground">{campaigns.length}</p>
         </Card>
         <Card className="border border-foreground/5 bg-foreground/5">
-          <p className="text-sm text-mist/70">Active campaigns</p>
+          <p className="text-sm text-muted">Active campaigns</p>
           <p className="mt-3 text-3xl font-bold text-foreground">{activeCampaigns}</p>
         </Card>
         <Card className="border border-foreground/5 bg-foreground/5">
-          <p className="text-sm text-mist/70">Draft campaigns</p>
+          <p className="text-sm text-muted">Draft campaigns</p>
           <p className="mt-3 text-3xl font-bold text-foreground">{draftCampaigns}</p>
         </Card>
         <Card className="border border-foreground/5 bg-foreground/5">
-          <p className="text-sm text-mist/70">Allocated budget</p>
+          <p className="text-sm text-muted">Allocated budget</p>
           <p className="mt-3 text-3xl font-bold text-foreground">{formatMoney(totalBudget, 'USD')}</p>
         </Card>
       </div>
@@ -197,7 +197,7 @@ export function CampaignManagementPage() {
         <div className="flex flex-col gap-2 md:flex-row md:items-end md:justify-between">
           <div>
             <h2 className="text-2xl font-semibold text-foreground">Campaign templates</h2>
-            <p className="text-sm text-mist/80">Start from a preset, then tune the engine settings in the editor.</p>
+            <p className="text-sm text-muted">Start from a preset, then tune the engine settings in the editor.</p>
           </div>
           <Link to={`${campaignBasePath}/campaigns/new`} className="text-sm text-accent/90 hover:text-accent">
             Open blank editor
@@ -212,7 +212,7 @@ export function CampaignManagementPage() {
               className="rounded-2xl border border-foreground/10 bg-foreground/5 p-4 text-left transition hover:border-accent/50 hover:bg-accent/5"
             >
               <p className="text-lg font-semibold text-foreground">{option.label}</p>
-              <p className="mt-2 text-sm text-mist">{option.description}</p>
+              <p className="mt-2 text-sm text-muted">{option.description}</p>
             </button>
           ))}
         </div>
@@ -222,14 +222,14 @@ export function CampaignManagementPage() {
         <Card className="space-y-4">
           <div>
             <h2 className="text-2xl font-bold text-foreground">Campaign type catalog</h2>
-            <p className="text-sm text-mist">Create new types here and the editor will pick them up from Supabase.</p>
+            <p className="text-sm text-muted">Create new types here and the editor will pick them up.</p>
           </div>
           <div className="max-h-72 space-y-3 overflow-auto rounded-2xl border border-foreground/10 bg-foreground/5 p-3">
             {availableCampaignTypes.map((type) => (
               <div key={type.value} className="rounded-xl border border-foreground/10 bg-background/40 p-3">
                 <p className="font-semibold text-foreground">{type.label}</p>
-                <p className="text-xs uppercase tracking-[0.16em] text-mist/60">{type.value}</p>
-                <p className="mt-1 text-sm text-mist">{type.description}</p>
+                <p className="text-xs uppercase tracking-[0.16em] text-muted">{type.value}</p>
+                <p className="mt-1 text-sm text-muted">{type.description}</p>
               </div>
             ))}
           </div>
@@ -260,7 +260,7 @@ export function CampaignManagementPage() {
             />
             <select
               value={campaignTypeDraft.defaultVerificationMethod}
-              onChange={(event) => setCampaignTypeDraft((current) => ({ ...current, defaultVerificationMethod: event.target.value }))}
+              onChange={(event) => setCampaignTypeDraft((current) => ({ ...current, defaultVerificationMethod: event.target.value as typeof current.defaultVerificationMethod }))}
               className="input-base md:col-span-2"
             >
               <option value="manual_review">Manual review</option>
@@ -284,14 +284,14 @@ export function CampaignManagementPage() {
         <Card className="space-y-4">
           <div>
             <h2 className="text-2xl font-bold text-foreground">Campaign categories</h2>
-            <p className="text-sm text-mist">Categories are also Supabase-backed so you can grow the catalog without code changes.</p>
+            <p className="text-sm text-muted">Categories are also configurable so you can grow the catalog without code changes.</p>
           </div>
           <div className="max-h-72 space-y-3 overflow-auto rounded-2xl border border-foreground/10 bg-foreground/5 p-3">
             {campaignCategories.map((category) => (
               <div key={category.id} className="rounded-xl border border-foreground/10 bg-background/40 p-3">
                 <p className="font-semibold text-foreground">{category.name}</p>
-                <p className="text-xs uppercase tracking-[0.16em] text-mist/60">{category.slug}</p>
-                <p className="mt-1 text-sm text-mist">{category.description ?? 'No description yet.'}</p>
+                <p className="text-xs uppercase tracking-[0.16em] text-muted">{category.slug}</p>
+                <p className="mt-1 text-sm text-muted">{category.description ?? 'No description yet.'}</p>
               </div>
             ))}
           </div>
@@ -328,11 +328,11 @@ export function CampaignManagementPage() {
         <div className="flex flex-col gap-2 md:flex-row md:items-end md:justify-between">
           <div>
             <h2 className="text-2xl font-bold text-foreground">Campaign inventory</h2>
-            <p className="text-sm text-mist">Review the active data model and jump straight into editing.</p>
+            <p className="text-sm text-muted">Review the active data model and jump straight into editing.</p>
           </div>
           <div className="flex items-center gap-3">
-            <p className="text-sm text-mist">
-              {activeInventoryCampaigns.length} campaigns loaded{error ? ' · unable to refresh from Supabase' : ''}
+            <p className="text-sm text-muted">
+              {activeInventoryCampaigns.length} campaigns loaded{error ? ' · unable to refresh' : ''}
             </p>
             <Button
               variant="ghost"
@@ -361,7 +361,7 @@ export function CampaignManagementPage() {
           <div className="overflow-x-auto">
             <table className="min-w-full divide-y divide-foreground/10">
               <thead>
-                <tr className="text-left text-xs uppercase tracking-[0.2em] text-mist">
+                <tr className="text-left text-xs uppercase tracking-[0.2em] text-muted">
                   <th className="px-4 py-3">Campaign</th>
                   <th className="px-4 py-3">Type</th>
                   <th className="px-4 py-3">Reward</th>
@@ -376,21 +376,21 @@ export function CampaignManagementPage() {
                   <tr key={campaign.id} className="align-top">
                     <td className="px-4 py-4">
                       <p className="font-semibold text-foreground">{campaign.title}</p>
-                      <p className="mt-1 max-w-md text-sm text-mist">{campaign.description || campaign.instructions}</p>
+                      <p className="mt-1 max-w-md text-sm text-muted">{campaign.description || campaign.instructions}</p>
                     </td>
-                    <td className="px-4 py-4 text-sm text-mist">{formatType(campaign.campaignType)}</td>
+                    <td className="px-4 py-4 text-sm text-muted">{formatType(campaign.campaignType)}</td>
                     <td className="px-4 py-4 text-sm text-foreground">
                       {formatMoney(campaign.engineConfig.rewardAmount, campaign.budgetCurrency || 'USD')}
-                      <p className="mt-1 text-xs text-mist">
+                      <p className="mt-1 text-xs text-muted">
                         Budget {formatMoney(campaign.budget, campaign.budgetCurrency || 'USD')}
                       </p>
                     </td>
-                    <td className="px-4 py-4 text-sm text-mist">
+                    <td className="px-4 py-4 text-sm text-muted">
                       <p>Limit {campaign.engineConfig.completionLimit}</p>
                       <p>Daily {campaign.engineConfig.dailyLimit}</p>
                       <p>{formatType(campaign.engineConfig.verificationMethod)}</p>
                     </td>
-                    <td className="px-4 py-4 text-sm text-mist">
+                    <td className="px-4 py-4 text-sm text-muted">
                       <p>{formatDate(campaign.startDate)}</p>
                       <p>{formatDate(campaign.endDate)}</p>
                     </td>
@@ -424,7 +424,7 @@ export function CampaignManagementPage() {
             </table>
           </div>
         ) : (
-          <p className="text-sm text-mist">Campaign inventory is collapsed.</p>
+          <p className="text-sm text-muted">Campaign inventory is collapsed.</p>
         )}
       </Card>
 
@@ -432,14 +432,14 @@ export function CampaignManagementPage() {
         <div className="flex flex-col gap-2 md:flex-row md:items-end md:justify-between">
           <div>
             <h2 className="text-2xl font-bold text-foreground">Trash folder</h2>
-            <p className="text-sm text-mist">
+            <p className="text-sm text-muted">
               {isAdminView
                 ? 'Review archived campaigns and approve permanent deletion to remove them from the database.'
                 : 'Campaigns moved to trash stay here until an admin approves permanent deletion.'}
             </p>
           </div>
           <div className="flex items-center gap-3">
-            <p className="text-sm text-mist">{trashedCampaigns.length} in trash</p>
+            <p className="text-sm text-muted">{trashedCampaigns.length} in trash</p>
             <Button
               variant="ghost"
               type="button"
@@ -459,7 +459,7 @@ export function CampaignManagementPage() {
           <div className="overflow-x-auto">
             <table className="min-w-full divide-y divide-foreground/10">
               <thead>
-                <tr className="text-left text-xs uppercase tracking-[0.2em] text-mist">
+                <tr className="text-left text-xs uppercase tracking-[0.2em] text-muted">
                   <th className="px-4 py-3">Campaign</th>
                   <th className="px-4 py-3">Type</th>
                   <th className="px-4 py-3">Budget</th>
@@ -475,8 +475,8 @@ export function CampaignManagementPage() {
                   <tr key={campaign.id} className="align-top">
                     <td className="px-4 py-4">
                       <p className="font-semibold text-foreground">{campaign.title}</p>
-                      <p className="mt-1 max-w-md text-sm text-mist">{campaign.description || campaign.instructions}</p>
-                      <p className="mt-2 text-xs text-mist/80">
+                      <p className="mt-1 max-w-md text-sm text-muted">{campaign.description || campaign.instructions}</p>
+                      <p className="mt-2 text-xs text-muted">
                         {isAdminView
                           ? 'Archived campaign. Approve delete to permanently remove it from the database.'
                           : deletionWorkflow.requested
@@ -486,9 +486,9 @@ export function CampaignManagementPage() {
                             : 'Archived campaign. Request deletion to start approval workflow.'}
                       </p>
                     </td>
-                    <td className="px-4 py-4 text-sm text-mist">{formatType(campaign.campaignType)}</td>
+                    <td className="px-4 py-4 text-sm text-muted">{formatType(campaign.campaignType)}</td>
                     <td className="px-4 py-4 text-sm text-foreground">{formatMoney(campaign.budget, campaign.budgetCurrency || 'USD')}</td>
-                    <td className="px-4 py-4 text-sm text-mist">{formatDate(campaign.updatedAt)}</td>
+                    <td className="px-4 py-4 text-sm text-muted">{formatDate(campaign.updatedAt)}</td>
                     <td className="px-4 py-4 text-right">
                       {isAdminView ? (
                         <Button
@@ -522,7 +522,7 @@ export function CampaignManagementPage() {
                             {deleteCampaignMutation.isPending && deletingCampaignId === campaign.id ? 'Deleting...' : 'Delete permanently'}
                           </Button>
                         ) : deletionWorkflow.requested ? (
-                          <span className="text-xs text-mist">Awaiting admin approval</span>
+                          <span className="text-xs text-muted">Awaiting admin approval</span>
                         ) : (
                           <Button
                             variant="ghost"
@@ -548,7 +548,7 @@ export function CampaignManagementPage() {
             </table>
           </div>
         ) : (
-          <p className="text-sm text-mist">Trash folder is collapsed.</p>
+          <p className="text-sm text-muted">Trash folder is collapsed.</p>
         )}
       </Card>
     </div>

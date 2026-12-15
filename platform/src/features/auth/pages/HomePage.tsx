@@ -10,7 +10,7 @@ export function HomePage(): JSX.Element {
           Configurable campaign engine for businesses and reward-seeking users.
         </h1>
         <p className="mt-5 text-lg text-muted">
-          Database-driven rules, role-based control planes, and secure Supabase auth with mobile-first UX.
+          Database-driven rules, role-based access control, and secure sign-in with a mobile-first design.
         </p>
       </div>
       <div className="flex flex-wrap gap-3">

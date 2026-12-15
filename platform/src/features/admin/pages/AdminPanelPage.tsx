@@ -681,7 +681,7 @@ export function AdminPanelPage() {
             <p className="text-sm uppercase tracking-[0.24em] text-accent/70">Live platform metrics</p>
             <h2 className="mt-2 text-3xl font-semibold text-foreground">Current operational snapshots</h2>
             <p className="mt-2 max-w-3xl text-muted">
-              These counts are pulled from Supabase-backed admin datasets so the index reflects current platform activity.
+              These counts are pulled from admin data so the index reflects current platform activity.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-3 text-sm text-muted">
@@ -937,7 +937,7 @@ export function AdminPanelPage() {
         <Card className="border border-border bg-surface-elevated">
           <p className="text-sm text-muted">Support queue</p>
           <p className="mt-3 text-2xl font-bold text-foreground">{livePlatformStats.supportTickets}</p>
-          <p className="mt-2 text-sm text-muted">Tickets currently tracked in Supabase.</p>
+          <p className="mt-2 text-sm text-muted">Tickets currently tracked.</p>
         </Card>
         <Card className="border border-border bg-surface-elevated">
           <p className="text-sm text-muted">Audit volume</p>
@@ -963,7 +963,7 @@ export function AdminPanelPage() {
           <span className={`mt-3 inline-flex rounded-full border px-2 py-1 text-[10px] uppercase tracking-[0.18em] ${statusBadgeClass(getMetricStatus(liveOperationalStats.taskCount, { healthy: 1, warning: 1 }).tone)}`}>
             {getMetricStatus(liveOperationalStats.taskCount, { healthy: 1, warning: 1 }).label}
           </span>
-          <p className="mt-2 text-sm text-muted">Campaign task records pulled from Supabase.</p>
+          <p className="mt-2 text-sm text-muted">Campaign task records.</p>
           <Link to="/admin/task-engine" className="mt-4 inline-block text-sm text-accent hover:underline">
             Open task engine
           </Link>

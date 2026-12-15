@@ -21,7 +21,7 @@ export function UnauthorizedPage() {
       <Card className="max-w-md w-full border border-foreground/10 bg-foreground/5 text-center">
         <p className="text-sm uppercase tracking-[0.24em] text-success/70">Restricted</p>
         <h1 className="mt-2 text-3xl font-semibold tracking-tight text-foreground">403 - Unauthorized</h1>
-        <p className="mt-3 text-mist/80">You don't have permission to access this page.</p>
+        <p className="mt-3 text-muted">You don't have permission to access this page.</p>
         <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
           <Link
             to="/app"

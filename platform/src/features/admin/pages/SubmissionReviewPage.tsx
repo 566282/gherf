@@ -33,10 +33,10 @@ function formatDate(value: string): string {
 }
 
 function statusTone(state: string): string {
-  if (state === 'approved') return 'bg-emerald-500/15 text-emerald-300';
-  if (state === 'rejected') return 'bg-rose-500/15 text-rose-300';
-  if (state === 'review_required') return 'bg-amber-500/15 text-amber-300';
-  return 'bg-sky-500/15 text-sky-300';
+  if (state === 'approved') return 'bg-success/15 text-success';
+  if (state === 'rejected') return 'bg-error/15 text-error';
+  if (state === 'review_required') return 'bg-warning/15 text-warning';
+  return 'bg-info/15 text-info';
 }
 
 function readNumber(value: unknown, fallback = 0): number {
@@ -209,7 +209,7 @@ export function SubmissionReviewPage(): JSX.Element {
                 <div className="mt-3 flex flex-wrap gap-2 text-xs text-muted">
                   {row.reasons.length > 0
                     ? row.reasons.map((reason) => (
-                        <span key={reason} className="rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-amber-200">
+                        <span key={reason} className="rounded-full border border-warning/30 bg-warning/10 px-3 py-1 text-warning">
                           {reason}
                         </span>
                       ))

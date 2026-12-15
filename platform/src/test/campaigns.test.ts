@@ -26,7 +26,7 @@ describe('campaign save validation', () => {
     mockUpdate.mockReturnValue({ eq: mockEq });
     mockEq.mockReturnValue({ select: mockSelect });
 
-    mockedSupabase.from.mockImplementation((table: string) => {
+    (mockedSupabase.from as any).mockImplementation((table: string) => {
       if (table === 'campaigns') {
         return {
           insert: mockInsert,

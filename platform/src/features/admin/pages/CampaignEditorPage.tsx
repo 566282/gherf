@@ -50,7 +50,7 @@ function FieldGroup({ label, hint, children }: { label: string; hint?: string; c
     <label className="space-y-2">
       <div>
         <span className="block text-sm font-medium text-foreground">{label}</span>
-        {hint ? <span className="text-xs text-mist">{hint}</span> : null}
+        {hint ? <span className="text-xs text-muted">{hint}</span> : null}
       </div>
       {children}
     </label>
@@ -62,7 +62,7 @@ function TogglePill({ active, children, onClick }: { active: boolean; children: 
     <button
       type="button"
       onClick={onClick}
-      className={`rounded-full border px-4 py-2 text-sm transition ${active ? 'border-accent bg-accent/15 text-accent' : 'border-foreground/10 bg-foreground/5 text-mist hover:border-accent/40'}`}
+      className={`rounded-full border px-4 py-2 text-sm transition ${active ? 'border-accent bg-accent/15 text-accent' : 'border-foreground/10 bg-foreground/5 text-muted hover:border-accent/40'}`}
     >
       {children}
     </button>
@@ -471,7 +471,7 @@ export function CampaignEditorPage() {
       <div>
         <Card className="space-y-4">
           <h1 className="text-3xl font-bold text-accent">Campaign not found</h1>
-          <p className="text-mist">The campaign you requested does not exist or was removed.</p>
+          <p className="text-muted">The campaign you requested does not exist or was removed.</p>
           <Link to={`${campaignBasePath}/campaigns`} className="text-accent hover:text-[#ffb56b]">
             Back to campaign management
           </Link>
@@ -489,7 +489,7 @@ export function CampaignEditorPage() {
           <Card className="space-y-5">
             <div>
               <h2 className="text-2xl font-bold text-foreground">Choose campaign type</h2>
-              <p className="mt-2 text-sm text-mist">Select a database-backed type or use the blank custom task template.</p>
+              <p className="mt-2 text-sm text-muted">Select a database-backed type or use the blank custom task template.</p>
             </div>
             <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
               {availableCampaignTypes.map((option) => (
@@ -511,7 +511,7 @@ export function CampaignEditorPage() {
                   className={`rounded-2xl border p-4 text-left transition ${values.campaignType === option.value ? 'border-accent bg-accent/10' : 'border-foreground/10 bg-foreground/5 hover:border-accent/40'}`}
                 >
                   <p className="text-lg font-semibold text-foreground">{option.label}</p>
-                  <p className="mt-2 text-sm text-mist">{option.description}</p>
+                  <p className="mt-2 text-sm text-muted">{option.description}</p>
                 </button>
               ))}
             </div>
@@ -561,7 +561,7 @@ export function CampaignEditorPage() {
                 <div className="space-y-3">
                   <input {...register('campaignImageUrl')} className="input-base" placeholder="https://..." />
                   <div className="flex flex-wrap gap-2">
-                    <label className={`rounded-xl border border-foreground/10 bg-foreground/5 px-3 py-2 text-sm text-mist transition hover:border-accent/40 hover:text-foreground ${uploadMediaMutation.isPending ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'}`}>
+                    <label className={`rounded-xl border border-foreground/10 bg-foreground/5 px-3 py-2 text-sm text-muted transition hover:border-accent/40 hover:text-foreground ${uploadMediaMutation.isPending ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'}`}>
                       Upload image
                       <input
                         type="file"
@@ -577,7 +577,7 @@ export function CampaignEditorPage() {
                     </label>
                     <button
                       type="button"
-                      className="rounded-xl border border-foreground/10 bg-foreground/5 px-3 py-2 text-sm text-mist transition hover:border-accent/40 hover:text-foreground"
+                      className="rounded-xl border border-foreground/10 bg-foreground/5 px-3 py-2 text-sm text-muted transition hover:border-accent/40 hover:text-foreground"
                       onClick={() => openMediaPicker('campaignImageUrl')}
                     >
                       Choose from media gallery
@@ -592,7 +592,7 @@ export function CampaignEditorPage() {
                 <div className="space-y-3">
                   <input {...register('bannerUrl')} className="input-base" placeholder="https://..." />
                   <div className="flex flex-wrap gap-2">
-                    <label className={`rounded-xl border border-foreground/10 bg-foreground/5 px-3 py-2 text-sm text-mist transition hover:border-accent/40 hover:text-foreground ${uploadMediaMutation.isPending ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'}`}>
+                    <label className={`rounded-xl border border-foreground/10 bg-foreground/5 px-3 py-2 text-sm text-muted transition hover:border-accent/40 hover:text-foreground ${uploadMediaMutation.isPending ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'}`}>
                       Upload image
                       <input
                         type="file"
@@ -608,7 +608,7 @@ export function CampaignEditorPage() {
                     </label>
                     <button
                       type="button"
-                      className="rounded-xl border border-foreground/10 bg-foreground/5 px-3 py-2 text-sm text-mist transition hover:border-accent/40 hover:text-foreground"
+                      className="rounded-xl border border-foreground/10 bg-foreground/5 px-3 py-2 text-sm text-muted transition hover:border-accent/40 hover:text-foreground"
                       onClick={() => openMediaPicker('bannerUrl')}
                     >
                       Choose from media gallery
@@ -737,8 +737,8 @@ export function CampaignEditorPage() {
               <FieldGroup label="Campaign categories" hint="Comma-separated categories from the admin catalog.">
                 <textarea {...register('campaignCategories')} className="input-base min-h-24" placeholder="acquisition, social, seasonal" />
               </FieldGroup>
-              <div className="md:col-span-2 rounded-2xl border border-foreground/10 bg-foreground/5 p-3 text-sm text-mist">
-                <p className="text-xs uppercase tracking-[0.18em] text-mist/60">Catalog categories</p>
+              <div className="md:col-span-2 rounded-2xl border border-foreground/10 bg-foreground/5 p-3 text-sm text-muted">
+                <p className="text-xs uppercase tracking-[0.18em] text-muted">Catalog categories</p>
                 <div className="mt-2 flex flex-wrap gap-2">
                   {availableCampaignCategories.length ? (
                     availableCampaignCategories.map((category) => (
@@ -747,7 +747,7 @@ export function CampaignEditorPage() {
                       </span>
                     ))
                   ) : (
-                    <span>No categories loaded from Supabase yet.</span>
+                    <span>No categories loaded yet.</span>
                   )}
                 </div>
               </div>
@@ -813,7 +813,7 @@ export function CampaignEditorPage() {
             <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
               <div>
                 <h2 className="text-2xl font-bold text-foreground">Attached tasks</h2>
-                <p className="mt-2 text-sm text-mist">Create one or more tasks that will be saved with this campaign.</p>
+                <p className="mt-2 text-sm text-muted">Create one or more tasks that will be saved with this campaign.</p>
               </div>
               <Button variant="ghost" onClick={addTaskDraft}>
                 Add task
@@ -825,13 +825,13 @@ export function CampaignEditorPage() {
                 <div key={task.id ?? `${taskIndex}-${task.taskType}`} className="space-y-4 rounded-2xl border border-foreground/10 bg-foreground/5 p-4">
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <p className="text-xs uppercase tracking-[0.18em] text-mist/60">Task {taskIndex + 1}</p>
+                      <p className="text-xs uppercase tracking-[0.18em] text-muted">Task {taskIndex + 1}</p>
                       <h3 className="text-xl font-semibold text-foreground">{task.title || 'Untitled task'}</h3>
                     </div>
                     <button
                       type="button"
                       onClick={() => removeTaskDraft(taskIndex)}
-                      className="rounded-xl border border-foreground/10 bg-foreground/5 px-3 py-2 text-sm text-mist transition hover:border-rose-500/40 hover:text-rose-300"
+                      className="rounded-xl border border-foreground/10 bg-foreground/5 px-3 py-2 text-sm text-muted transition hover:border-error/40 hover:text-error"
                     >
                       Remove task
                     </button>
@@ -896,7 +896,7 @@ export function CampaignEditorPage() {
                     <div className="flex items-center justify-between gap-3">
                       <div>
                         <p className="text-sm font-medium text-foreground">Requirements</p>
-                        <p className="text-xs text-mist/70">Add proof, steps, or eligibility rules here.</p>
+                        <p className="text-xs text-muted">Add proof, steps, or eligibility rules here.</p>
                       </div>
                       <Button variant="ghost" onClick={() => addRequirementRow(taskIndex)}>
                         Add requirement
@@ -908,7 +908,7 @@ export function CampaignEditorPage() {
                           <input className="input-base" value={requirement.key} onChange={(event) => updateRequirementRow(taskIndex, requirementIndex, { key: event.target.value })} placeholder="proof_url" />
                           <input className="input-base" value={requirement.label} onChange={(event) => updateRequirementRow(taskIndex, requirementIndex, { label: event.target.value })} placeholder="Upload proof" />
                           <input className="input-base" value={requirement.value} onChange={(event) => updateRequirementRow(taskIndex, requirementIndex, { value: event.target.value })} placeholder="optional value" />
-                          <button type="button" onClick={() => removeRequirementRow(taskIndex, requirementIndex)} className="rounded-xl border border-foreground/10 bg-foreground/5 px-3 py-2 text-sm text-mist transition hover:border-rose-500/40 hover:text-rose-300">
+                          <button type="button" onClick={() => removeRequirementRow(taskIndex, requirementIndex)} className="rounded-xl border border-foreground/10 bg-foreground/5 px-3 py-2 text-sm text-muted transition hover:border-error/40 hover:text-error">
                             Remove
                           </button>
                         </div>
@@ -926,33 +926,33 @@ export function CampaignEditorPage() {
             <Card className="space-y-5">
               <div>
                 <h2 className="text-2xl font-bold text-foreground">Review & launch</h2>
-                <p className="mt-2 text-sm text-mist">Review the campaign payload before publishing.</p>
+                <p className="mt-2 text-sm text-muted">Review the campaign payload before publishing.</p>
               </div>
               <div className="rounded-2xl border border-foreground/10 bg-foreground/5 p-4">
                 <h3 className="text-lg font-semibold text-foreground">Campaign summary</h3>
                 <div className="mt-4 space-y-2 text-sm">
-                  <p><span className="text-mist/70">Title:</span> <span className="font-medium text-foreground">{values.title}</span></p>
-                  <p><span className="text-mist/70">Type:</span> <span className="font-medium text-foreground">{values.campaignType.replace(/_/g, ' ')}</span></p>
-                  <p><span className="text-mist/70">Image:</span> <span className="font-medium text-foreground">{values.campaignImageUrl || 'None'}</span></p>
-                  <p><span className="text-mist/70">Video:</span> <span className="font-medium text-foreground">{values.videoUrl || 'None'}</span></p>
-                  <p><span className="text-mist/70">Landing:</span> <span className="font-medium text-foreground">{values.landingUrl || 'None'}</span></p>
-                  <p><span className="text-mist/70">Reward:</span> <span className="font-medium text-foreground">${values.rewardAmount.toFixed(2)}</span></p>
-                  <p><span className="text-mist/70">Budget:</span> <span className="font-medium text-foreground">${values.budget.toFixed(0)} {values.budgetCurrency}</span></p>
-                  <p><span className="text-mist/70">Participants:</span> <span className="font-medium text-foreground">{values.totalParticipants}</span></p>
-                  <p><span className="text-mist/70">Categories:</span> <span className="font-medium text-foreground">{values.campaignCategories || 'None'}</span></p>
-                  <p><span className="text-mist/70">Age restriction:</span> <span className="font-medium text-foreground">{values.ageRestrictionMin ?? 'Any'} - {values.ageRestrictionMax ?? 'Any'}</span></p>
-                  <p><span className="text-mist/70">Recurring:</span> <span className="font-medium text-foreground">{values.recurringEnabled ? `${values.recurringFrequency} every ${values.recurringInterval}` : 'Disabled'}</span></p>
-                  <p><span className="text-mist/70">Attached tasks:</span> <span className="font-medium text-foreground">{taskDrafts.length}</span></p>
-                  <p><span className="text-mist/70">Status:</span> <span className={`font-medium ${values.status === 'draft' ? 'text-success' : 'text-amber-300'}`}>{values.status}</span></p>
+                  <p><span className="text-muted">Title:</span> <span className="font-medium text-foreground">{values.title}</span></p>
+                  <p><span className="text-muted">Type:</span> <span className="font-medium text-foreground">{values.campaignType.replace(/_/g, ' ')}</span></p>
+                  <p><span className="text-muted">Image:</span> <span className="font-medium text-foreground">{values.campaignImageUrl || 'None'}</span></p>
+                  <p><span className="text-muted">Video:</span> <span className="font-medium text-foreground">{values.videoUrl || 'None'}</span></p>
+                  <p><span className="text-muted">Landing:</span> <span className="font-medium text-foreground">{values.landingUrl || 'None'}</span></p>
+                  <p><span className="text-muted">Reward:</span> <span className="font-medium text-foreground">${values.rewardAmount.toFixed(2)}</span></p>
+                  <p><span className="text-muted">Budget:</span> <span className="font-medium text-foreground">${values.budget.toFixed(0)} {values.budgetCurrency}</span></p>
+                  <p><span className="text-muted">Participants:</span> <span className="font-medium text-foreground">{values.totalParticipants}</span></p>
+                  <p><span className="text-muted">Categories:</span> <span className="font-medium text-foreground">{values.campaignCategories || 'None'}</span></p>
+                  <p><span className="text-muted">Age restriction:</span> <span className="font-medium text-foreground">{values.ageRestrictionMin ?? 'Any'} - {values.ageRestrictionMax ?? 'Any'}</span></p>
+                  <p><span className="text-muted">Recurring:</span> <span className="font-medium text-foreground">{values.recurringEnabled ? `${values.recurringFrequency} every ${values.recurringInterval}` : 'Disabled'}</span></p>
+                  <p><span className="text-muted">Attached tasks:</span> <span className="font-medium text-foreground">{taskDrafts.length}</span></p>
+                  <p><span className="text-muted">Status:</span> <span className={`font-medium ${values.status === 'draft' ? 'text-success' : 'text-warning'}`}>{values.status}</span></p>
                 </div>
               </div>
             </Card>
             <Card className="sticky top-6">
               <div>
                 <h2 className="text-2xl font-bold text-foreground">Live preview</h2>
-                <p className="mt-2 text-sm text-mist">Exact configuration stored in Supabase.</p>
+                <p className="mt-2 text-sm text-muted">Exact configuration saved.</p>
               </div>
-              <pre className="mt-4 max-h-[34rem] overflow-auto rounded-2xl border border-foreground/10 bg-background/80 p-3 text-xs leading-relaxed text-mist">
+              <pre className="mt-4 max-h-[34rem] overflow-auto rounded-2xl border border-foreground/10 bg-background/80 p-3 text-xs leading-relaxed text-muted">
                   {JSON.stringify({ campaign: preview, tasks: taskPreview }, null, 2)}
               </pre>
             </Card>
@@ -969,9 +969,9 @@ export function CampaignEditorPage() {
             <p className="text-sm uppercase tracking-[0.24em] text-success/70">Campaign wizard</p>
             <h1 className="text-3xl font-bold text-foreground">{id ? 'Edit campaign' : 'Create new campaign'}</h1>
           </div>
-          <div className="text-sm text-mist">
+          <div className="text-sm text-muted">
             {lastSavedTime && <span className="text-success">✓ Saved at {lastSavedTime}</span>}
-            {isDirty && autoSaveEnabled && <span className="text-blue-400">Saving...</span>}
+            {isDirty && autoSaveEnabled && <span className="text-info">Saving...</span>}
           </div>
         </div>
 
@@ -982,8 +982,8 @@ export function CampaignEditorPage() {
               onClick={() => setCurrentStep(step.id)}
               className={`flex flex-col gap-1 rounded-xl border px-4 py-3 text-left whitespace-nowrap transition ${currentStep === step.id ? 'border-accent bg-accent/10' : idx < currentStepIndex ? 'border-success/30 bg-success/10' : 'border-foreground/10 bg-foreground/5 hover:border-foreground/20'}`}
             >
-              <span className="text-xs uppercase tracking-[0.18em] text-mist/70">{step.label}</span>
-              <span className="text-xs text-mist/60">{step.description}</span>
+              <span className="text-xs uppercase tracking-[0.18em] text-muted">{step.label}</span>
+              <span className="text-xs text-muted">{step.description}</span>
             </button>
           ))}
         </div>
@@ -1019,7 +1019,7 @@ export function CampaignEditorPage() {
         <div className="flex gap-3">
           {currentStepIndex === WIZARD_STEPS.length - 1 && (
             <>
-              <label className="flex items-center gap-2 text-sm text-mist">
+              <label className="flex items-center gap-2 text-sm text-muted">
                 <input
                   type="checkbox"
                   checked={autoSaveEnabled}
@@ -1045,13 +1045,13 @@ export function CampaignEditorPage() {
         onClose={closeMediaPicker}
       >
         {mediaAssetsQuery.isLoading ? (
-          <p className="text-sm text-mist">Loading your media gallery...</p>
+          <p className="text-sm text-muted">Loading your media gallery...</p>
         ) : mediaAssetsQuery.isError ? (
           <p className="text-sm text-accent">
             {mediaAssetsQuery.error instanceof Error ? mediaAssetsQuery.error.message : 'Unable to load media gallery.'}
           </p>
         ) : (mediaAssetsQuery.data?.length ?? 0) === 0 ? (
-          <p className="text-sm text-mist">No uploaded images yet. Upload your first image from either field and it will appear here.</p>
+          <p className="text-sm text-muted">No uploaded images yet. Upload your first image from either field and it will appear here.</p>
         ) : (
           <div className="grid gap-3 sm:grid-cols-2">
             {(mediaAssetsQuery.data ?? []).map((asset) => (
@@ -1063,7 +1063,7 @@ export function CampaignEditorPage() {
               >
                 <img src={asset.url} alt={asset.name} className="h-28 w-full rounded-xl border border-foreground/10 object-cover" />
                 <p className="mt-2 truncate text-sm font-medium text-foreground">{asset.name}</p>
-                <p className="text-xs text-mist/70">{asset.updatedAt ? new Date(asset.updatedAt).toLocaleString() : 'Uploaded image'}</p>
+                <p className="text-xs text-muted">{asset.updatedAt ? new Date(asset.updatedAt).toLocaleString() : 'Uploaded image'}</p>
               </button>
             ))}
           </div>

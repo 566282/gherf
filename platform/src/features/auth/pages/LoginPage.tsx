@@ -3,7 +3,6 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/Button';
 import { AuthShell } from '@/features/auth/components/AuthShell';
 import {
-  getCurrentProfile,
   getCurrentProfileForPostLogin,
   requestPhoneOtp,
   signIn,
@@ -34,6 +33,7 @@ function getPostLoginRoute(role: string | undefined): string {
 
 export function LoginPage(): JSX.Element {
   const navigate = useNavigate();
+
   const [loginMode, setLoginMode] = useState<'password' | 'phone'>('password');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -96,7 +96,7 @@ export function LoginPage(): JSX.Element {
     setSuccessMessage(null);
 
     if (!phone.trim()) {
-      setError('Enter a phone number in E.164 format, for example +14155550123.');
+      setError('Enter your phone number, for example +14155550123.');
       return;
     }
 
@@ -104,9 +104,9 @@ export function LoginPage(): JSX.Element {
     try {
       await requestPhoneOtp(phone.trim());
       setOtpRequested(true);
-      setSuccessMessage('OTP sent. Enter the verification code to continue.');
+      setSuccessMessage('We sent a verification code. Enter it to continue.');
     } catch (otpError) {
-      setError(otpError instanceof Error ? otpError.message : 'Unable to send OTP code.');
+      setError(otpError instanceof Error ? otpError.message : 'Unable to send the verification code.');
     } finally {
       setIsSubmitting(false);
     }
@@ -117,7 +117,7 @@ export function LoginPage(): JSX.Element {
     setSuccessMessage(null);
 
     if (!otpCode.trim()) {
-      setError('Enter the OTP code.');
+      setError('Enter the verification code.');
       return;
     }
 
@@ -128,7 +128,7 @@ export function LoginPage(): JSX.Element {
       setSuccessMessage('Phone verified. Redirecting to your dashboard.');
       navigate(getPostLoginRoute(profile?.role), { replace: true });
     } catch (otpError) {
-      setError(otpError instanceof Error ? otpError.message : 'Unable to verify OTP.');
+      setError(otpError instanceof Error ? otpError.message : 'Unable to verify the code.');
     } finally {
       setIsSubmitting(false);
     }
@@ -149,7 +149,7 @@ export function LoginPage(): JSX.Element {
     <AuthShell
       eyebrow="Authentication"
       title="Sign in"
-      description="Use email, social login, or phone OTP to access Go4Wealth."
+      description="Use email, social login, or a phone code to access Go4Wealth."
     >
         <div role="tablist" aria-label="Login method" onKeyDown={onTabKeyDown} className="grid grid-cols-2 gap-2 rounded-xl border border-border bg-surface-elevated p-1 text-sm">
           <button
@@ -174,7 +174,7 @@ export function LoginPage(): JSX.Element {
             className={`rounded-lg px-3 py-2 transition ${loginMode === 'phone' ? 'bg-accent-soft text-accent' : 'text-muted hover:bg-surface'}`}
             onClick={() => setLoginMode('phone')}
           >
-            Phone OTP
+            Phone code
           </button>
         </div>
 
@@ -222,7 +222,7 @@ export function LoginPage(): JSX.Element {
           <Button type="submit" fullWidth disabled={isSubmitting}>{isSubmitting ? 'Signing in...' : 'Sign in'}</Button>
         </form> : <div role="tabpanel" id="login-panel-phone" aria-labelledby="login-tab-phone" className="mt-6 space-y-4">
           <label className="grid gap-2" htmlFor="login-phone">
-            <span className="text-sm text-muted">Phone (E.164)</span>
+            <span className="text-sm text-muted">Phone number</span>
             <input
               id="login-phone"
               className="input-base"
@@ -233,7 +233,7 @@ export function LoginPage(): JSX.Element {
           </label>
           {otpRequested ? (
             <label className="grid gap-2" htmlFor="login-otp-code">
-              <span className="text-sm text-muted">OTP code</span>
+              <span className="text-sm text-muted">Verification code</span>
               <input
                 id="login-otp-code"
                 className="input-base"
@@ -251,10 +251,10 @@ export function LoginPage(): JSX.Element {
           {successMessage ? <p className="form-success" role="status">{successMessage}</p> : null}
           <div className="grid gap-3 md:grid-cols-2">
             <Button type="button" fullWidth disabled={isSubmitting} onClick={() => void onRequestOtp()}>
-              {isSubmitting ? 'Sending...' : 'Send OTP'}
+              {isSubmitting ? 'Sending...' : 'Send code'}
             </Button>
             <Button type="button" fullWidth disabled={isSubmitting || !otpRequested} onClick={() => void onVerifyOtp()}>
-              {isSubmitting ? 'Verifying...' : 'Verify OTP'}
+              {isSubmitting ? 'Verifying...' : 'Verify code'}
             </Button>
           </div>
         </div>}

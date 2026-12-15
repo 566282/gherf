@@ -670,7 +670,7 @@ export async function listMfaFactors(): Promise<MfaFactor[]> {
 export async function enrollTotpFactor(friendlyName?: string): Promise<{ factorId: string; qrCode: string }> {
   const { data, error } = await supabase.auth.mfa.enroll({
     factorType: 'totp',
-    friendlyName: friendlyName ?? 'InvestPro Authenticator',
+    friendlyName: friendlyName ?? 'Go4Wealth Authenticator',
   });
 
   if (error) {

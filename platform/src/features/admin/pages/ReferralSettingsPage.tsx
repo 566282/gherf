@@ -188,7 +188,7 @@ export function ReferralSettingsPage(): JSX.Element {
       setFraudFlags(nextFraudFlags);
       setLeaderboard(nextLeaderboard);
       setSelectedSlug(nextProgram.slug);
-      setSaveMessage('Referral backend saved and reloaded from Supabase.');
+      setSaveMessage('Referral backend saved and reloaded.');
     } catch (error) {
       setSaveMessage(error instanceof Error ? error.message : 'Unable to save the referral program.');
     } finally {
@@ -203,7 +203,7 @@ export function ReferralSettingsPage(): JSX.Element {
           <div className="max-w-3xl space-y-3">
             <p className="text-sm uppercase tracking-[0.35em] text-accent/70">Growth loops</p>
             <h1 className="text-4xl font-semibold tracking-tight text-foreground md:text-5xl">Referral settings</h1>
-            <p className="text-base text-muted">Manage referral links, referral codes, multi-level commissions, campaign-specific referrals, milestones, leaderboards, bonuses, and fraud controls from live Supabase tables.</p>
+            <p className="text-base text-muted">Manage referral links, referral codes, multi-level commissions, campaign-specific referrals, milestones, leaderboards, bonuses, and fraud controls from live referral data.</p>
           </div>
           <div className="rounded-2xl border border-border bg-surface-elevated px-4 py-3 text-sm text-muted">
             <p>Backend status</p>

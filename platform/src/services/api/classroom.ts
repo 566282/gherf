@@ -1352,7 +1352,7 @@ export async function verifyCertificate(verificationId: string): Promise<Learnin
 export async function askLearningTutor(input: LearningTutorInput): Promise<{ id: string; response: string }> {
   await requireClassroomRollout('tutor');
 
-  const { data: history, error: historyError } = await supabase
+  const { count: historyCount, error: historyError } = await supabase
     .from('learning_tutor_messages')
     .select('id', { count: 'exact', head: true })
     .eq('user_id', input.userId)
@@ -1360,7 +1360,7 @@ export async function askLearningTutor(input: LearningTutorInput): Promise<{ id:
 
   if (historyError) throw historyError;
 
-  const dailyCount = history.count ?? 0;
+  const dailyCount = historyCount ?? 0;
   const response = `Tutor summary: ${input.prompt.trim().slice(0, 180)}${input.prompt.trim().length > 180 ? '...' : ''}`;
 
   const { data, error } = await supabase
@@ -1751,6 +1751,27 @@ export async function submitLearningExamAttempt(input: {
     passed: Boolean(data.passed),
     score: Number(data.score ?? 0),
   };
+}
+
+export async function listLearningExamAttempts(userId: string, limit = 20): Promise<Array<{ id: string; examId: string; score: number; passed: boolean; submittedAt: string }>> {
+  await requireClassroomRollout('learner');
+
+  const { data, error } = await supabase
+    .from('learning_exam_attempts')
+    .select('id,exam_id,score,passed,submitted_at')
+    .eq('user_id', userId)
+    .order('submitted_at', { ascending: false })
+    .limit(limit);
+
+  if (error) throw error;
+
+  return ((data ?? []) as LearningExamAttemptRow[]).map((row) => ({
+    id: String(row.id),
+    examId: String(row.exam_id),
+    score: Number(row.score ?? 0),
+    passed: Boolean(row.passed),
+    submittedAt: String(row.submitted_at),
+  }));
 }
 
 export async function listClassroomAnalyticsDaily(limit = 30): Promise<Array<{ periodDate: string; dimensions: Record<string, unknown>; measures: Record<string, unknown> }>> {
