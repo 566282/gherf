@@ -109,15 +109,15 @@ export function NotificationHistoryPage(): JSX.Element {
           </div>
           <div className="grid grid-cols-3 gap-3 text-center text-sm text-muted">
             <div className="rounded-2xl border border-foreground/10 bg-foreground/[0.04] p-4">
-              <p className="text-xs uppercase tracking-[0.2em] text-success/70">Total</p>
+              <p className="text-xs uppercase tracking-[0.2em] text-success">Total</p>
               <p className="mt-2 text-2xl font-semibold text-foreground">{stats.total}</p>
             </div>
             <div className="rounded-2xl border border-foreground/10 bg-foreground/[0.04] p-4">
-              <p className="text-xs uppercase tracking-[0.2em] text-success/70">Unread</p>
+              <p className="text-xs uppercase tracking-[0.2em] text-success">Unread</p>
               <p className="mt-2 text-2xl font-semibold text-foreground">{stats.unread}</p>
             </div>
             <div className="rounded-2xl border border-foreground/10 bg-foreground/[0.04] p-4">
-              <p className="text-xs uppercase tracking-[0.2em] text-success/70">Read</p>
+              <p className="text-xs uppercase tracking-[0.2em] text-success">Read</p>
               <p className="mt-2 text-2xl font-semibold text-foreground">{stats.read}</p>
             </div>
           </div>
@@ -186,7 +186,7 @@ export function NotificationHistoryPage(): JSX.Element {
                   <p className="text-lg font-semibold text-foreground">{item.title}</p>
                   <p className="mt-1 text-sm text-muted">{item.message}</p>
                 </div>
-                <div className="flex flex-col items-end gap-2 text-right text-xs uppercase tracking-[0.18em] text-success/70">
+                <div className="flex flex-col items-end gap-2 text-right text-xs uppercase tracking-[0.18em] text-success">
                   <p>{item.isRead ? 'Read' : 'Unread'}</p>
                   <p className="normal-case tracking-normal text-muted">{formatTime(item.createdAt)}</p>
                   {!item.isRead ? (

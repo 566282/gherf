@@ -54,7 +54,7 @@ export function AuditLogsPage(): JSX.Element {
       <Card className="relative overflow-hidden border border-border bg-[radial-gradient(circle_at_top_left,hsl(var(--chart-2)/0.16),transparent_35%),linear-gradient(135deg,hsl(var(--color-surface))_0%,hsl(var(--color-surface-elevated))_100%)]">
         <div className="absolute inset-0 bg-[linear-gradient(120deg,transparent,hsl(var(--color-foreground)/0.03),transparent)]" />
         <div className="relative space-y-3">
-          <p className="text-sm uppercase tracking-[0.3em] text-accent/70">Project-wide audit trail</p>
+          <p className="text-sm uppercase tracking-[0.3em] text-accent">Project-wide audit trail</p>
           <h1 className="text-4xl font-semibold tracking-tight text-foreground md:text-5xl">Audit logs</h1>
           <p className="text-base text-muted">Live admin actions sourced from the audit table.</p>
           <p className="text-sm text-muted">{statusMessage}</p>
@@ -70,7 +70,7 @@ export function AuditLogsPage(): JSX.Element {
 
       <Card className="space-y-4 border border-border bg-surface-elevated">
         <div>
-          <p className="text-sm uppercase tracking-[0.24em] text-accent/70">Live entries</p>
+          <p className="text-sm uppercase tracking-[0.24em] text-accent">Live entries</p>
           <h2 className="text-2xl font-semibold text-foreground">Admin activity ledger</h2>
           <p className="text-sm text-muted">Recent project-wide admin actions and reasons.</p>
         </div>

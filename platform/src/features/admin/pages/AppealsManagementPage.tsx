@@ -66,7 +66,7 @@ export function AppealsManagementPage(): JSX.Element {
   return (
     <div className="space-y-6">
       <Card className="border border-border bg-surface-elevated">
-        <p className="text-sm uppercase tracking-[0.24em] text-accent/70">Phase 6</p>
+        <p className="text-sm uppercase tracking-[0.24em] text-accent">Phase 6</p>
         <h1 className="mt-2 text-3xl font-semibold text-foreground">Appeals management</h1>
         <p className="mt-2 text-sm text-muted">Review appeal lifecycle, fee settlement, and final adjudication decisions.</p>
       </Card>

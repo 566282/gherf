@@ -59,7 +59,7 @@ export function SocialPlatformsConfigPage(): JSX.Element {
   return (
     <div className="space-y-6">
       <Card className="border border-border bg-surface-elevated">
-        <p className="text-sm uppercase tracking-[0.24em] text-accent/70">Phase 7</p>
+        <p className="text-sm uppercase tracking-[0.24em] text-accent">Phase 7</p>
         <h1 className="mt-2 text-3xl font-semibold text-foreground">Social platform schema config</h1>
         <p className="mt-2 text-sm text-muted">Admin-controlled dynamic schema for user social profile onboarding.</p>
       </Card>

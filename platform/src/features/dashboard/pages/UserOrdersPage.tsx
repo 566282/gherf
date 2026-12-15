@@ -449,7 +449,7 @@ export function UserOrdersPage(): JSX.Element {
   return (
     <div className="space-y-6">
       <Card className="border border-border bg-surface-elevated">
-        <p className="text-sm uppercase tracking-[0.24em] text-accent/70">Orders and payments</p>
+        <p className="text-sm uppercase tracking-[0.24em] text-accent">Orders and payments</p>
         <h1 className="mt-2 text-4xl font-semibold text-foreground">Fiat purchase routing and P2P actions</h1>
         <p className="mt-2 max-w-3xl text-muted">
           Start wallet funding, settle membership fee invoices, unlock premium features, launch promotional purchases, and manage your customer-side P2P order actions in one place.
@@ -460,7 +460,7 @@ export function UserOrdersPage(): JSX.Element {
       <div className="grid gap-4 xl:grid-cols-2">
         <Card className="space-y-4 border border-border bg-surface-elevated">
           <div>
-            <p className="text-sm uppercase tracking-[0.2em] text-accent/70">Wallet funding</p>
+            <p className="text-sm uppercase tracking-[0.2em] text-accent">Wallet funding</p>
             <h2 className="mt-2 text-2xl font-semibold text-foreground">Top up wallet with fiat</h2>
           </div>
           <div className="grid gap-4 md:grid-cols-2">
@@ -499,7 +499,7 @@ export function UserOrdersPage(): JSX.Element {
 
         <Card className="space-y-4 border border-border bg-surface-elevated">
           <div>
-            <p className="text-sm uppercase tracking-[0.2em] text-accent/70">Membership fee settlement</p>
+            <p className="text-sm uppercase tracking-[0.2em] text-accent">Membership fee settlement</p>
             <h2 className="mt-2 text-2xl font-semibold text-foreground">Outstanding invoices</h2>
           </div>
           <div className="space-y-3">
@@ -544,7 +544,7 @@ export function UserOrdersPage(): JSX.Element {
       <div className="grid gap-4 xl:grid-cols-2">
         <Card className="space-y-4 border border-border bg-surface-elevated">
           <div>
-            <p className="text-sm uppercase tracking-[0.2em] text-accent/70">Premium features</p>
+            <p className="text-sm uppercase tracking-[0.2em] text-accent">Premium features</p>
             <h2 className="mt-2 text-2xl font-semibold text-foreground">Feature unlock purchases</h2>
           </div>
           <div className="space-y-3">
@@ -603,7 +603,7 @@ export function UserOrdersPage(): JSX.Element {
 
         <Card className="space-y-4 border border-border bg-surface-elevated">
           <div>
-            <p className="text-sm uppercase tracking-[0.2em] text-accent/70">Promotional purchases</p>
+            <p className="text-sm uppercase tracking-[0.2em] text-accent">Promotional purchases</p>
             <h2 className="mt-2 text-2xl font-semibold text-foreground">Promo inventory and boosts</h2>
           </div>
           <div className="space-y-3">
@@ -648,7 +648,7 @@ export function UserOrdersPage(): JSX.Element {
         <Card className="border border-border bg-surface-elevated">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <p className="text-sm uppercase tracking-[0.2em] text-accent/70">Customer P2P actions</p>
+              <p className="text-sm uppercase tracking-[0.2em] text-accent">Customer P2P actions</p>
               <h2 className="mt-2 text-2xl font-semibold text-foreground">Your P2P orders</h2>
             </div>
             <Button variant="ghost" onClick={() => void refresh()} disabled={isSubmitting}>Reload orders</Button>
@@ -712,7 +712,7 @@ export function UserOrdersPage(): JSX.Element {
         </Card>
 
         <Card className="border border-border bg-surface-elevated">
-          <p className="text-sm uppercase tracking-[0.2em] text-accent/70">Intent log</p>
+          <p className="text-sm uppercase tracking-[0.2em] text-accent">Intent log</p>
           <h2 className="mt-2 text-2xl font-semibold text-foreground">Recent fiat intents</h2>
           <div className="mt-4 space-y-3 text-sm text-muted">
             {intents.map((intent) => (

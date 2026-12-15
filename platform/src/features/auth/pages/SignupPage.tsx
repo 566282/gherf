@@ -147,7 +147,7 @@ export function SignupPage(): JSX.Element {
         {successMessage && registeredEmail && registeredRole ? (
           <div className="mt-6 space-y-5" aria-live="polite">
             <div className="rounded-2xl border border-success/30 bg-success/10 p-4">
-              <p className="text-sm uppercase tracking-[0.2em] text-success/80">Registration complete</p>
+              <p className="text-sm uppercase tracking-[0.2em] text-success">Registration complete</p>
               <p className="mt-2 text-base font-medium text-foreground">{successMessage}</p>
               <p className="mt-2 text-sm text-muted">
                 Signed up as <span className="font-semibold text-foreground">{registeredRole === 'advertiser' ? 'Advertiser' : 'User'}</span> with <span className="font-semibold text-foreground">{registeredEmail}</span>.

@@ -98,7 +98,7 @@ export function ReportsPage(): JSX.Element {
       <Card className="relative overflow-hidden border border-border bg-[radial-gradient(circle_at_top_left,hsl(var(--chart-1)/0.16),transparent_35%),linear-gradient(135deg,hsl(var(--color-surface))_0%,hsl(var(--color-surface-elevated))_100%)]">
         <div className="absolute inset-0 bg-[linear-gradient(120deg,transparent,hsl(var(--color-foreground)/0.03),transparent)]" />
         <div className="relative space-y-3">
-          <p className="text-sm uppercase tracking-[0.3em] text-accent/70">Project-wide reporting</p>
+          <p className="text-sm uppercase tracking-[0.3em] text-accent">Project-wide reporting</p>
           <h1 className="text-4xl font-semibold tracking-tight text-foreground md:text-5xl">Reports control plane</h1>
           <p className="text-base text-muted">Live reporting telemetry and project-wide scope settings, sourced directly from platform APIs.</p>
           <p className="text-sm text-muted">{syncMessage}</p>
@@ -118,7 +118,7 @@ export function ReportsPage(): JSX.Element {
       <div className="grid gap-6 xl:grid-cols-2">
         <Card className="space-y-4 border border-border bg-surface-elevated">
           <div>
-            <p className="text-sm uppercase tracking-[0.24em] text-accent/70">Risk and payout policy snapshots</p>
+            <p className="text-sm uppercase tracking-[0.24em] text-accent">Risk and payout policy snapshots</p>
             <h2 className="mt-2 text-2xl font-semibold text-foreground">Live settings state</h2>
           </div>
           <div className="grid gap-3 md:grid-cols-2">
@@ -139,7 +139,7 @@ export function ReportsPage(): JSX.Element {
 
         <Card className="space-y-4 border border-border bg-surface-elevated">
           <div>
-            <p className="text-sm uppercase tracking-[0.24em] text-accent/70">Operational audit feed</p>
+            <p className="text-sm uppercase tracking-[0.24em] text-accent">Operational audit feed</p>
             <h2 className="mt-2 text-2xl font-semibold text-foreground">Recent reporting-impact activity</h2>
           </div>
           <div className="space-y-2">

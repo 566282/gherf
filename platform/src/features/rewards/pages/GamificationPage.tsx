@@ -414,7 +414,7 @@ export function GamificationPage() {
     <div className="page-transition space-y-6">
       <Card className="space-y-4 border border-foreground/10 bg-foreground/5">
         <div>
-          <p className="text-sm uppercase tracking-[0.24em] text-success/70">Promotional wheel</p>
+          <p className="text-sm uppercase tracking-[0.24em] text-success">Promotional wheel</p>
           <h2 className="mt-2 text-2xl font-semibold text-foreground">Server-verified onboarding spin</h2>
           <p className="text-sm text-muted">Outcomes are generated server-side and can be reserved into the Reward Vault unlock flow.</p>
         </div>
@@ -447,7 +447,7 @@ export function GamificationPage() {
         {showConfetti ? <ConfettiBurst /> : null}
         <div className="relative flex flex-col gap-6 xl:flex-row xl:items-end xl:justify-between">
           <div className="max-w-3xl space-y-4">
-            <p className="text-sm uppercase tracking-[0.35em] text-accent/80">Gamification hub</p>
+            <p className="text-sm uppercase tracking-[0.35em] text-accent">Gamification hub</p>
             <h1 className="text-4xl font-bold text-foreground md:text-5xl">Daily login, streaks, XP, and rewards</h1>
             <p className="text-base text-muted">
               {config.seasonName} is tuned around {config.seasonTheme.toLowerCase()}. Claim bonuses, climb levels, unlock achievements,
@@ -492,7 +492,7 @@ export function GamificationPage() {
 
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         <Card className="interactive-card">
-          <p className="text-sm uppercase tracking-[0.2em] text-success/70">XP progress</p>
+          <p className="text-sm uppercase tracking-[0.2em] text-success">XP progress</p>
           <p className="mt-3 text-3xl font-bold text-foreground">{state.xp} XP</p>
           <div className="mt-4 flex items-center gap-4">
             <div className="flex h-16 w-16 items-center justify-center rounded-full" style={{ background: `conic-gradient(hsl(var(--color-ember)) ${xpProgress}%, rgba(255,255,255,0.12) ${xpProgress}% 100%)` }}>
@@ -509,17 +509,17 @@ export function GamificationPage() {
           </div>
         </Card>
         <Card className="interactive-card">
-          <p className="text-sm uppercase tracking-[0.2em] text-success/70">Achievements</p>
+          <p className="text-sm uppercase tracking-[0.2em] text-success">Achievements</p>
           <p className="mt-3 text-3xl font-bold text-foreground">{unlockedAchievements}/{state.achievements.length}</p>
           <p className="mt-2 text-sm text-muted">Milestones unlocked this season.</p>
         </Card>
         <Card className="interactive-card">
-          <p className="text-sm uppercase tracking-[0.2em] text-success/70">Leaderboard rank</p>
+          <p className="text-sm uppercase tracking-[0.2em] text-success">Leaderboard rank</p>
           <p className="mt-3 text-3xl font-bold text-foreground">#{userRank}</p>
           <p className="mt-2 text-sm text-muted">Compared against active seasonal players.</p>
         </Card>
         <Card className="interactive-card">
-          <p className="text-sm uppercase tracking-[0.2em] text-success/70">Live modules</p>
+          <p className="text-sm uppercase tracking-[0.2em] text-success">Live modules</p>
           <p className="mt-3 text-3xl font-bold text-foreground"><AnimatedCounter value={enabledModules} /></p>
           <p className="mt-2 text-sm text-muted">Admin-enabled systems currently active.</p>
           <p className="mt-2 text-xs uppercase tracking-[0.2em] text-muted/50">Coverage {moduleCoverage}% | {daysRemaining} days left</p>
@@ -530,7 +530,7 @@ export function GamificationPage() {
         <Card className="interactive-card">
           <div className="flex items-center justify-between gap-3">
             <div>
-              <p className="text-sm uppercase tracking-[0.24em] text-success/70">Engagement loop</p>
+              <p className="text-sm uppercase tracking-[0.24em] text-success">Engagement loop</p>
               <h2 className="mt-2 text-2xl font-semibold text-foreground">Daily login, streaks, and missions</h2>
             </div>
             <div className="rounded-xl border border-foreground/10 bg-foreground/5 px-4 py-2 text-sm text-muted shadow-soft">
@@ -553,7 +553,7 @@ export function GamificationPage() {
               <p className="text-sm text-muted">Daily task plan</p>
               <p className="mt-2 text-xl font-semibold text-foreground">{effectiveDailyTaskPlan.title}</p>
               <p className="mt-1 text-sm text-muted">{effectiveDailyTaskPlan.description}</p>
-              <p className="mt-1 text-xs uppercase tracking-[0.2em] text-success/70">Tailored for {profile?.levelLabel ?? 'Starter'} members</p>
+              <p className="mt-1 text-xs uppercase tracking-[0.2em] text-success">Tailored for {profile?.levelLabel ?? 'Starter'} members</p>
               <div className="mt-3 flex flex-wrap gap-2 text-xs text-muted">
                 <span className="rounded-full border border-foreground/10 bg-foreground/5 px-3 py-1">Mode: {effectiveDailyTaskPlan.mode}</span>
                 <span className="rounded-full border border-foreground/10 bg-foreground/5 px-3 py-1">Reward: {effectiveDailyTaskPlan.rewardLabel}</span>
@@ -630,7 +630,7 @@ export function GamificationPage() {
 
         <div className="space-y-6">
           <Card className="interactive-card">
-            <p className="text-sm uppercase tracking-[0.24em] text-success/70">Lucky wheel and mystery rewards</p>
+            <p className="text-sm uppercase tracking-[0.24em] text-success">Lucky wheel and mystery rewards</p>
             <h2 className="mt-2 text-2xl font-semibold text-foreground">Chance-based bonuses</h2>
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
               <div className="rounded-2xl border border-foreground/10 bg-foreground/[0.04] p-4 shadow-soft">
@@ -666,7 +666,7 @@ export function GamificationPage() {
           </Card>
 
           <Card className="interactive-card">
-            <p className="text-sm uppercase tracking-[0.24em] text-success/70">Seasonal event</p>
+            <p className="text-sm uppercase tracking-[0.24em] text-success">Seasonal event</p>
             <h2 className="mt-2 text-2xl font-semibold text-foreground">{config.seasonName}</h2>
             <p className="mt-2 text-sm text-muted">Theme: {config.seasonTheme}</p>
             <p className="mt-1 text-sm text-muted">Ends on: {config.seasonEndsOn}</p>
@@ -684,7 +684,7 @@ export function GamificationPage() {
           </Card>
 
           <Card className="interactive-card">
-            <p className="text-sm uppercase tracking-[0.24em] text-success/70">Leaderboard</p>
+            <p className="text-sm uppercase tracking-[0.24em] text-success">Leaderboard</p>
             <h2 className="mt-2 text-2xl font-semibold text-foreground">Top players this season</h2>
             <div className="mt-4 space-y-3">
               {highlightedLeaderboard.map((entry) => (
@@ -700,7 +700,7 @@ export function GamificationPage() {
           </Card>
 
           <Card>
-            <p className="text-sm uppercase tracking-[0.24em] text-success/70">Modules controlled by admin</p>
+            <p className="text-sm uppercase tracking-[0.24em] text-success">Modules controlled by admin</p>
             <div className="mt-4 space-y-3">
               {gamificationModules.map((module) => {
                 const moduleConfig = config.modules[module.id];

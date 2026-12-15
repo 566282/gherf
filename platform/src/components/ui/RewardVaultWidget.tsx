@@ -94,7 +94,7 @@ export function RewardVaultWidget({ userId }: RewardVaultWidgetProps): JSX.Eleme
     <section className="rounded-2xl border border-foreground/10 bg-foreground/5 p-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="text-xs uppercase tracking-[0.2em] text-success/70">Reward vault</p>
+          <p className="text-xs uppercase tracking-[0.2em] text-success">Reward vault</p>
           <h3 className="mt-1 text-lg font-semibold text-foreground">Pending promotional rewards</h3>
           <p className="text-sm text-muted">{loading ? 'Loading...' : `${pendingCount} pending · $${totalPending.toFixed(2)} reserved`}</p>
         </div>
@@ -163,7 +163,7 @@ export function RewardVaultWidget({ userId }: RewardVaultWidgetProps): JSX.Eleme
             </div>
 
             <div className="mt-6">
-              <h5 className="text-sm uppercase tracking-[0.2em] text-success/70">Event timeline</h5>
+              <h5 className="text-sm uppercase tracking-[0.2em] text-success">Event timeline</h5>
               <div className="mt-2 space-y-2">
                 {history.length ? history.map((event) => (
                   <div key={event.id} className="rounded-lg border border-foreground/10 bg-foreground/5 px-3 py-2">

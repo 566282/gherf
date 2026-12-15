@@ -203,7 +203,7 @@ export function WithdrawalApprovalPage(): JSX.Element {
   return (
     <div className="space-y-6">
       <Card className="border border-border bg-surface-elevated p-6">
-        <p className="text-sm uppercase tracking-[0.24em] text-accent/70">Withdrawal operations</p>
+        <p className="text-sm uppercase tracking-[0.24em] text-accent">Withdrawal operations</p>
         <h1 className="mt-2 text-3xl font-semibold text-foreground">Live admin withdrawal operations dashboard</h1>
         <p className="mt-2 text-sm text-muted">
           Process withdrawal requests with state-aware actions, risk context, and merchant assignment controls.

@@ -201,7 +201,7 @@ export function ReferralSettingsPage(): JSX.Element {
       <Card className="border border-border bg-[radial-gradient(circle_at_top_left,hsl(var(--chart-1)/0.14),transparent_32%),linear-gradient(135deg,hsl(var(--color-surface))_0%,hsl(var(--color-surface-elevated))_100%)]">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-3xl space-y-3">
-            <p className="text-sm uppercase tracking-[0.35em] text-accent/70">Growth loops</p>
+            <p className="text-sm uppercase tracking-[0.35em] text-accent">Growth loops</p>
             <h1 className="text-4xl font-semibold tracking-tight text-foreground md:text-5xl">Referral settings</h1>
             <p className="text-base text-muted">Manage referral links, referral codes, multi-level commissions, campaign-specific referrals, milestones, leaderboards, bonuses, and fraud controls from live referral data.</p>
           </div>
@@ -225,7 +225,7 @@ export function ReferralSettingsPage(): JSX.Element {
       <Card className="space-y-4 border border-border bg-surface-elevated">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <p className="text-sm uppercase tracking-[0.24em] text-accent/70">Program editor</p>
+            <p className="text-sm uppercase tracking-[0.24em] text-accent">Program editor</p>
             <h2 className="mt-2 text-3xl font-semibold text-foreground">Referral program configuration</h2>
             <p className="mt-2 max-w-3xl text-muted">The selected program persists to the new referral backend table and drives commissions, milestones, and fraud configuration.</p>
           </div>
@@ -331,7 +331,7 @@ export function ReferralSettingsPage(): JSX.Element {
       <div className="grid gap-4 xl:grid-cols-2">
         <Card className="space-y-4 border border-border bg-surface-elevated">
           <div>
-            <p className="text-sm uppercase tracking-[0.24em] text-accent/70">Attributions</p>
+            <p className="text-sm uppercase tracking-[0.24em] text-accent">Attributions</p>
             <h2 className="mt-2 text-2xl font-semibold text-foreground">Recent referral signups</h2>
           </div>
           <div className="overflow-x-auto">
@@ -369,7 +369,7 @@ export function ReferralSettingsPage(): JSX.Element {
 
         <Card className="space-y-4 border border-border bg-surface-elevated">
           <div>
-            <p className="text-sm uppercase tracking-[0.24em] text-accent/70">Fraud and leaderboard</p>
+            <p className="text-sm uppercase tracking-[0.24em] text-accent">Fraud and leaderboard</p>
             <h2 className="mt-2 text-2xl font-semibold text-foreground">Risk flags and rankings</h2>
           </div>
 

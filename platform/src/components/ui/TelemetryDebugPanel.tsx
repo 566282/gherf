@@ -49,7 +49,7 @@ export function TelemetryDebugPanel(): JSX.Element | null {
     <aside className="fixed bottom-4 right-4 z-50 w-[22rem] max-w-[calc(100vw-2rem)] rounded-2xl border border-foreground/15 bg-background/95 p-3 text-xs text-muted shadow-2xl backdrop-blur">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <p className="text-[11px] uppercase tracking-[0.22em] text-success/80">Telemetry</p>
+          <p className="text-[11px] uppercase tracking-[0.22em] text-success">Telemetry</p>
           <p className="mt-1 text-muted">{summary}</p>
         </div>
         <button
@@ -65,7 +65,7 @@ export function TelemetryDebugPanel(): JSX.Element | null {
 
       <div id="telemetry-debug-panel" className={`mt-3 space-y-2 ${expanded ? '' : 'hidden'}`}>
         <div className="flex items-center justify-between">
-          <p className="text-[11px] uppercase tracking-[0.2em] text-success/70">Recent events</p>
+          <p className="text-[11px] uppercase tracking-[0.2em] text-success">Recent events</p>
           <button
             type="button"
             onClick={() => setRecords([])}

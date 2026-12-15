@@ -298,7 +298,7 @@ export function ReferralOpsPage(): JSX.Element {
       <Card className="border border-border bg-[radial-gradient(circle_at_top_left,hsl(var(--chart-1)/0.14),transparent_32%),linear-gradient(135deg,hsl(var(--color-surface))_0%,hsl(var(--color-surface-elevated))_100%)]">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-3xl space-y-3">
-            <p className="text-sm uppercase tracking-[0.35em] text-accent/70">Referral operations</p>
+            <p className="text-sm uppercase tracking-[0.35em] text-accent">Referral operations</p>
             <h1 className="text-4xl font-semibold tracking-tight text-foreground md:text-5xl">Commission and risk review</h1>
             <p className="text-base text-muted">Review pending commissions, hold payouts, resolve fraud flags, and inspect leaderboard snapshots from the new referral backend.</p>
           </div>
@@ -330,7 +330,7 @@ export function ReferralOpsPage(): JSX.Element {
 
       <Card className="space-y-4 border border-border bg-surface-elevated">
         <div>
-          <p className="text-sm uppercase tracking-[0.24em] text-accent/70">Commission workflow</p>
+          <p className="text-sm uppercase tracking-[0.24em] text-accent">Commission workflow</p>
           <h2 className="mt-2 text-3xl font-semibold text-foreground">Review and approve payouts</h2>
           <p className="mt-2 max-w-3xl text-muted">Use hold, release, and paid actions to move referral commissions through an explicit review workflow.</p>
         </div>
@@ -433,7 +433,7 @@ export function ReferralOpsPage(): JSX.Element {
 
       <Card className="space-y-4 border border-border bg-surface-elevated">
         <div>
-          <p className="text-sm uppercase tracking-[0.24em] text-accent/70">Backfill validation</p>
+          <p className="text-sm uppercase tracking-[0.24em] text-accent">Backfill validation</p>
           <h2 className="mt-2 text-2xl font-semibold text-foreground">Migration sanity checks</h2>
           <p className="mt-2 max-w-3xl text-muted">Verify that the seeded referral program, backfilled attributions, fraud flags, and leaderboard snapshots are present.</p>
         </div>
@@ -452,7 +452,7 @@ export function ReferralOpsPage(): JSX.Element {
       <div className="grid gap-6 xl:grid-cols-2">
         <Card className="space-y-4 border border-border bg-surface-elevated">
           <div>
-            <p className="text-sm uppercase tracking-[0.24em] text-accent/70">Fraud workflow</p>
+            <p className="text-sm uppercase tracking-[0.24em] text-accent">Fraud workflow</p>
             <h2 className="mt-2 text-2xl font-semibold text-foreground">Open review flags</h2>
           </div>
 
@@ -499,7 +499,7 @@ export function ReferralOpsPage(): JSX.Element {
 
         <Card className="space-y-4 border border-border bg-surface-elevated">
           <div>
-            <p className="text-sm uppercase tracking-[0.24em] text-accent/70">Leaderboard</p>
+            <p className="text-sm uppercase tracking-[0.24em] text-accent">Leaderboard</p>
             <h2 className="mt-2 text-2xl font-semibold text-foreground">Recent ranking snapshots</h2>
           </div>
 

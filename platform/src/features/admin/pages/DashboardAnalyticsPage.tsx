@@ -76,7 +76,7 @@ export function DashboardAnalyticsPage(): JSX.Element {
         <div className="absolute inset-0 bg-[linear-gradient(120deg,transparent,hsl(var(--color-foreground)/0.03),transparent)]" />
         <div className="relative flex flex-col gap-5 xl:flex-row xl:items-end xl:justify-between">
           <div className="max-w-3xl space-y-3">
-            <p className="text-sm uppercase tracking-[0.35em] text-accent/70">Executive reporting</p>
+            <p className="text-sm uppercase tracking-[0.35em] text-accent">Executive reporting</p>
             <h1 className="text-4xl font-semibold tracking-tight text-foreground md:text-5xl">Dashboard analytics</h1>
             <p className="text-base text-muted">Live metrics from analytics data.</p>
           </div>
@@ -105,7 +105,7 @@ export function DashboardAnalyticsPage(): JSX.Element {
       <Card className="space-y-4 border border-border bg-surface-elevated">
         <div className="flex flex-col gap-2 xl:flex-row xl:items-end xl:justify-between">
           <div>
-            <p className="text-sm uppercase tracking-[0.24em] text-accent/70">Campaign performance</p>
+            <p className="text-sm uppercase tracking-[0.24em] text-accent">Campaign performance</p>
             <h2 className="mt-2 text-2xl font-semibold text-foreground">Live campaign rollups</h2>
           </div>
           <p className="text-sm text-muted">Values are drawn from the analytics feed rather than seeded admin content.</p>

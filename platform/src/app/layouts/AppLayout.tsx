@@ -256,7 +256,7 @@ export function AppLayout({ children }: PropsWithChildren): JSX.Element {
                   Notifications
                   {unreadNotifications > 0 ? <span className="ml-2 rounded-full bg-accent px-2 py-0.5 text-xs font-semibold text-accent-foreground">{unreadNotifications}</span> : null}
                 </summary>
-                <div className="absolute right-0 mt-2 w-80 rounded-3xl border border-border bg-surface p-4 shadow-2xl shadow-black/25">
+                <div className="fixed inset-x-4 top-16 z-50 rounded-3xl border border-border bg-surface p-4 shadow-2xl shadow-black/25 sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-80">
                   <p className="text-sm text-foreground">{unreadNotifications > 0 ? `${unreadNotifications} unread updates` : 'No unread notifications'}</p>
                   <Link to={notificationsPath} className="mt-4 block rounded-2xl border border-border px-3 py-2 text-sm text-foreground transition hover:border-accent/40 hover:text-accent">
                     View all notifications
@@ -273,7 +273,7 @@ export function AppLayout({ children }: PropsWithChildren): JSX.Element {
                     </span>
                   </span>
                 </summary>
-                <div className="absolute right-0 mt-2 w-72 rounded-3xl border border-border bg-surface p-4 shadow-2xl shadow-black/25">
+                <div className="fixed inset-x-4 top-16 z-50 rounded-3xl border border-border bg-surface p-4 shadow-2xl shadow-black/25 sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-72">
                   <p className="text-xs uppercase tracking-[0.28em] text-muted">Profile</p>
                   <p className="mt-2 text-sm font-medium text-foreground">{profileName}</p>
                   <p className="text-sm text-muted">{roleLabel}</p>

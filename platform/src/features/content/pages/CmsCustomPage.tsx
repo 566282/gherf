@@ -64,7 +64,7 @@ export function CmsCustomPage(): JSX.Element {
       <div className="min-h-screen bg-hero text-foreground">
         <div className="mx-auto flex max-w-4xl flex-col gap-6 px-4 py-12 sm:px-6 lg:px-8">
           <Card className="border border-border bg-surface/80 p-8">
-            <p className="text-sm uppercase tracking-[0.3em] text-accent/80">Custom page</p>
+            <p className="text-sm uppercase tracking-[0.3em] text-accent">Custom page</p>
             <LoadingState label="Loading the published CMS content..." />
           </Card>
         </div>
@@ -77,7 +77,7 @@ export function CmsCustomPage(): JSX.Element {
       <div className="min-h-screen bg-hero text-foreground">
         <div className="mx-auto flex max-w-4xl flex-col gap-6 px-4 py-12 sm:px-6 lg:px-8">
           <Card className="border border-border bg-surface/80 p-8">
-            <p className="text-sm uppercase tracking-[0.3em] text-accent/80">Custom page</p>
+            <p className="text-sm uppercase tracking-[0.3em] text-accent">Custom page</p>
             <h1 className="mt-3 text-3xl font-semibold text-foreground">Page not found</h1>
             <p className="mt-3 text-muted">No CMS page is published for the slug “{slug || 'unknown'}”.</p>
             <div className="mt-6 flex flex-wrap gap-3">
@@ -99,7 +99,7 @@ export function CmsCustomPage(): JSX.Element {
       <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8">
         <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border bg-surface/80 px-5 py-4 backdrop-blur-xl">
           <div>
-            <p className="text-xs uppercase tracking-[0.35em] text-accent/80">Custom page</p>
+            <p className="text-xs uppercase tracking-[0.35em] text-accent">Custom page</p>
             <h1 className="mt-1 text-xl font-semibold text-foreground sm:text-2xl">{customPage.title}</h1>
           </div>
 
@@ -117,7 +117,7 @@ export function CmsCustomPage(): JSX.Element {
           <div className="grid gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:items-start">
             <div className="space-y-6">
               <div className="space-y-4">
-                <p className="text-sm uppercase tracking-[0.3em] text-accent/80">{customPage.eyebrow}</p>
+                <p className="text-sm uppercase tracking-[0.3em] text-accent">{customPage.eyebrow}</p>
                 <h2 className="max-w-3xl text-4xl font-semibold leading-tight text-foreground md:text-5xl">{customPage.title}</h2>
                 <p className="max-w-3xl text-lg text-foreground/80">{customPage.summary}</p>
                 <p className="max-w-3xl text-base leading-7 text-muted">{customPage.body}</p>

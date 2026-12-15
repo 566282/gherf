@@ -290,7 +290,7 @@ export function WalletManagementPage(): JSX.Element {
   return (
     <div className="space-y-6">
       <Card className="border border-border bg-surface-elevated p-6">
-        <p className="text-sm uppercase tracking-[0.24em] text-accent/70">Finance operations</p>
+        <p className="text-sm uppercase tracking-[0.24em] text-accent">Finance operations</p>
         <h1 className="mt-2 text-3xl font-semibold text-foreground">Wallet management</h1>
         <p className="mt-2 text-sm text-muted">Withdrawal review and ledger activity.</p>
         <div className="mt-4 grid gap-3 md:grid-cols-4">
@@ -320,7 +320,7 @@ export function WalletManagementPage(): JSX.Element {
       <Card className="border border-border bg-surface-elevated p-6">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <p className="text-sm uppercase tracking-[0.24em] text-accent/70">Policy controls</p>
+            <p className="text-sm uppercase tracking-[0.24em] text-accent">Policy controls</p>
             <h2 className="mt-2 text-2xl font-semibold text-foreground">Membership fee blocking and rollout mode</h2>
           </div>
           <p className="text-sm text-muted">Saved and applied to the withdrawal flow immediately.</p>
@@ -432,7 +432,7 @@ export function WalletManagementPage(): JSX.Element {
       <Card className="border border-border bg-surface-elevated p-6">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <p className="text-sm uppercase tracking-[0.24em] text-accent/70">Review filters</p>
+            <p className="text-sm uppercase tracking-[0.24em] text-accent">Review filters</p>
             <h2 className="mt-2 text-2xl font-semibold text-foreground">Wallet type, status, and currency</h2>
           </div>
           <p className="text-sm text-muted">Use these filters to review the exact subset of balances, transactions, withdrawals, and audit logs you need.</p>
@@ -477,7 +477,7 @@ export function WalletManagementPage(): JSX.Element {
       <Card className="border border-border bg-surface-elevated p-6">
         <div className="flex items-center justify-between gap-3">
           <div>
-            <p className="text-sm uppercase tracking-[0.24em] text-accent/70">Wallet balances</p>
+            <p className="text-sm uppercase tracking-[0.24em] text-accent">Wallet balances</p>
             <h2 className="mt-2 text-2xl font-semibold text-foreground">Wallet accounts</h2>
           </div>
           <p className="text-sm text-muted">Total balance {formatCurrency(summary.totalBalance, currency)}</p>
@@ -497,7 +497,7 @@ export function WalletManagementPage(): JSX.Element {
       <Card className="border border-border bg-surface-elevated p-6">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <p className="text-sm uppercase tracking-[0.24em] text-accent/70">Admin adjustments</p>
+            <p className="text-sm uppercase tracking-[0.24em] text-accent">Admin adjustments</p>
             <h2 className="mt-2 text-2xl font-semibold text-foreground">Apply wallet credits or debits</h2>
           </div>
           <p className="text-sm text-muted">This updates the wallet account and the transaction ledger.</p>

@@ -32,7 +32,7 @@ export function CmsPublicPage({ pageKey }: CmsPublicPageProps): JSX.Element {
       <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8">
         <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border bg-surface/80 px-5 py-4 backdrop-blur-xl">
           <div>
-            <p className="text-xs uppercase tracking-[0.35em] text-accent/80">{config.siteName}</p>
+            <p className="text-xs uppercase tracking-[0.35em] text-accent">{config.siteName}</p>
             <h1 className="mt-1 text-xl font-semibold text-foreground sm:text-2xl">{content.title}</h1>
           </div>
 
@@ -50,7 +50,7 @@ export function CmsPublicPage({ pageKey }: CmsPublicPageProps): JSX.Element {
           <div className="grid gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:items-start">
             <div className="space-y-6">
               <div className="space-y-4">
-                <p className="text-sm uppercase tracking-[0.3em] text-accent/80">{content.eyebrow}</p>
+                <p className="text-sm uppercase tracking-[0.3em] text-accent">{content.eyebrow}</p>
                 <h2 className="max-w-3xl text-4xl font-semibold leading-tight text-foreground md:text-5xl">{content.title}</h2>
                 <p className="max-w-3xl text-lg text-foreground/80">{content.summary}</p>
                 <p className="max-w-3xl text-base leading-7 text-muted">{content.body}</p>

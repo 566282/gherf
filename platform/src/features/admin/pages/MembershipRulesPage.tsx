@@ -58,7 +58,7 @@ export function MembershipRulesPage(): JSX.Element {
   return (
     <div className="space-y-6">
       <Card className="border border-border bg-surface-elevated">
-        <p className="text-sm uppercase tracking-[0.24em] text-accent/70">Rule engine</p>
+        <p className="text-sm uppercase tracking-[0.24em] text-accent">Rule engine</p>
         <h1 className="mt-2 text-3xl font-semibold text-foreground">Membership rules</h1>
         <p className="mt-2 text-sm text-muted">Create, version, and publish reward or withdrawal policy payloads from admin UI.</p>
       </Card>

@@ -273,7 +273,7 @@ export function TaskEnginePage(): JSX.Element {
   return (
     <div className="space-y-6">
       <Card className="space-y-4 border border-border bg-surface-elevated p-6">
-        <p className="text-sm uppercase tracking-[0.24em] text-accent/70">Universal task engine</p>
+        <p className="text-sm uppercase tracking-[0.24em] text-accent">Universal task engine</p>
         <h1 className="text-3xl font-semibold text-foreground">Admin can create any task</h1>
         <p className="max-w-4xl text-sm text-muted">
           The editor is data-driven: define the task type, reward, requirements, verification rules, fraud checks, and expiry,
@@ -342,7 +342,7 @@ export function TaskEnginePage(): JSX.Element {
         <Card className="space-y-6 border border-border bg-surface-elevated p-6">
           <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
             <div>
-              <p className="text-sm uppercase tracking-[0.24em] text-accent/70">Task editor</p>
+              <p className="text-sm uppercase tracking-[0.24em] text-accent">Task editor</p>
               <h2 className="mt-2 text-2xl font-semibold text-foreground">Create or edit a task</h2>
               <p className="mt-2 text-sm text-muted">Select a task to edit it, or start a fresh draft for a new task definition.</p>
             </div>
@@ -538,7 +538,7 @@ export function TaskEnginePage(): JSX.Element {
         <div className="space-y-6">
           <Card className="space-y-4 border border-border bg-surface-elevated p-6">
             <div>
-              <p className="text-sm uppercase tracking-[0.24em] text-accent/70">Template library</p>
+              <p className="text-sm uppercase tracking-[0.24em] text-accent">Template library</p>
               <h2 className="mt-2 text-2xl font-semibold text-foreground">Start from a proven preset</h2>
               <p className="mt-2 text-sm text-muted">Templates keep common task patterns consistent and fast to configure.</p>
             </div>
@@ -563,7 +563,7 @@ export function TaskEnginePage(): JSX.Element {
 
           <Card className="space-y-4 border border-border bg-surface-elevated p-6">
             <div>
-              <p className="text-sm uppercase tracking-[0.24em] text-accent/70">Payload preview</p>
+              <p className="text-sm uppercase tracking-[0.24em] text-accent">Payload preview</p>
               <h2 className="mt-2 text-2xl font-semibold text-foreground">What will be saved</h2>
               <p className="mt-2 text-sm text-muted">This preview reflects the live form and shows the shape the runtime will consume.</p>
             </div>
@@ -608,7 +608,7 @@ export function TaskEnginePage(): JSX.Element {
 
           <Card className="space-y-4 border border-border bg-surface-elevated p-6">
             <div>
-              <p className="text-sm uppercase tracking-[0.24em] text-accent/70">Task families</p>
+              <p className="text-sm uppercase tracking-[0.24em] text-accent">Task families</p>
               <h2 className="mt-2 text-2xl font-semibold text-foreground">Admin-ready examples</h2>
               <p className="mt-2 text-sm text-muted">These are examples, not a closed list. The engine accepts future task types with matching metadata.</p>
             </div>
@@ -623,7 +623,7 @@ export function TaskEnginePage(): JSX.Element {
 
           <Card className="space-y-4 border border-border bg-surface-elevated p-6">
             <div>
-              <p className="text-sm uppercase tracking-[0.24em] text-accent/70">Existing tasks</p>
+              <p className="text-sm uppercase tracking-[0.24em] text-accent">Existing tasks</p>
               <h2 className="mt-2 text-2xl font-semibold text-foreground">Quick edit queue</h2>
             </div>
             <div className="space-y-3">
@@ -649,7 +649,7 @@ export function TaskEnginePage(): JSX.Element {
 
           <Card className="space-y-4 border border-border bg-surface-elevated p-6">
             <div>
-              <p className="text-sm uppercase tracking-[0.24em] text-accent/70">Task analytics</p>
+              <p className="text-sm uppercase tracking-[0.24em] text-accent">Task analytics</p>
               <h2 className="mt-2 text-2xl font-semibold text-foreground">Task volume and reward cost by type</h2>
             </div>
             <div className="space-y-3">
@@ -669,7 +669,7 @@ export function TaskEnginePage(): JSX.Element {
 
           <Card className="space-y-4 border border-border bg-surface-elevated p-6">
             <div>
-              <p className="text-sm uppercase tracking-[0.24em] text-accent/70">Campaign completion</p>
+              <p className="text-sm uppercase tracking-[0.24em] text-accent">Campaign completion</p>
               <h2 className="mt-2 text-2xl font-semibold text-foreground">Completion rate and review latency by campaign</h2>
             </div>
             <div className="space-y-3">
@@ -693,7 +693,7 @@ export function TaskEnginePage(): JSX.Element {
 
           <Card className="space-y-4 border border-border bg-surface-elevated p-6">
             <div>
-              <p className="text-sm uppercase tracking-[0.24em] text-accent/70">Fraud flags over time</p>
+              <p className="text-sm uppercase tracking-[0.24em] text-accent">Fraud flags over time</p>
               <h2 className="mt-2 text-2xl font-semibold text-foreground">Monthly review pressure and fraud volume</h2>
             </div>
             <div className="space-y-3">
@@ -716,7 +716,7 @@ export function TaskEnginePage(): JSX.Element {
 
       <Card className="space-y-4 border border-border bg-surface-elevated p-6">
         <div>
-          <p className="text-sm uppercase tracking-[0.24em] text-accent/70">Engine contract</p>
+          <p className="text-sm uppercase tracking-[0.24em] text-accent">Engine contract</p>
           <h2 className="mt-2 text-2xl font-semibold text-foreground">Every task carries the same core fields</h2>
         </div>
         <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">

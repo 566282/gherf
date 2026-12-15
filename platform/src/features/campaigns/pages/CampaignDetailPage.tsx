@@ -46,7 +46,7 @@ export function CampaignDetailPage(): JSX.Element {
       <Card className="border border-border bg-surface/80">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <p className="text-sm uppercase tracking-[0.24em] text-accent/80">{readable(campaign.campaignType)}</p>
+            <p className="text-sm uppercase tracking-[0.24em] text-accent">{readable(campaign.campaignType)}</p>
             <h1 className="mt-2 text-3xl font-semibold text-foreground">{campaign.title}</h1>
             <p className="mt-3 max-w-3xl text-muted">{campaign.description || campaign.instructions}</p>
           </div>

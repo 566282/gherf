@@ -966,7 +966,7 @@ export function CampaignEditorPage() {
       <div>
         <div className="mb-4 flex items-center justify-between gap-2">
           <div>
-            <p className="text-sm uppercase tracking-[0.24em] text-success/70">Campaign wizard</p>
+            <p className="text-sm uppercase tracking-[0.24em] text-success">Campaign wizard</p>
             <h1 className="text-3xl font-bold text-foreground">{id ? 'Edit campaign' : 'Create new campaign'}</h1>
           </div>
           <div className="text-sm text-muted">

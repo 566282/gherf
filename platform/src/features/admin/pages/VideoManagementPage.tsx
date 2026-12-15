@@ -152,7 +152,7 @@ function SectionCard({ eyebrow, title, description, children }: SectionCardProps
   return (
     <Card className="space-y-4 border border-border bg-surface-elevated">
       <div>
-        <p className="text-xs uppercase tracking-[0.24em] text-accent/70">{eyebrow}</p>
+        <p className="text-xs uppercase tracking-[0.24em] text-accent">{eyebrow}</p>
         <h2 className="mt-2 text-2xl font-semibold text-foreground">{title}</h2>
         <p className="mt-2 text-sm text-muted">{description}</p>
       </div>
@@ -494,7 +494,7 @@ export function VideoManagementPage(): JSX.Element {
         <div className="absolute inset-0 bg-[linear-gradient(120deg,transparent,hsl(var(--color-foreground)/0.03),transparent)]" />
         <div className="relative flex flex-col gap-6 xl:flex-row xl:items-end xl:justify-between">
           <div className="max-w-3xl space-y-4">
-            <p className="text-sm uppercase tracking-[0.35em] text-accent/70">Growth operations</p>
+            <p className="text-sm uppercase tracking-[0.35em] text-accent">Growth operations</p>
             <h1 className="text-4xl font-semibold tracking-tight text-foreground md:text-5xl">Ad Platform</h1>
             <p className="text-base text-muted">
               A live workspace for format selection, audience targeting, scheduling, analytics, and fraud-aware delivery.
@@ -549,7 +549,7 @@ export function VideoManagementPage(): JSX.Element {
       <Card className="border border-border bg-surface-elevated">
         <div className="flex flex-col gap-2 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <p className="text-sm uppercase tracking-[0.24em] text-accent/70">Live sync</p>
+            <p className="text-sm uppercase tracking-[0.24em] text-accent">Live sync</p>
             <h2 className="mt-2 text-3xl font-semibold text-foreground">Campaign and reporting feed</h2>
             <p className="mt-2 max-w-3xl text-muted">{statusMessage}</p>
           </div>

@@ -61,13 +61,13 @@ const baseTokens = {
     '--color-foreground': '222 47% 11%',
     '--color-surface': '0 0% 100%',
     '--color-surface-elevated': '220 29% 96%',
-    '--color-muted': '221 14% 42%',
+    '--color-muted': '221 16% 38%',
     '--color-border': '215 18% 87%',
     '--color-accent-foreground': '0 0% 100%',
-    '--color-success': '151 61% 37%',
-    '--color-warning': '38 92% 50%',
-    '--color-error': '0 84% 61%',
-    '--color-info': '199 89% 48%',
+    '--color-success': '151 61% 24%',
+    '--color-warning': '38 92% 25%',
+    '--color-error': '0 84% 37%',
+    '--color-info': '199 89% 28%',
     '--color-surface-glow': '220 40% 100%',
   },
   dark: {
@@ -89,7 +89,7 @@ const baseTokens = {
 const paletteTokens: Record<ThemePalette, { light: Record<string, string>; dark: Record<string, string> }> = {
   'deep-blue': {
     light: {
-      '--color-accent': '214 86% 46%',
+      '--color-accent': '214 86% 43%',
       '--color-accent-soft': '214 90% 94%',
       '--color-accent-strong': '221 83% 38%',
       '--chart-1': '214 86% 38%',
@@ -137,7 +137,7 @@ const paletteTokens: Record<ThemePalette, { light: Record<string, string>; dark:
   },
   emerald: {
     light: {
-      '--color-accent': '158 64% 39%',
+      '--color-accent': '158 64% 30%',
       '--color-accent-soft': '158 74% 93%',
       '--color-accent-strong': '158 62% 30%',
       '--chart-1': '158 64% 34%',

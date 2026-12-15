@@ -510,7 +510,7 @@ export function P2PMerchantControlPage(): JSX.Element {
   return (
     <div className="space-y-6">
       <Card className="border border-border bg-surface-elevated">
-        <p className="text-sm uppercase tracking-[0.24em] text-accent/70">P2P merchant</p>
+        <p className="text-sm uppercase tracking-[0.24em] text-accent">P2P merchant</p>
         <h1 className="mt-2 text-4xl font-semibold text-foreground">P2P merchant control plane</h1>
         <p className="mt-3 max-w-3xl text-muted">
           Configure default fiat providers, fee engines, qualification rules, and rollout behavior without code changes.

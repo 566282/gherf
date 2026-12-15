@@ -314,7 +314,7 @@ export function NotificationCenterPage(): JSX.Element {
         <div className="absolute inset-0 bg-[linear-gradient(120deg,transparent,hsl(var(--color-foreground)/0.03),transparent)]" />
         <div className="relative flex flex-col gap-6 xl:flex-row xl:items-end xl:justify-between">
           <div className="max-w-3xl space-y-4">
-            <p className="text-sm uppercase tracking-[0.35em] text-accent/70">Omnichannel alerts</p>
+            <p className="text-sm uppercase tracking-[0.35em] text-accent">Omnichannel alerts</p>
             <h1 className="text-4xl font-semibold tracking-tight text-foreground md:text-5xl">Notification center</h1>
             <p className="text-base text-muted">
               Manage email, SMS, push, in-app, WhatsApp, Telegram, templates, variables, queueing, and retry handling from one backend-linked control surface.
@@ -351,7 +351,7 @@ export function NotificationCenterPage(): JSX.Element {
       </div>
 
       <Card className="space-y-4 border border-border bg-surface-elevated">
-        <p className="text-sm uppercase tracking-[0.24em] text-accent/70">Compliance delivery observability</p>
+        <p className="text-sm uppercase tracking-[0.24em] text-accent">Compliance delivery observability</p>
         <h2 className="text-2xl font-semibold text-foreground">Compliance lifecycle notifications</h2>
         <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-5">
           <Card className="border border-border bg-surface p-4"><p className="text-sm text-muted">Total</p><p className="mt-2 text-2xl font-bold text-foreground">{complianceObservability.total}</p></Card>
@@ -414,7 +414,7 @@ export function NotificationCenterPage(): JSX.Element {
       <p className="rounded-xl border border-border bg-surface-elevated px-4 py-3 text-sm text-muted">{statusMessage}</p>
 
       <Card className="space-y-5 border border-border bg-surface-elevated">
-        <p className="text-sm uppercase tracking-[0.24em] text-accent/70">Phase 1 unified composer</p>
+        <p className="text-sm uppercase tracking-[0.24em] text-accent">Phase 1 unified composer</p>
         <h2 className="text-2xl font-semibold text-foreground">Create and send notifications from this surface</h2>
         <p className="text-sm text-muted">
           This phase unifies message composition and send actions here. Delivery writes to backend notification records per selected channel.
@@ -527,7 +527,7 @@ export function NotificationCenterPage(): JSX.Element {
 
       <div className="grid gap-6 xl:grid-cols-[1.05fr_0.95fr]">
         <Card className="space-y-4 border border-border bg-surface-elevated">
-          <p className="text-sm uppercase tracking-[0.24em] text-accent/70">Channels</p>
+          <p className="text-sm uppercase tracking-[0.24em] text-accent">Channels</p>
           <h2 className="text-2xl font-semibold text-foreground">Delivery matrix</h2>
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {communicationChannels.map((channel) => (
@@ -541,7 +541,7 @@ export function NotificationCenterPage(): JSX.Element {
         </Card>
 
         <Card className="space-y-4 border border-border bg-surface-elevated">
-          <p className="text-sm uppercase tracking-[0.24em] text-accent/70">Variables</p>
+          <p className="text-sm uppercase tracking-[0.24em] text-accent">Variables</p>
           <h2 className="text-2xl font-semibold text-foreground">Template tokens</h2>
           <div className="space-y-3">
             {variableGroups.map((group) => (
@@ -556,7 +556,7 @@ export function NotificationCenterPage(): JSX.Element {
 
       <div className="grid gap-6 xl:grid-cols-2">
         <Card className="space-y-4 border border-border bg-surface-elevated">
-          <p className="text-sm uppercase tracking-[0.24em] text-accent/70">Templates</p>
+          <p className="text-sm uppercase tracking-[0.24em] text-accent">Templates</p>
           <h2 className="text-2xl font-semibold text-foreground">Live templates</h2>
           <div className="overflow-hidden rounded-2xl border border-border bg-surface">
             <table className="min-w-full text-left text-sm">
@@ -584,7 +584,7 @@ export function NotificationCenterPage(): JSX.Element {
         </Card>
 
         <Card className="space-y-4 border border-border bg-surface-elevated">
-          <p className="text-sm uppercase tracking-[0.24em] text-accent/70">Queue system</p>
+          <p className="text-sm uppercase tracking-[0.24em] text-accent">Queue system</p>
           <h2 className="text-2xl font-semibold text-foreground">Pending deliveries</h2>
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
             <label className="min-w-0 flex-1">
@@ -707,7 +707,7 @@ export function NotificationCenterPage(): JSX.Element {
 
         {selectedQueueRow ? (
           <Card className="space-y-4 border border-border bg-surface-elevated">
-            <p className="text-sm uppercase tracking-[0.24em] text-accent/70">Selected queue item</p>
+            <p className="text-sm uppercase tracking-[0.24em] text-accent">Selected queue item</p>
             <h2 className="text-2xl font-semibold text-foreground">{selectedQueueRow.title}</h2>
             <div className="grid gap-3 rounded-2xl border border-border bg-surface p-4 text-sm text-muted">
               <p><span className="text-foreground">Status:</span> {selectedQueueRow.status}</p>
@@ -756,7 +756,7 @@ export function NotificationCenterPage(): JSX.Element {
       </div>
 
       <Card className="space-y-4 border border-border bg-surface-elevated">
-        <p className="text-sm uppercase tracking-[0.24em] text-accent/70">Retry system</p>
+        <p className="text-sm uppercase tracking-[0.24em] text-accent">Retry system</p>
         <h2 className="text-2xl font-semibold text-foreground">Failed delivery attempts</h2>
         <div className="overflow-hidden rounded-2xl border border-border bg-surface">
           <table className="min-w-full text-left text-sm">

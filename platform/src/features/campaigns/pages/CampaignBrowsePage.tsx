@@ -45,7 +45,7 @@ export function CampaignBrowsePage() {
   return (
     <div className="grid gap-6">
       <Card className="border border-border bg-surface/80">
-        <p className="text-sm uppercase tracking-[0.24em] text-accent/80">Campaigns</p>
+        <p className="text-sm uppercase tracking-[0.24em] text-accent">Campaigns</p>
         <h1 className="mt-2 text-3xl font-semibold tracking-tight text-foreground">Browse campaigns</h1>
         <p className="mt-2 max-w-3xl text-muted">
           Browse active campaigns and complete tasks to earn rewards.

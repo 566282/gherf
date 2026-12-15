@@ -199,7 +199,7 @@ export function CampaignManagementPage() {
             <h2 className="text-2xl font-semibold text-foreground">Campaign templates</h2>
             <p className="text-sm text-muted">Start from a preset, then tune the engine settings in the editor.</p>
           </div>
-          <Link to={`${campaignBasePath}/campaigns/new`} className="text-sm text-accent/90 hover:text-accent">
+          <Link to={`${campaignBasePath}/campaigns/new`} className="text-sm text-accent hover:text-accent">
             Open blank editor
           </Link>
         </div>

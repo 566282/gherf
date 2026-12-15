@@ -193,7 +193,7 @@ export function GamificationAdminPage() {
         {showConfetti ? <ConfettiBurst /> : null}
         <div className="relative flex flex-col gap-6 xl:flex-row xl:items-end xl:justify-between">
           <div className="max-w-3xl space-y-4">
-            <p className="text-sm uppercase tracking-[0.35em] text-success/80">Admin controls</p>
+            <p className="text-sm uppercase tracking-[0.35em] text-success">Admin controls</p>
             <h1 className="text-4xl font-bold text-foreground md:text-5xl">Gamification configuration</h1>
             <p className="text-base text-muted">
               Admin owns the daily login rules, streak tuning, XP growth, leaderboards, wheel bonuses, mystery rewards, missions, and seasonal event cadence.
@@ -241,7 +241,7 @@ export function GamificationAdminPage() {
         <Card>
           <div className="flex items-center justify-between gap-3">
             <div>
-              <p className="text-sm uppercase tracking-[0.24em] text-success/70">Global tuning</p>
+              <p className="text-sm uppercase tracking-[0.24em] text-success">Global tuning</p>
               <h2 className="mt-2 text-2xl font-semibold text-foreground">Season and reward controls</h2>
             </div>
             <div className="rounded-xl border border-foreground/10 bg-foreground/5 px-4 py-2 text-sm text-muted">
@@ -310,7 +310,7 @@ export function GamificationAdminPage() {
           <div className="mt-6 rounded-2xl border border-foreground/10 bg-foreground/5 p-4">
             <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
               <div>
-                <p className="text-sm uppercase tracking-[0.24em] text-success/70">Daily task plan</p>
+                <p className="text-sm uppercase tracking-[0.24em] text-success">Daily task plan</p>
                 <h3 className="mt-1 text-xl font-semibold text-foreground">Customize the daily quest experience</h3>
                 <p className="mt-1 text-sm text-muted">Plan presets tune the quest for starter, balanced, premium, or custom engagement tiers.</p>
               </div>
@@ -377,7 +377,7 @@ export function GamificationAdminPage() {
         </Card>
 
         <Card>
-          <p className="text-sm uppercase tracking-[0.24em] text-success/70">Module controls</p>
+          <p className="text-sm uppercase tracking-[0.24em] text-success">Module controls</p>
           <h2 className="mt-2 text-2xl font-semibold text-foreground">Enable or tune each engagement system</h2>
           <div className="mt-4 space-y-3">
             {gamificationModules.map((module) => {

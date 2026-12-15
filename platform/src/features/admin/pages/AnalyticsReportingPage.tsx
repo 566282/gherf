@@ -79,7 +79,7 @@ function MiniSeriesChart({ title, subtitle, series, chartVar }: { title: string;
 
   return (
     <Card>
-      <p className="text-sm uppercase tracking-[0.24em] text-accent/70">{title}</p>
+      <p className="text-sm uppercase tracking-[0.24em] text-accent">{title}</p>
       <h3 className="mt-2 text-xl font-semibold text-foreground">{subtitle}</h3>
       <div className="mt-4 flex h-32 items-end gap-2 rounded-xl border border-border bg-surface-elevated p-3">
         {tail.map((point) => (
@@ -101,7 +101,7 @@ function CategoryList({ title, items }: { title: string; items: CategoryMetric[]
 
   return (
     <Card>
-      <p className="text-sm uppercase tracking-[0.24em] text-accent/70">Distribution</p>
+      <p className="text-sm uppercase tracking-[0.24em] text-accent">Distribution</p>
       <h3 className="mt-2 text-xl font-semibold text-foreground">{title}</h3>
       <div className="mt-4 space-y-3">
         {items.length ? (
@@ -213,7 +213,7 @@ export function AnalyticsReportingPage(): JSX.Element {
         <div className="absolute inset-0 bg-[linear-gradient(120deg,transparent,hsl(var(--color-foreground)/0.03),transparent)]" />
         <div className="relative flex flex-col gap-6 xl:flex-row xl:items-end xl:justify-between">
           <div className="max-w-3xl space-y-4">
-            <p className="text-sm uppercase tracking-[0.35em] text-accent/70">Phase 10 analytics and reporting</p>
+            <p className="text-sm uppercase tracking-[0.35em] text-accent">Phase 10 analytics and reporting</p>
             <h1 className="text-4xl font-semibold tracking-tight text-foreground md:text-5xl">Business intelligence dashboard suite</h1>
             <p className="text-base text-muted">
               Monitor user growth, active users, revenue, campaign outcomes, reward and withdrawal behavior, referral velocity, geography/device/browser mix, and end-to-end conversion funnel health.
@@ -312,7 +312,7 @@ export function AnalyticsReportingPage(): JSX.Element {
       </div>
 
       <Card>
-        <p className="text-sm uppercase tracking-[0.24em] text-accent/70">Conversion funnel</p>
+        <p className="text-sm uppercase tracking-[0.24em] text-accent">Conversion funnel</p>
         <h2 className="mt-2 text-2xl font-semibold text-foreground">End-to-end conversion</h2>
         <div className="mt-4 space-y-3">
           {report.conversionFunnels.map((step) => (
@@ -330,7 +330,7 @@ export function AnalyticsReportingPage(): JSX.Element {
       </Card>
 
       <Card>
-        <p className="text-sm uppercase tracking-[0.24em] text-accent/70">Campaign performance</p>
+        <p className="text-sm uppercase tracking-[0.24em] text-accent">Campaign performance</p>
         <h2 className="mt-2 text-2xl font-semibold text-foreground">Top campaigns by spend</h2>
         <div className="mt-4 overflow-x-auto">
           <table className="min-w-full text-left text-sm">
@@ -372,7 +372,7 @@ export function AnalyticsReportingPage(): JSX.Element {
         <CategoryList title="Reward distribution" items={report.rewardDistribution} />
 
         <Card>
-          <p className="text-sm uppercase tracking-[0.24em] text-accent/70">Withdrawal statistics</p>
+          <p className="text-sm uppercase tracking-[0.24em] text-accent">Withdrawal statistics</p>
           <h3 className="mt-2 text-xl font-semibold text-foreground">Payout queue behavior</h3>
           <div className="mt-4 grid gap-3 sm:grid-cols-3">
             <div className="rounded-xl border border-border bg-surface-elevated p-3">
@@ -404,7 +404,7 @@ export function AnalyticsReportingPage(): JSX.Element {
         />
 
         <Card>
-          <p className="text-sm uppercase tracking-[0.24em] text-accent/70">Wallet transaction flow</p>
+          <p className="text-sm uppercase tracking-[0.24em] text-accent">Wallet transaction flow</p>
           <h3 className="mt-2 text-xl font-semibold text-foreground">Credits, debits, and net movement</h3>
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
             <div className="rounded-xl border border-border bg-surface-elevated p-3">
@@ -432,7 +432,7 @@ export function AnalyticsReportingPage(): JSX.Element {
 
       <div className="grid gap-6 xl:grid-cols-2">
         <Card>
-          <p className="text-sm uppercase tracking-[0.24em] text-success/70">Referral performance</p>
+          <p className="text-sm uppercase tracking-[0.24em] text-success">Referral performance</p>
           <h3 className="mt-2 text-xl font-semibold text-foreground">Referral growth, commissions, and risk controls</h3>
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
             <div className="rounded-xl border border-foreground/10 bg-foreground/5 p-3">
@@ -463,7 +463,7 @@ export function AnalyticsReportingPage(): JSX.Element {
         </Card>
 
         <Card>
-          <p className="text-sm uppercase tracking-[0.24em] text-success/70">Referral backend</p>
+          <p className="text-sm uppercase tracking-[0.24em] text-success">Referral backend</p>
           <h3 className="mt-2 text-xl font-semibold text-foreground">Programs, leaderboard, and fraud signals</h3>
           <div className="mt-4 grid gap-4 lg:grid-cols-2">
             <div className="space-y-3 rounded-xl border border-foreground/10 bg-foreground/5 p-3">

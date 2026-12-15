@@ -30,7 +30,7 @@ export function P2PRiskConsolePage(): JSX.Element {
   return (
     <div className="space-y-6">
       <Card className="border border-border bg-surface-elevated">
-        <p className="text-sm uppercase tracking-[0.24em] text-accent/70">P2P security</p>
+        <p className="text-sm uppercase tracking-[0.24em] text-accent">P2P security</p>
         <h1 className="mt-2 text-4xl font-semibold text-foreground">Risk and fraud console</h1>
         <p className="mt-2 max-w-3xl text-muted">Monitor suspicious behavior, risk signals, and fraud verdicts from the P2P control layer.</p>
         <div className="mt-4 flex flex-wrap gap-3">

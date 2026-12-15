@@ -231,7 +231,7 @@ export function CommunicationSystemPage(): JSX.Element {
         <div className="absolute inset-0 bg-[linear-gradient(120deg,transparent,hsl(var(--color-foreground)/0.03),transparent)]" />
         <div className="relative flex flex-col gap-6 xl:flex-row xl:items-end xl:justify-between">
           <div className="max-w-3xl space-y-4">
-            <p className="text-sm uppercase tracking-[0.35em] text-success/80">Phase 9 communication system</p>
+            <p className="text-sm uppercase tracking-[0.35em] text-success">Phase 9 communication system</p>
             <h1 className="text-4xl font-bold text-foreground md:text-5xl">Messaging, announcements, and omnichannel notifications</h1>
             <p className="text-base text-muted">
               Run internal messaging, transactional email notifications, push delivery, optional SMS, live announcements, and promotional campaigns.
@@ -254,7 +254,7 @@ export function CommunicationSystemPage(): JSX.Element {
 
       <div className="grid gap-6 xl:grid-cols-[1.04fr_0.96fr]">
         <Card className="interactive-card">
-          <p className="text-sm uppercase tracking-[0.24em] text-success/70">Channel controls</p>
+          <p className="text-sm uppercase tracking-[0.24em] text-success">Channel controls</p>
           <h2 className="mt-2 text-2xl font-semibold text-foreground">Global communication policy</h2>
 
           <div className="mt-4 grid gap-4 md:grid-cols-2">
@@ -312,7 +312,7 @@ export function CommunicationSystemPage(): JSX.Element {
         </Card>
 
         <Card className="interactive-card">
-          <p className="text-sm uppercase tracking-[0.24em] text-success/70">Template studio</p>
+          <p className="text-sm uppercase tracking-[0.24em] text-success">Template studio</p>
           <h2 className="mt-2 text-2xl font-semibold text-foreground">Editable notification templates</h2>
 
           <div className="mt-4 grid gap-4">
@@ -386,7 +386,7 @@ export function CommunicationSystemPage(): JSX.Element {
       </div>
 
       <Card>
-        <p className="text-sm uppercase tracking-[0.24em] text-success/70">Audience</p>
+        <p className="text-sm uppercase tracking-[0.24em] text-success">Audience</p>
         <h2 className="mt-2 text-2xl font-semibold text-foreground">Recipient targeting</h2>
         <div className="mt-4 grid gap-4 lg:grid-cols-[0.45fr_0.55fr]">
           <div className="space-y-3">
@@ -422,7 +422,7 @@ export function CommunicationSystemPage(): JSX.Element {
 
       <div className="grid gap-6 xl:grid-cols-3">
         <Card className="interactive-card">
-            <p className="text-sm uppercase tracking-[0.24em] text-success/70">Internal messaging</p>
+            <p className="text-sm uppercase tracking-[0.24em] text-success">Internal messaging</p>
             <h3 className="mt-2 text-xl font-semibold text-foreground">Direct admin message</h3>
           <div className="mt-4 grid gap-3">
             <input className="input-base" value={internalTitle} onChange={(event) => setInternalTitle(event.target.value)} placeholder="Message title" />
@@ -434,7 +434,7 @@ export function CommunicationSystemPage(): JSX.Element {
         </Card>
 
         <Card className="interactive-card">
-            <p className="text-sm uppercase tracking-[0.24em] text-success/70">Live announcements</p>
+            <p className="text-sm uppercase tracking-[0.24em] text-success">Live announcements</p>
             <h3 className="mt-2 text-xl font-semibold text-foreground">Broadcast now</h3>
           <div className="mt-4 grid gap-3">
             <input className="input-base" value={announcementTitle} onChange={(event) => setAnnouncementTitle(event.target.value)} placeholder="Announcement title" />
@@ -446,7 +446,7 @@ export function CommunicationSystemPage(): JSX.Element {
         </Card>
 
         <Card className="interactive-card">
-            <p className="text-sm uppercase tracking-[0.24em] text-success/70">Promotional notifications</p>
+            <p className="text-sm uppercase tracking-[0.24em] text-success">Promotional notifications</p>
             <h3 className="mt-2 text-xl font-semibold text-foreground">Offer and campaigns</h3>
           <div className="mt-4 grid gap-3">
             <input className="input-base" value={promoTitle} onChange={(event) => setPromoTitle(event.target.value)} placeholder="Promotion title" />

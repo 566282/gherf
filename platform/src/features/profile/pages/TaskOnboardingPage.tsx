@@ -97,11 +97,11 @@ export function TaskOnboardingPage(): JSX.Element {
   return (
     <div className="space-y-6">
       <Card className="border border-foreground/10 bg-foreground/5">
-        <p className="text-sm uppercase tracking-[0.24em] text-success/70">Phase 7</p>
+        <p className="text-sm uppercase tracking-[0.24em] text-success">Phase 7</p>
         <h1 className="mt-2 text-3xl font-semibold text-foreground">Task and social profile onboarding</h1>
         <p className="mt-2 text-sm text-muted">Configure preferred task categories and your platform handles used for compliance checks.</p>
         <div className="mt-4 rounded-xl border border-foreground/10 bg-foreground/5 p-4">
-          <p className="text-xs uppercase tracking-[0.2em] text-success/75">Checklist</p>
+          <p className="text-xs uppercase tracking-[0.2em] text-success">Checklist</p>
           <ul className="mt-3 space-y-2 text-sm text-muted/85">
             <li>{membershipPlanSelected ? 'Done' : 'Pending'} - Choose membership plan</li>
             <li>Optional - Save task preferences and social profiles</li>

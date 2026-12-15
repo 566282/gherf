@@ -296,7 +296,7 @@ export function MerchantDashboardPage(): JSX.Element {
     <div className="space-y-6">
       <TelemetryDebugPanel />
       <Card className="border border-border bg-surface-elevated">
-        <p className="text-sm uppercase tracking-[0.24em] text-accent/70">P2P merchant</p>
+        <p className="text-sm uppercase tracking-[0.24em] text-accent">P2P merchant</p>
         <h1 className="mt-2 text-4xl font-semibold text-foreground">Merchant dashboard</h1>
         <p className="mt-2 max-w-3xl text-muted">
           Track merchant liquidity, assigned orders, SLA-sensitive states, and settlement flow in one place.
@@ -361,7 +361,7 @@ export function MerchantDashboardPage(): JSX.Element {
       <Card className="border border-border bg-surface-elevated">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p className="text-sm uppercase tracking-[0.24em] text-accent/70">Workspace map</p>
+            <p className="text-sm uppercase tracking-[0.24em] text-accent">Workspace map</p>
             <h2 className="mt-1 text-2xl font-semibold text-foreground">Jump and collapse sections</h2>
           </div>
           <div className="flex flex-wrap gap-2 text-sm">

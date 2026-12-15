@@ -73,7 +73,7 @@ export function MembershipPlansPage(): JSX.Element {
   return (
     <div className="space-y-6">
       <Card className="border border-border bg-surface-elevated">
-        <p className="text-sm uppercase tracking-[0.24em] text-accent/70">Membership catalog</p>
+        <p className="text-sm uppercase tracking-[0.24em] text-accent">Membership catalog</p>
         <h1 className="mt-2 text-3xl font-semibold text-foreground">Membership plans</h1>
         <p className="mt-2 text-sm text-muted">Live CRUD for the 100-tier membership catalog, pricing, duration, and benefit baselines.</p>
 

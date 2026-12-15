@@ -308,7 +308,7 @@ export function ProfilePage(): JSX.Element {
         <Card>
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-xl font-semibold">Notifications</h2>
-            <Link to={`${shellBase}/notifications`} className="text-sm text-accent/90 hover:text-accent">Open inbox →</Link>
+            <Link to={`${shellBase}/notifications`} className="text-sm text-accent hover:text-accent">Open inbox →</Link>
           </div>
           <ul className="mt-4 space-y-3 text-sm text-muted">
             {notifications.length ? notifications.map((item) => <li key={item.id} className="rounded-xl border border-foreground/10 bg-foreground/5 p-3"><p className="font-medium text-foreground">{item.title}</p><p>{item.message}</p></li>) : <li>No notifications yet.</li>}
@@ -320,8 +320,8 @@ export function ProfilePage(): JSX.Element {
             {rewards.length ? rewards.map((item) => <li key={item.id} className="rounded-xl border border-foreground/10 bg-foreground/5 p-3"><p className="font-medium text-foreground">{item.action}</p><p>{formatCurrency(item.amount, item.currency)}</p></li>) : <li>No reward activity yet.</li>}
           </ul>
           <div className="mt-4 flex flex-wrap gap-3">
-            {isEarner ? <Link to="/app/wallet" className="text-sm text-accent/90 hover:text-accent">Review wallet activity →</Link> : null}
-            <Link to="/help-center" className="text-sm text-accent/90 hover:text-accent">Open support center →</Link>
+            {isEarner ? <Link to="/app/wallet" className="text-sm text-accent hover:text-accent">Review wallet activity →</Link> : null}
+            <Link to="/help-center" className="text-sm text-accent hover:text-accent">Open support center →</Link>
           </div>
         </Card>
       </div>
@@ -333,8 +333,8 @@ export function ProfilePage(): JSX.Element {
         </ul>
         {isEarner ? (
           <div className="mt-4 flex flex-wrap gap-3">
-            <Link to="/app/wallet" className="text-sm text-accent/90 hover:text-accent">Open wallet →</Link>
-            <Link to="/app/tasks" className="text-sm text-accent/90 hover:text-accent">Resume tasks →</Link>
+            <Link to="/app/wallet" className="text-sm text-accent hover:text-accent">Open wallet →</Link>
+            <Link to="/app/tasks" className="text-sm text-accent hover:text-accent">Resume tasks →</Link>
           </div>
         ) : null}
       </Card>

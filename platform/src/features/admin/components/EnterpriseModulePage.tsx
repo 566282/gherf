@@ -228,7 +228,7 @@ export function EnterpriseModulePage({ config }: { config: EnterpriseModuleConfi
         <div className="absolute inset-0 bg-[linear-gradient(120deg,transparent,hsl(var(--color-foreground)/0.03),transparent)]" />
         <div className="relative flex flex-col gap-6 xl:flex-row xl:items-end xl:justify-between">
           <div className="max-w-3xl space-y-4">
-            <p className="text-sm uppercase tracking-[0.35em] text-accent/70">{config.eyebrow}</p>
+            <p className="text-sm uppercase tracking-[0.35em] text-accent">{config.eyebrow}</p>
             <h1 className="text-4xl font-semibold tracking-tight text-foreground md:text-5xl">{config.title}</h1>
             <p className="text-base text-muted">{config.description}</p>
           </div>
@@ -340,7 +340,7 @@ export function EnterpriseModulePage({ config }: { config: EnterpriseModuleConfi
       <Card className="space-y-4 border border-border bg-surface-elevated">
         <div className="flex flex-col gap-2 xl:flex-row xl:items-end xl:justify-between">
           <div>
-            <p className="text-sm uppercase tracking-[0.24em] text-accent/70">{config.title}</p>
+            <p className="text-sm uppercase tracking-[0.24em] text-accent">{config.title}</p>
             <h2 className="mt-2 text-2xl font-semibold text-foreground">Inventory table</h2>
             <p className="text-sm text-muted">{sortedRows.length} filtered rows visible across {totalPages} pages.</p>
           </div>
@@ -401,7 +401,7 @@ export function EnterpriseModulePage({ config }: { config: EnterpriseModuleConfi
 
       <Card className="space-y-4 border border-border bg-surface-elevated">
         <div>
-          <p className="text-sm uppercase tracking-[0.24em] text-accent/70">Activity logs</p>
+          <p className="text-sm uppercase tracking-[0.24em] text-accent">Activity logs</p>
           <h2 className="mt-2 text-2xl font-semibold text-foreground">Recent module activity</h2>
           <p className="text-sm text-muted">Every bulk change and CSV export is tracked here.</p>
         </div>

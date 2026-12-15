@@ -40,7 +40,7 @@ export function MembershipAnalyticsPage(): JSX.Element {
   return (
     <div className="space-y-6">
       <Card className="border border-border bg-surface-elevated">
-        <p className="text-sm uppercase tracking-[0.24em] text-accent/70">Analytics and automation</p>
+        <p className="text-sm uppercase tracking-[0.24em] text-accent">Analytics and automation</p>
         <h1 className="mt-2 text-3xl font-semibold text-foreground">Membership analytics</h1>
         <p className="mt-2 text-sm text-muted">Review daily aggregates and job runner executions. Trigger all jobs on demand for controlled rollout validation.</p>
         <div className="mt-4 flex flex-wrap gap-3">

@@ -72,7 +72,7 @@ export function SupportTicketsPage(): JSX.Element {
       <Card className="border border-border bg-surface-elevated">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <p className="text-sm uppercase tracking-[0.3em] text-accent/70">{fallbackConfig.eyebrow}</p>
+            <p className="text-sm uppercase tracking-[0.3em] text-accent">{fallbackConfig.eyebrow}</p>
             <h1 className="mt-2 text-4xl font-semibold text-foreground">{fallbackConfig.title}</h1>
             <p className="mt-2 max-w-3xl text-muted">{fallbackConfig.description}</p>
           </div>

@@ -144,7 +144,7 @@ export function ComplianceDashboardPage(): JSX.Element {
   return (
     <div className="space-y-6">
       <Card className="border border-border bg-surface-elevated">
-        <p className="text-sm uppercase tracking-[0.24em] text-accent/70">Phase 8</p>
+        <p className="text-sm uppercase tracking-[0.24em] text-accent">Phase 8</p>
         <h1 className="mt-2 text-3xl font-semibold text-foreground">Compliance command center</h1>
         <p className="mt-2 text-sm text-muted">Unified view of verification queues, withdrawal compliance, appeals, and suspensions.</p>
       </Card>
@@ -169,7 +169,7 @@ export function ComplianceDashboardPage(): JSX.Element {
 
       <Card className="space-y-4">
         <div>
-          <p className="text-sm uppercase tracking-[0.24em] text-accent/70">Manual enforcement</p>
+          <p className="text-sm uppercase tracking-[0.24em] text-accent">Manual enforcement</p>
           <h2 className="text-2xl font-semibold text-foreground">Suspend or ban after review</h2>
           <p className="mt-2 text-sm text-muted">
             Automatic enforcement stops at an account hold. Review the risk score, then apply a suspension or ban here.
@@ -281,7 +281,7 @@ export function ComplianceDashboardPage(): JSX.Element {
       <Card className="space-y-5">
         <div className="flex flex-col gap-2 md:flex-row md:items-end md:justify-between">
           <div>
-            <p className="text-sm uppercase tracking-[0.24em] text-accent/70">Phase 10 controls</p>
+            <p className="text-sm uppercase tracking-[0.24em] text-accent">Phase 10 controls</p>
             <h2 className="text-2xl font-semibold text-foreground">Rollout mode and alert thresholds</h2>
             <p className="mt-2 text-sm text-muted">Switch compliance enforcement between observe, shadow, soft, and full enforcement without changing code.</p>
           </div>

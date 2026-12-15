@@ -912,7 +912,7 @@ export function UserTasksPage() {
     return (
       <div className="space-y-6">
         <Card className="border border-foreground/10 bg-foreground/5 p-6">
-          <p className="text-sm uppercase tracking-[0.24em] text-success/70">Tasks</p>
+          <p className="text-sm uppercase tracking-[0.24em] text-success">Tasks</p>
           <h1 className="mt-2 text-3xl font-semibold tracking-tight text-foreground">Loading rewarded video sessions</h1>
           <p className="mt-2 text-muted">Fetching your profile before wiring the rewarded video system.</p>
         </Card>
@@ -924,7 +924,7 @@ export function UserTasksPage() {
     return (
       <div className="space-y-6">
         <Card className="border border-foreground/10 bg-foreground/5 p-6">
-          <p className="text-sm uppercase tracking-[0.24em] text-success/70">Tasks</p>
+          <p className="text-sm uppercase tracking-[0.24em] text-success">Tasks</p>
           <h1 className="mt-2 text-3xl font-semibold tracking-tight text-foreground">Sign in to view rewarded videos</h1>
           <p className="mt-2 text-muted">The advanced rewarded video flow is available to authenticated users only.</p>
         </Card>

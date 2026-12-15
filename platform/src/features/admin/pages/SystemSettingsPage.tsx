@@ -123,7 +123,7 @@ export function SystemSettingsPage(): JSX.Element {
       <Card className="relative overflow-hidden border border-border bg-[radial-gradient(circle_at_top_left,hsl(var(--chart-1)/0.16),transparent_34%),linear-gradient(135deg,hsl(var(--color-surface))_0%,hsl(var(--color-surface-elevated))_100%)]">
         <div className="absolute inset-0 bg-[linear-gradient(120deg,transparent,hsl(var(--color-foreground)/0.03),transparent)]" />
         <div className="relative space-y-3">
-          <p className="text-sm uppercase tracking-[0.3em] text-accent/70">Project-wide system settings</p>
+          <p className="text-sm uppercase tracking-[0.3em] text-accent">Project-wide system settings</p>
           <h1 className="text-4xl font-semibold tracking-tight text-foreground md:text-5xl">System settings control plane</h1>
           <p className="text-base text-muted">Live settings from the platform configuration tables, including the classroom rollout toggle.</p>
           <p className="text-sm text-muted">{statusMessage}</p>
@@ -171,7 +171,7 @@ export function SystemSettingsPage(): JSX.Element {
       <div className="grid gap-6 xl:grid-cols-[0.95fr_1.05fr]">
         <Card className="space-y-4 border border-border bg-surface-elevated">
           <div>
-            <p className="text-sm uppercase tracking-[0.24em] text-accent/70">Classroom admin control</p>
+            <p className="text-sm uppercase tracking-[0.24em] text-accent">Classroom admin control</p>
             <h2 className="mt-2 text-2xl font-semibold text-foreground">Enable the classroom feature</h2>
             <p className="text-sm text-muted">This control is available here even when the classroom routes are currently disabled in the environment.</p>
           </div>
@@ -218,7 +218,7 @@ export function SystemSettingsPage(): JSX.Element {
 
         <Card className="space-y-4 border border-border bg-surface-elevated">
           <div>
-            <p className="text-sm uppercase tracking-[0.24em] text-accent/70">Current status</p>
+            <p className="text-sm uppercase tracking-[0.24em] text-accent">Current status</p>
             <h2 className="mt-2 text-2xl font-semibold text-foreground">Live settings snapshot</h2>
           </div>
           <div className="grid gap-3 md:grid-cols-2">

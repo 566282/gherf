@@ -634,7 +634,7 @@ export function AdminPanelPage() {
         <div className="absolute inset-0 bg-[linear-gradient(120deg,transparent,hsl(var(--color-foreground)/0.03),transparent)]" />
         <div className="relative flex flex-col gap-6 xl:flex-row xl:items-end xl:justify-between">
           <div className="max-w-4xl space-y-4">
-            <p className="text-sm uppercase tracking-[0.35em] text-accent/80">Phase 7 admin console</p>
+            <p className="text-sm uppercase tracking-[0.35em] text-accent">Phase 7 admin console</p>
             <h1 className="text-4xl font-bold text-foreground md:text-5xl">Professional admin panel</h1>
             <p className="max-w-3xl text-base text-muted">
               Configure every operational surface from one control center: users, campaigns, finance, reports, analytics,
@@ -678,7 +678,7 @@ export function AdminPanelPage() {
       <Card className="border border-border bg-surface-elevated">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <p className="text-sm uppercase tracking-[0.24em] text-accent/70">Live platform metrics</p>
+            <p className="text-sm uppercase tracking-[0.24em] text-accent">Live platform metrics</p>
             <h2 className="mt-2 text-3xl font-semibold text-foreground">Current operational snapshots</h2>
             <p className="mt-2 max-w-3xl text-muted">
               These counts are pulled from admin data so the index reflects current platform activity.
@@ -753,7 +753,7 @@ export function AdminPanelPage() {
       <Card className="border border-border bg-surface-elevated p-5">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <p className="text-sm uppercase tracking-[0.24em] text-accent/70">Ops metric</p>
+            <p className="text-sm uppercase tracking-[0.24em] text-accent">Ops metric</p>
             <h2 className="mt-2 text-2xl font-semibold text-foreground">Notification queue health</h2>
             <p className="mt-2 text-sm text-muted">A lightweight signal for backlog and recent failures, updated from the live queue.</p>
           </div>
@@ -770,7 +770,7 @@ export function AdminPanelPage() {
       <Card id="launch" className="border border-border bg-surface-elevated p-5">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <p className="text-sm uppercase tracking-[0.24em] text-accent/70">Launch readiness</p>
+            <p className="text-sm uppercase tracking-[0.24em] text-accent">Launch readiness</p>
             <h2 className="mt-2 text-2xl font-semibold text-foreground">Phase 0 launch rubric</h2>
             <p className="mt-2 text-sm text-muted">Pass/fail criteria based on live data sources and rollout feature flags.</p>
           </div>
@@ -835,7 +835,7 @@ export function AdminPanelPage() {
       <Card className="border border-border bg-surface-elevated">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <p className="text-sm uppercase tracking-[0.24em] text-accent/70">Change history</p>
+            <p className="text-sm uppercase tracking-[0.24em] text-accent">Change history</p>
             <h2 className="mt-2 text-3xl font-semibold text-foreground">Recent admin activity</h2>
             <p className="mt-2 max-w-3xl text-muted">
               Review the latest administrative changes, state transitions, and operational updates from the control plane.
@@ -876,7 +876,7 @@ export function AdminPanelPage() {
       <Card className="border border-border bg-surface-elevated">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <p className="text-sm uppercase tracking-[0.24em] text-accent/70">Enterprise module index</p>
+            <p className="text-sm uppercase tracking-[0.24em] text-accent">Enterprise module index</p>
             <h2 className="mt-2 text-3xl font-semibold text-foreground">Independent admin modules</h2>
             <p className="mt-2 max-w-3xl text-muted">
               Every requested module opens a dedicated workspace with its own search, filters, bulk actions, CSV export,
@@ -885,7 +885,7 @@ export function AdminPanelPage() {
           </div>
           <div className="rounded-2xl border border-border bg-background px-4 py-3 text-sm text-muted">
             <p>{enterpriseDashboardModules.length} independent modules</p>
-            <p className="mt-1 text-xs uppercase tracking-[0.18em] text-accent/70">
+            <p className="mt-1 text-xs uppercase tracking-[0.18em] text-accent">
               {summary.liveRecords} live records · {summary.liveActivity} activity entries
             </p>
           </div>
@@ -912,7 +912,7 @@ export function AdminPanelPage() {
                   </span>
                 </div>
                 <p className="mt-3 text-sm text-muted">{module.description}</p>
-                <p className="mt-4 text-xs uppercase tracking-[0.18em] text-accent/70">
+                <p className="mt-4 text-xs uppercase tracking-[0.18em] text-accent">
                   {module.moduleKey && moduleCatalog[module.moduleKey]
                     ? `${moduleCatalog[module.moduleKey].records} records · ${moduleCatalog[module.moduleKey].activity} activity entries`
                     : 'Open workflow editor'}
@@ -994,7 +994,7 @@ export function AdminPanelPage() {
       <Card>
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div>
-            <p className="text-sm uppercase tracking-[0.24em] text-accent/70">Command layer</p>
+            <p className="text-sm uppercase tracking-[0.24em] text-accent">Command layer</p>
             <h2 className="mt-2 text-3xl font-semibold text-foreground">Configurable feature matrix</h2>
             <p className="mt-2 max-w-3xl text-muted">
               Every admin capability is editable from the module cards below. Toggle access, choose a mode, assign a policy,
@@ -1021,7 +1021,7 @@ export function AdminPanelPage() {
       <Card className="border border-border bg-surface-elevated">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <p className="text-sm uppercase tracking-[0.24em] text-accent/70">Theme studio</p>
+            <p className="text-sm uppercase tracking-[0.24em] text-accent">Theme studio</p>
             <h2 className="mt-2 text-3xl font-semibold text-foreground">Color system and typography</h2>
             <p className="mt-2 max-w-3xl text-muted">
               Configure light, dark, or auto mode, then choose a palette and type family. The selected theme updates semantic tokens, charts, and shared components across the app.
@@ -1103,7 +1103,7 @@ export function AdminPanelPage() {
       <Card className="border border-border bg-surface-elevated">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <p className="text-sm uppercase tracking-[0.24em] text-accent/70">Customization engine</p>
+            <p className="text-sm uppercase tracking-[0.24em] text-accent">Customization engine</p>
             <h2 className="mt-2 text-3xl font-semibold text-foreground">Reusable tokens, branding, and trust controls</h2>
             <p className="mt-2 max-w-3xl text-muted">
               Use presets for the fast path, then refine branding, layout density, trust elements, and template families without touching code.
@@ -1505,7 +1505,7 @@ export function AdminPanelPage() {
         <section key={group.id} id={group.id} className="space-y-4 scroll-mt-24">
           <div className="flex items-end justify-between gap-4">
             <div>
-              <p className="text-sm uppercase tracking-[0.24em] text-accent/70">{group.label}</p>
+              <p className="text-sm uppercase tracking-[0.24em] text-accent">{group.label}</p>
               <h3 className="mt-1 text-2xl font-semibold text-foreground">{group.label} controls</h3>
             </div>
             <p className="text-sm text-muted">{group.features.length} configurable modules</p>

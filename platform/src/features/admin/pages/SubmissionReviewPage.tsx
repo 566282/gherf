@@ -159,7 +159,7 @@ export function SubmissionReviewPage(): JSX.Element {
       <Card className="relative overflow-hidden border border-border bg-[radial-gradient(circle_at_top_left,hsl(var(--chart-3)/0.16),transparent_35%),linear-gradient(135deg,hsl(var(--color-surface))_0%,hsl(var(--color-surface-elevated))_100%)]">
         <div className="absolute inset-0 bg-[linear-gradient(120deg,transparent,hsl(var(--color-foreground)/0.03),transparent)]" />
         <div className="relative space-y-3">
-          <p className="text-sm uppercase tracking-[0.3em] text-accent/70">Project-wide verification</p>
+          <p className="text-sm uppercase tracking-[0.3em] text-accent">Project-wide verification</p>
           <h1 className="text-4xl font-semibold tracking-tight text-foreground md:text-5xl">Verification dashboard</h1>
           <p className="max-w-4xl text-base text-muted">Live queue events and active compliance policy controls for submission review.</p>
           <p className="text-sm text-muted">{statusMessage}</p>
@@ -177,7 +177,7 @@ export function SubmissionReviewPage(): JSX.Element {
       <div className="grid gap-6 xl:grid-cols-[1.1fr_0.9fr]">
         <Card className="space-y-4 border border-border bg-surface-elevated">
           <div>
-            <p className="text-sm uppercase tracking-[0.24em] text-accent/70">Active policy</p>
+            <p className="text-sm uppercase tracking-[0.24em] text-accent">Active policy</p>
             <h2 className="text-2xl font-semibold text-foreground">Verification controls</h2>
             <p className="text-sm text-muted">{activePolicy ? `${activePolicy.policyKey} / ${activePolicy.version}` : 'No active policy is currently selected.'}</p>
           </div>
@@ -194,7 +194,7 @@ export function SubmissionReviewPage(): JSX.Element {
 
         <Card className="space-y-4 border border-border bg-surface-elevated">
           <div>
-            <p className="text-sm uppercase tracking-[0.24em] text-accent/70">Routing rationale</p>
+            <p className="text-sm uppercase tracking-[0.24em] text-accent">Routing rationale</p>
             <h2 className="text-2xl font-semibold text-foreground">Recent explanation feed</h2>
             <p className="text-sm text-muted">Reasons are generated from the same live fraud scoring logic used in operations.</p>
           </div>
@@ -224,7 +224,7 @@ export function SubmissionReviewPage(): JSX.Element {
 
       <Card className="space-y-4 border border-border bg-surface-elevated">
         <div>
-          <p className="text-sm uppercase tracking-[0.24em] text-accent/70">Live queue</p>
+          <p className="text-sm uppercase tracking-[0.24em] text-accent">Live queue</p>
           <h2 className="text-2xl font-semibold text-foreground">Verification event ledger</h2>
           <p className="text-sm text-muted">Directly sourced from task verification events with live task and campaign metadata.</p>
         </div>

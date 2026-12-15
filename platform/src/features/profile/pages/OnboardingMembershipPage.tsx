@@ -100,7 +100,7 @@ export function OnboardingMembershipPage(): JSX.Element {
   return (
     <div className="space-y-6">
       <Card className="border border-foreground/10 bg-foreground/5">
-        <p className="text-sm uppercase tracking-[0.24em] text-success/70">Onboarding checklist</p>
+        <p className="text-sm uppercase tracking-[0.24em] text-success">Onboarding checklist</p>
         <h1 className="mt-2 text-3xl font-semibold text-foreground">Choose your membership plan</h1>
         <p className="mt-2 text-sm text-muted">
           New accounts start on Free. Select a paid plan to open P2P merchant payment details and continue onboarding.
@@ -109,7 +109,7 @@ export function OnboardingMembershipPage(): JSX.Element {
 
       <Card className="space-y-4 border border-foreground/10 bg-foreground/5">
         <div className="rounded-xl border border-foreground/10 bg-foreground/5 p-4">
-          <p className="text-xs uppercase tracking-[0.2em] text-success/75">Membership settlement status</p>
+          <p className="text-xs uppercase tracking-[0.2em] text-success">Membership settlement status</p>
           {upgradeRequests.length ? (
             <ul className="mt-3 space-y-2 text-sm text-muted/85">
               {upgradeRequests.map((request) => (
@@ -137,7 +137,7 @@ export function OnboardingMembershipPage(): JSX.Element {
         {plans.map((plan) => (
           <div key={plan.id} className="flex flex-col gap-3 rounded-xl border border-foreground/10 bg-foreground/5 p-4 md:flex-row md:items-center md:justify-between">
             <div>
-              <p className="text-sm uppercase tracking-[0.2em] text-success/75">Tier {plan.level}</p>
+              <p className="text-sm uppercase tracking-[0.2em] text-success">Tier {plan.level}</p>
               <h2 className="mt-1 text-xl font-semibold text-foreground">{plan.label}</h2>
               <p className="mt-1 text-sm text-muted">
                 {plan.currency} {plan.price.toLocaleString()} / {plan.durationDays} days

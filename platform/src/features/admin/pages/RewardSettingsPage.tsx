@@ -340,7 +340,7 @@ export function RewardSettingsPage(): JSX.Element {
         <div className="absolute inset-0 bg-[linear-gradient(120deg,transparent,hsl(var(--color-foreground)/0.03),transparent)]" />
         <div className="relative space-y-4">
           <div>
-            <p className="text-sm uppercase tracking-[0.24em] text-accent/70">Project-wide reward scope</p>
+            <p className="text-sm uppercase tracking-[0.24em] text-accent">Project-wide reward scope</p>
             <h1 className="mt-2 text-3xl font-semibold tracking-tight text-foreground md:text-4xl">Reward settings control plane</h1>
             <p className="mt-2 text-sm text-muted">Live reward controls pulled from project-wide platform settings across gamification, wallet policy, and promotional spin configuration.</p>
           </div>
@@ -375,7 +375,7 @@ export function RewardSettingsPage(): JSX.Element {
       {settings ? (
         <Card className="space-y-4 border border-border bg-surface-elevated">
           <div>
-            <p className="text-sm uppercase tracking-[0.24em] text-accent/70">Promotional spin controls</p>
+            <p className="text-sm uppercase tracking-[0.24em] text-accent">Promotional spin controls</p>
             <h2 className="mt-2 text-2xl font-semibold text-foreground">Onboarding spin rollout</h2>
             <p className="text-sm text-muted">Configure trigger pages, cooldowns, stage rollout, and vault reinstatement actions.</p>
           </div>
@@ -484,7 +484,7 @@ export function RewardSettingsPage(): JSX.Element {
       <Card className="space-y-4 border border-border bg-surface-elevated">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p className="text-sm uppercase tracking-[0.24em] text-accent/70">Campaign-level controls</p>
+            <p className="text-sm uppercase tracking-[0.24em] text-accent">Campaign-level controls</p>
             <h2 className="mt-2 text-2xl font-semibold text-foreground">Spin campaign lifecycle</h2>
             <p className="text-sm text-muted">Configure guaranteed-win onboarding, eligibility rules, daily limits, referral/membership gates, and expiration windows.</p>
           </div>
@@ -649,7 +649,7 @@ export function RewardSettingsPage(): JSX.Element {
 
       <Card className="space-y-4 border border-border bg-surface-elevated">
         <div>
-          <p className="text-sm uppercase tracking-[0.24em] text-accent/70">Prize inventory</p>
+          <p className="text-sm uppercase tracking-[0.24em] text-accent">Prize inventory</p>
           <h2 className="mt-2 text-2xl font-semibold text-foreground">Spin prize weights and stock</h2>
           <p className="text-sm text-muted">Create, edit, activate, and retire individual prize rows for the selected spin campaign.</p>
         </div>
@@ -741,7 +741,7 @@ export function RewardSettingsPage(): JSX.Element {
       <Card className="space-y-4 border border-border bg-surface-elevated">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p className="text-sm uppercase tracking-[0.24em] text-accent/70">Reward moderation</p>
+            <p className="text-sm uppercase tracking-[0.24em] text-accent">Reward moderation</p>
             <h2 className="mt-2 text-2xl font-semibold text-foreground">Pending and blocked promotional rewards</h2>
             <p className="text-sm text-muted">Review queued reservations, approve/revoke rewards, and perform reinstatement when needed.</p>
           </div>
@@ -773,7 +773,7 @@ export function RewardSettingsPage(): JSX.Element {
       <Card className="space-y-4 border border-border bg-surface-elevated">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p className="text-sm uppercase tracking-[0.24em] text-accent/70">Spin analytics</p>
+            <p className="text-sm uppercase tracking-[0.24em] text-accent">Spin analytics</p>
             <h2 className="mt-2 text-2xl font-semibold text-foreground">Funnel and fraud observability</h2>
             <p className="text-sm text-muted">Track spin attempts, wins, reward lifecycle, referral unlock progress, and abuse signal rates.</p>
           </div>

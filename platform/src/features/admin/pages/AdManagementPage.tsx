@@ -125,7 +125,7 @@ export function AdManagementPage(): JSX.Element {
         <Card className="border border-accent/30 bg-[linear-gradient(120deg,hsl(var(--chart-1)/0.14),hsl(var(--color-surface-elevated)))]">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
             <div className="space-y-2">
-              <p className="text-xs uppercase tracking-[0.24em] text-accent/80">Live enterprise controls</p>
+              <p className="text-xs uppercase tracking-[0.24em] text-accent">Live enterprise controls</p>
               <h2 className="text-2xl font-semibold text-foreground">Need launch timing, targeting, analytics, and risk review?</h2>
               <p className="max-w-3xl text-sm text-muted">
                 Open the live Ad Platform workspace for operational controls, campaign moderation, reporting filters, and fraud policy review.
@@ -154,7 +154,7 @@ export function AdManagementPage(): JSX.Element {
           <div className="absolute inset-0 bg-[linear-gradient(120deg,transparent,hsl(var(--color-foreground)/0.03),transparent)]" />
           <div className="relative flex flex-col gap-5 xl:flex-row xl:items-end xl:justify-between">
             <div className="max-w-3xl space-y-3">
-              <p className="text-sm uppercase tracking-[0.35em] text-accent/70">Growth operations</p>
+              <p className="text-sm uppercase tracking-[0.35em] text-accent">Growth operations</p>
               <h1 className="text-4xl font-semibold tracking-tight text-foreground md:text-5xl">Ad Management</h1>
               <p className="text-base text-muted">Live ad operations from the current campaign workspace and analytics feed.</p>
             </div>
@@ -186,7 +186,7 @@ export function AdManagementPage(): JSX.Element {
         <Card className="space-y-4 border border-border bg-surface-elevated">
           <div className="flex flex-col gap-2 xl:flex-row xl:items-end xl:justify-between">
             <div>
-              <p className="text-sm uppercase tracking-[0.24em] text-accent/70">Live ad operations</p>
+              <p className="text-sm uppercase tracking-[0.24em] text-accent">Live ad operations</p>
               <h2 className="mt-2 text-2xl font-semibold text-foreground">Campaign inventory</h2>
             </div>
             <div className="flex items-center gap-3">
