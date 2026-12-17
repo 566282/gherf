@@ -92,6 +92,7 @@ export function RewardHistoryPage() {
   const [isTransferHistoryExpanded, setIsTransferHistoryExpanded] = useState(false);
   const [isRewardHistoryExpanded, setIsRewardHistoryExpanded] = useState(false);
   const [isWalletAuditLogExpanded, setIsWalletAuditLogExpanded] = useState(false);
+  const [activeTab, setActiveTab] = useState<'overview' | 'activity'>('overview');
   const [transferFilterWalletType, setTransferFilterWalletType] = useState<'all' | WalletAccountType>('all');
   const [transferFilterStatus, setTransferFilterStatus] = useState<'all' | WalletTransfer['status']>('all');
   const [transferFilterCurrency, setTransferFilterCurrency] = useState<'all' | string>('all');
@@ -516,6 +517,20 @@ export function RewardHistoryPage() {
         </div>
       </Card>
 
+      <div className="flex flex-wrap gap-2">
+        {(['overview', 'activity'] as const).map((tab) => (
+          <button
+            key={tab}
+            type="button"
+            onClick={() => setActiveTab(tab)}
+            className={`rounded-full border px-4 py-2 text-sm font-medium transition ${activeTab === tab ? 'border-accent bg-accent text-accent-foreground' : 'border-foreground/10 bg-foreground/5 text-foreground hover:border-success/30'}`}
+          >
+            {tab.charAt(0).toUpperCase() + tab.slice(1)}
+          </button>
+        ))}
+      </div>
+
+      {activeTab === 'overview' ? (
       <Card id="wallet-summary">
         <div className="mb-6 grid gap-4 lg:grid-cols-3">
           <div className="rounded-xl border border-foreground/10 bg-foreground/5 p-4 text-sm text-muted">
@@ -759,10 +774,11 @@ export function RewardHistoryPage() {
               </div>
             ) : null}
           </div>
-        </div>
+                </div>
       </Card>
+      ) : null}
 
-
+      {activeTab === 'activity' ? (
       <div className="grid gap-6 xl:grid-cols-[1.2fr_0.8fr]">
         <Card>
           <div className="flex items-center justify-between gap-3">
@@ -1091,6 +1107,7 @@ export function RewardHistoryPage() {
           </Card>
         </div>
       </div>
+      ) : null}
     </div>
   );
 }
