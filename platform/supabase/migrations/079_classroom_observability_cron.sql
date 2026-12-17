@@ -9,6 +9,11 @@ CREATE EXTENSION IF NOT EXISTS supabase_vault;
 
 DO $$
 BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM vault.decrypted_secrets WHERE name = 'classroom_observability_service_role_key'
+  ) THEN
+    RAISE EXCEPTION 'Missing Vault secret classroom_observability_service_role_key';
+  END IF;
   IF EXISTS (SELECT 1 FROM cron.job WHERE jobname = 'classroom-observability-runner') THEN
     PERFORM cron.unschedule('classroom-observability-runner');
   END IF;
