@@ -762,28 +762,6 @@ export function RewardHistoryPage() {
         </div>
       </Card>
 
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-        <Card>
-          <p className="text-sm uppercase tracking-[0.2em] text-success">Withdrawable balance</p>
-          <p className="mt-3 text-3xl font-bold text-foreground">{formatCurrency(summary.withdrawableBalance, summary.currency)}</p>
-          <p className="mt-2 text-sm text-muted">Funds currently available for payout.</p>
-        </Card>
-        <Card>
-          <p className="text-sm uppercase tracking-[0.2em] text-success">Pending earnings</p>
-          <p className="mt-3 text-3xl font-bold text-foreground">{formatCurrency(summary.pendingEarnings, summary.currency)}</p>
-          <p className="mt-2 text-sm text-muted">Rewards waiting to be claimed into your wallet.</p>
-        </Card>
-        <Card>
-          <p className="text-sm uppercase tracking-[0.2em] text-success">Reserved withdrawals</p>
-          <p className="mt-3 text-3xl font-bold text-foreground">{formatCurrency(summary.reservedWithdrawals, summary.currency)}</p>
-          <p className="mt-2 text-sm text-muted">Pending requests held for review or processing.</p>
-        </Card>
-        <Card>
-          <p className="text-sm uppercase tracking-[0.2em] text-success">Rewards ledger</p>
-          <p className="mt-3 text-3xl font-bold text-foreground">{rewards.length}</p>
-          <p className="mt-2 text-sm text-muted">Historical reward events and status changes.</p>
-        </Card>
-      </div>
 
       <div className="grid gap-6 xl:grid-cols-[1.2fr_0.8fr]">
         <Card>
