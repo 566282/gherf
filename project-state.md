@@ -18,7 +18,8 @@
 - Added `src/services/api/classroomObservability.ts`, policy get/update helpers in `classroomContracts.ts`, server handler `src/server/classroomObservabilityRunner.ts`, and `classroom-observability-runner` Netlify/Supabase wrappers. The server requires a service-role or super-admin caller, counts review/blocked/held/blocked-tutor metrics in the policy window, evaluates thresholds, sends super-admin in-app alerts when cooldown allows, and updates cooldown state.
 - Updated `askLearningTutor` is unaffected. Added observability policy controls to `ClassroomOpsPage`, local Vite dev middleware, and the communication template label.
 - Tests: `src/test/classroomObservabilityAlerts.test.ts` (11 tests). Full Vitest suite (72 files, 252 tests) and `npm run typecheck` pass.
-- Live steps remain blocked without credentials: apply migration 078, deploy `classroom-observability-runner`, and invoke or schedule it in the target environment.
+- Scheduling: Supabase cron job `classroom-observability-runner` runs every 20 minutes and reads the service-role key from the Vault secret `classroom_observability_service_role_key` (migration 079). The public Netlify scheduler wrapper was removed; the runner endpoint requires a service-role bearer token.
+- Live steps verified: migration 078 and 079 applied, `classroom-observability-runner` deployed, Vault secret created, and cron job active. Threshold alerts and cooldown were tested with seeded data and then cleaned up.
 
 ## Delta Update - Phase 19 Classroom Telemetry Privacy and Rate Limits (2026-12-17)
 
