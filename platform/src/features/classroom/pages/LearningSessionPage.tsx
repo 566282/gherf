@@ -132,6 +132,8 @@ export function LearningSessionPage(): JSX.Element {
           </Button>
           <p className="text-sm text-muted">Session: {sessionId ?? 'not started'}</p>
         </div>
+
+        {startSessionMutation.error ? <p className="text-sm text-danger">{(startSessionMutation.error as Error).message}</p> : null}
       </Card>
 
       <Card className="space-y-4 p-4">

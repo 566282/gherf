@@ -15,6 +15,7 @@ import {
   listSpinCampaignsAdmin,
   listSpinPrizeInventory,
   reinstatePromotionalReward,
+  runPromotionalRewardOperations,
   upsertSpinCampaignAdmin,
   upsertSpinPrizeInventory,
   updatePromotionalSpinSettings,
@@ -121,6 +122,8 @@ export function RewardSettingsPage(): JSX.Element {
   const [rewardQueue, setRewardQueue] = useState<PromotionalRewardQueueItem[]>([]);
   const [analytics, setAnalytics] = useState<PromotionalSpinAnalyticsSummary | null>(null);
   const [analyticsRangeDays, setAnalyticsRangeDays] = useState(30);
+  const [operationsRunning, setOperationsRunning] = useState(false);
+  const [operationsMessage, setOperationsMessage] = useState('');
   const [reservationId, setReservationId] = useState('');
   const [syncMessage, setSyncMessage] = useState('Loading promotional controls...');
   const [saving, setSaving] = useState(false);
@@ -208,6 +211,28 @@ export function RewardSettingsPage(): JSX.Element {
   const refreshAnalytics = async () => {
     const result = await getPromotionalSpinAnalytics(analyticsRangeDays);
     setAnalytics(result);
+  };
+
+  const runVaultOperations = async () => {
+    setOperationsRunning(true);
+    try {
+      const result = await runPromotionalRewardOperations(200);
+      if (!result.ok) {
+        setOperationsMessage(`Vault operations blocked: ${result.error ?? 'unknown_error'}`);
+        return;
+      }
+
+      setOperationsMessage(`Vault operations completed: ${result.expired_count ?? 0} expired, ${result.milestones_sent ?? 0} milestone notifications sent across ${result.users_checked ?? 0} users.`);
+      try {
+        await Promise.all([refreshRewardQueue(), refreshAnalytics()]);
+      } catch {
+        // Operations already completed. Keep the result message when a follow-up refresh fails.
+      }
+    } catch {
+      setOperationsMessage('Unable to run vault operations right now.');
+    } finally {
+      setOperationsRunning(false);
+    }
   };
 
   const loadCampaignInventory = async (campaignId: string) => {
@@ -777,7 +802,10 @@ export function RewardSettingsPage(): JSX.Element {
             <h2 className="mt-2 text-2xl font-semibold text-foreground">Funnel and fraud observability</h2>
             <p className="text-sm text-muted">Track spin attempts, wins, reward lifecycle, referral unlock progress, and abuse signal rates.</p>
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
+            <Button type="button" onClick={() => void runVaultOperations()} disabled={operationsRunning}>
+              {operationsRunning ? 'Running vault ops...' : 'Run vault ops'}
+            </Button>
             <select className="input-base" value={analyticsRangeDays} onChange={(event) => setAnalyticsRangeDays(Math.max(1, Number(event.target.value) || 30))}>
               <option value={7}>Last 7 days</option>
               <option value={30}>Last 30 days</option>
@@ -786,6 +814,8 @@ export function RewardSettingsPage(): JSX.Element {
             <Button type="button" variant="ghost" onClick={() => void refreshAnalytics()}>Refresh analytics</Button>
           </div>
         </div>
+
+        <p className="text-xs text-muted">{operationsMessage || 'Run expiry and reminder operations to process overdue reservations and send due vault milestones.'}</p>
 
         {analytics ? (
           <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">

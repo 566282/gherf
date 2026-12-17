@@ -19,6 +19,7 @@ const appNavItems: NavItem[] = [
   { label: 'Orders', path: '/app/orders', description: 'Fiat purchases and P2P actions' },
   { label: 'Campaigns', path: '/app/campaigns', description: 'Browse available tasks' },
   { label: 'Classroom', path: '/app/classroom', description: 'Learn-to-earn catalog' },
+  { label: 'Roadmaps', path: '/app/classroom/roadmap', description: 'Skill tree and career tracks' },
   { label: 'Tasks', path: '/app/tasks', description: 'Complete actions' },
   { label: 'Notifications', path: '/app/notifications', description: 'Full inbox and history' },
   { label: 'Wallet', path: '/app/wallet', description: 'Rewards and history' },

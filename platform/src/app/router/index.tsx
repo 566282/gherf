@@ -13,6 +13,7 @@ import { LoginPage } from '@/features/auth/pages/LoginPage';
 import { SignupPage } from '@/features/auth/pages/SignupPage';
 import { ForgotPasswordPage } from '@/features/auth/pages/ForgotPasswordPage';
 import { ResetPasswordPage } from '@/features/auth/pages/ResetPasswordPage';
+import { VerifyEmailPage } from '@/features/auth/pages/VerifyEmailPage';
 
 // Public pages
 import { HomePage } from '@/features/home/pages/HomePage';
@@ -43,6 +44,7 @@ import { MyLearningPage } from '@/features/classroom/pages/MyLearningPage';
 import { MyCertificatesPage } from '@/features/classroom/pages/MyCertificatesPage';
 import { LearningWalletPage } from '@/features/classroom/pages/LearningWalletPage';
 import { CertificateVerificationPage } from '@/features/classroom/pages/CertificateVerificationPage';
+import { CareerRoadmapPage } from '@/features/classroom/pages/CareerRoadmapPage';
 import { ClassroomRouteGate } from '@/features/classroom/components/ClassroomRouteGate';
 
 // Admin/Campaign Manager pages
@@ -132,6 +134,7 @@ const routes: RouteObject[] = [
       { path: 'signup', loader: guestOnlyMiddleware(), element: <SignupPage /> },
       { path: 'forgot-password', loader: guestOnlyMiddleware(), element: <ForgotPasswordPage /> },
       { path: 'reset-password', loader: guestOnlyMiddleware(), element: <ResetPasswordPage /> },
+      { path: 'verify-email', element: <VerifyEmailPage /> },
       { path: 'unauthorized', element: <UnauthorizedPage /> },
       { path: 'suspension', element: <SuspensionNoticePage /> },
     ],
@@ -206,6 +209,14 @@ const routes: RouteObject[] = [
         element: (
           <ClassroomRouteGate scope="learner">
             <LearningWalletPage />
+          </ClassroomRouteGate>
+        ),
+      },
+      {
+        path: 'classroom/roadmap',
+        element: (
+          <ClassroomRouteGate scope="learner">
+            <CareerRoadmapPage />
           </ClassroomRouteGate>
         ),
       },

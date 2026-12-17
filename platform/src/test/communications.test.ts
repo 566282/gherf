@@ -1,5 +1,9 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
-import { sendAdminPaymentNotification } from '@/services/api/communications';
+import {
+  buildDefaultRetryPolicies,
+  computeNotificationRetryDelaySeconds,
+  sendAdminPaymentNotification,
+} from '@/services/api/communications';
 
 const rpcMock = vi.hoisted(() => vi.fn());
 
@@ -52,5 +56,30 @@ describe('sendAdminPaymentNotification', () => {
         source: 'payment',
       }),
     ).rejects.toThrow('rpc failed');
+  });
+});
+
+describe('notification retry backoff policy', () => {
+  const policy = { baseDelaySeconds: 60, backoffMultiplier: 2, maxDelaySeconds: 3600 };
+
+  it('computes exponential delay per attempt and caps at max delay', () => {
+    expect(computeNotificationRetryDelaySeconds(1, policy)).toBe(60);
+    expect(computeNotificationRetryDelaySeconds(2, policy)).toBe(120);
+    expect(computeNotificationRetryDelaySeconds(3, policy)).toBe(240);
+    expect(computeNotificationRetryDelaySeconds(10, policy)).toBe(3600);
+  });
+
+  it('builds default per-channel policies for all communication channels', () => {
+    const policies = buildDefaultRetryPolicies();
+    const channels = policies.map((entry) => entry.channel);
+
+    expect(channels).toEqual(['in_app', 'email', 'push', 'sms', 'whatsapp', 'telegram']);
+    expect(policies.find((entry) => entry.channel === 'email')).toMatchObject({
+      maxRetries: 5,
+      baseDelaySeconds: 60,
+      backoffMultiplier: 2,
+      maxDelaySeconds: 3600,
+      isEnabled: true,
+    });
   });
 });

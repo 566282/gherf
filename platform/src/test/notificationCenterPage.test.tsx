@@ -8,8 +8,11 @@ const apiState = vi.hoisted(() => ({
   listCommunicationTemplates: vi.fn(),
   listNotificationQueue: vi.fn(),
   listNotificationRetryHistory: vi.fn(),
+  listNotificationDeliveryReceipts: vi.fn(),
+  listNotificationChannelRetryPolicies: vi.fn(),
   processNotificationQueue: vi.fn(),
   retryNotificationQueueItem: vi.fn(),
+  requeueNotificationDeadLetter: vi.fn(),
   cancelNotificationQueueItem: vi.fn(),
   sendInternalMessage: vi.fn(),
   publishLiveAnnouncement: vi.fn(),
@@ -26,8 +29,11 @@ vi.mock('@/services/api/communications', () => ({
   listCommunicationTemplates: apiState.listCommunicationTemplates,
   listNotificationQueue: apiState.listNotificationQueue,
   listNotificationRetryHistory: apiState.listNotificationRetryHistory,
+  listNotificationDeliveryReceipts: apiState.listNotificationDeliveryReceipts,
+  listNotificationChannelRetryPolicies: apiState.listNotificationChannelRetryPolicies,
   processNotificationQueue: apiState.processNotificationQueue,
   retryNotificationQueueItem: apiState.retryNotificationQueueItem,
+  requeueNotificationDeadLetter: apiState.requeueNotificationDeadLetter,
   cancelNotificationQueueItem: apiState.cancelNotificationQueueItem,
   sendInternalMessage: apiState.sendInternalMessage,
   publishLiveAnnouncement: apiState.publishLiveAnnouncement,
@@ -69,9 +75,12 @@ describe('NotificationCenterPage', () => {
         status: 'failed',
         scheduled_for: '2026-07-10T00:00:00.000Z',
         sent_at: null,
-        retry_count: 1,
+        retry_count: 3,
         max_retries: 3,
         last_error: 'Temporary error',
+        next_attempt_at: null,
+        dead_lettered_at: '2026-07-05T12:00:00.000Z',
+        last_delivery_status: 'failed',
         metadata: { withdrawalRequestId: 'withdrawal-1' },
         created_at: '2026-07-05T12:00:00.000Z',
         updated_at: '2026-07-05T12:00:00.000Z',
@@ -79,8 +88,34 @@ describe('NotificationCenterPage', () => {
     ]);
 
     apiState.listNotificationRetryHistory.mockResolvedValue([]);
+    apiState.listNotificationDeliveryReceipts.mockResolvedValue([
+      {
+        id: 'receipt-1',
+        queueId: 'queue-1',
+        userId: 'user-1',
+        channel: 'email',
+        receiptType: 'delivered',
+        providerEventId: 'evt-1',
+        providerMessageId: 'msg-1',
+        errorMessage: null,
+        metadata: {},
+        occurredAt: '2026-07-05T12:05:00.000Z',
+      },
+    ]);
+    apiState.listNotificationChannelRetryPolicies.mockResolvedValue([
+      {
+        channel: 'email',
+        maxRetries: 5,
+        baseDelaySeconds: 60,
+        backoffMultiplier: 2,
+        maxDelaySeconds: 3600,
+        isEnabled: true,
+        updatedAt: '2026-07-05T12:00:00.000Z',
+      },
+    ]);
     apiState.processNotificationQueue.mockResolvedValue(1);
     apiState.retryNotificationQueueItem.mockResolvedValue(undefined);
+    apiState.requeueNotificationDeadLetter.mockResolvedValue(undefined);
     apiState.cancelNotificationQueueItem.mockResolvedValue(undefined);
     apiState.sendInternalMessage.mockResolvedValue(1);
     apiState.publishLiveAnnouncement.mockResolvedValue(1);
@@ -105,6 +140,20 @@ describe('NotificationCenterPage', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Cancel item' }));
     await waitFor(() => expect(apiState.cancelNotificationQueueItem).toHaveBeenCalledWith('queue-1'));
+  }, 15000);
+
+  it('shows delivery receipts, retry policies, and requeues dead-letter rows', async () => {
+    render(<NotificationCenterPage />);
+
+    await screen.findByText('Notification center');
+    expect(await screen.findByText('Provider delivery events')).toBeInTheDocument();
+    expect(screen.getByText('delivered')).toBeInTheDocument();
+    expect(screen.getByText('Per-channel backoff')).toBeInTheDocument();
+    expect(screen.getByText('x2 (max 3600s)')).toBeInTheDocument();
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Requeue' }));
+
+    await waitFor(() => expect(apiState.requeueNotificationDeadLetter).toHaveBeenCalledWith('queue-1'));
   }, 15000);
 
   it('processes due notifications from the queue control', async () => {

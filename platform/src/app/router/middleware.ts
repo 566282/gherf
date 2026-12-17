@@ -106,16 +106,16 @@ export function requireAuthMiddleware(requiredRoles?: UserRole[]) {
       return null;
     }
 
-    if (!profile.is_active) {
-      return null;
-    }
-
     if (profile.status === 'suspended' || profile.status === 'banned') {
       return redirect('/suspension');
     }
 
+    if (profile.status === 'pending_verification' || !profile.is_active) {
+      return redirect('/verify-email');
+    }
+
     if (profile.status !== 'active') {
-      return null;
+      return redirect('/verify-email');
     }
 
     if (requiredRoles && requiredRoles.length > 0 && !hasAnyRequiredRole(effectiveRole, requiredRoles)) {

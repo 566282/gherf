@@ -81,6 +81,72 @@ const adminDevServerPlugin = {
         return;
       }
 
+      if (
+        req.method === 'POST' &&
+        (url.pathname === '/api/classroom/tutor' || url.pathname === '/.netlify/functions/classroom-tutor')
+      ) {
+        let rawBody = '';
+        req.on('data', (chunk: Buffer) => {
+          rawBody += chunk.toString('utf8');
+        });
+
+        req.on('end', async () => {
+          try {
+            const { handler } = await import('./src/server/classroomTutor');
+            const response = await handler({
+              httpMethod: req.method,
+              headers,
+              body: rawBody,
+            });
+
+            res.statusCode = response.statusCode;
+            Object.entries(response.headers ?? {}).forEach(([key, value]) => {
+              res.setHeader(key, value);
+            });
+            res.end(response.body ?? '');
+          } catch (error) {
+            res.statusCode = 502;
+            res.setHeader('Content-Type', 'application/json');
+            res.end(JSON.stringify({ error: error instanceof Error ? error.message : 'Classroom tutor middleware failed.' }));
+          }
+        });
+
+        return;
+      }
+
+      if (
+        req.method === 'POST' &&
+        (url.pathname === '/api/classroom/observability/run' || url.pathname === '/.netlify/functions/classroom-observability-runner')
+      ) {
+        let rawBody = '';
+        req.on('data', (chunk: Buffer) => {
+          rawBody += chunk.toString('utf8');
+        });
+
+        req.on('end', async () => {
+          try {
+            const { handler } = await import('./src/server/classroomObservabilityRunner');
+            const response = await handler({
+              httpMethod: req.method,
+              headers,
+              body: rawBody,
+            });
+
+            res.statusCode = response.statusCode;
+            Object.entries(response.headers ?? {}).forEach(([key, value]) => {
+              res.setHeader(key, value);
+            });
+            res.end(response.body ?? '');
+          } catch (error) {
+            res.statusCode = 502;
+            res.setHeader('Content-Type', 'application/json');
+            res.end(JSON.stringify({ error: error instanceof Error ? error.message : 'Classroom observability runner middleware failed.' }));
+          }
+        });
+
+        return;
+      }
+
       next();
     });
   },

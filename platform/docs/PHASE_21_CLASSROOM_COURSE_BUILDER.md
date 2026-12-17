@@ -179,6 +179,14 @@ Admin editing behavior update:
 - Admin can update provider binding, title, description, status, duration, and full metadata JSON for seeded curricula.
 - This keeps seeded content dynamic and editable (not hardcoded in the UI).
 
+### Additional curriculum seed (2026-12-15)
+
+Implemented migration:
+
+- `supabase/migrations/071_classroom_ai_video_production_wmcs_seed.sql`
+
+This migration seeds an editable AI video production course for the Worldwide Missionary Chaplaincy School provider. It is linked from the AI Engineer career roadmap step seeded in `073_classroom_skill_tree_and_career_roadmaps.sql`.
+
 ## University Selector Completion
 
 Implemented learner entry flow on classroom home:

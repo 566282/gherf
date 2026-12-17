@@ -32,6 +32,10 @@ const templateLabels: Record<CommunicationTemplateKey, string> = {
   compliance_appeal_submitted: 'Compliance: appeal submitted',
   compliance_appeal_decided: 'Compliance: appeal decided',
   compliance_ops_alert: 'Compliance: operations alert',
+  classroom_ops_alert: 'Classroom: operations alert',
+  reward_vault_step_remaining: 'Reward vault: one step remaining',
+  reward_vault_expiring_soon: 'Reward vault: expiring soon',
+  reward_vault_unlocked: 'Reward vault: unlocked',
 };
 
 const channelLabels: Record<CommunicationChannel, string> = {

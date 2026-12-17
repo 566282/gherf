@@ -165,6 +165,15 @@ export interface PromotionalSpinAnalyticsSummary {
   referralCompletionRate: number;
 }
 
+export interface PromotionalRewardOperationsResult {
+  ok: boolean;
+  error?: string;
+  batch_size?: number;
+  expired_count?: number;
+  users_checked?: number;
+  milestones_sent?: number;
+}
+
 type SpinCampaignRow = {
   id: string;
   campaign_key: string;
@@ -690,6 +699,38 @@ export async function bindStoredReservationToUser(userId: string): Promise<void>
   if (payload?.ok) {
     clearStoredReservationToken();
   }
+}
+
+export async function notifyRewardVaultMilestones(userId: string): Promise<number> {
+  const { data, error } = await supabase.rpc('promotional_reward_notify_milestones', {
+    p_user_id: userId,
+  });
+
+  if (error) {
+    throw error;
+  }
+
+  const payload = (data ?? {}) as { ok?: boolean; sent_count?: number | string };
+  if (!payload.ok) {
+    return 0;
+  }
+
+  const sentCount = typeof payload.sent_count === 'number' ? payload.sent_count : Number(payload.sent_count ?? 0);
+  return Number.isFinite(sentCount) ? sentCount : 0;
+}
+
+export async function runPromotionalRewardOperations(batchSize = 200): Promise<PromotionalRewardOperationsResult> {
+  const rawBatchSize = Number.isFinite(batchSize) ? Math.round(batchSize) : 200;
+  const clampedBatchSize = Math.max(1, Math.min(1000, rawBatchSize));
+  const { data, error } = await supabase.rpc('promotional_reward_run_ops', {
+    p_batch_size: clampedBatchSize,
+  });
+
+  if (error) {
+    throw error;
+  }
+
+  return (data ?? { ok: false, error: 'empty_response' }) as PromotionalRewardOperationsResult;
 }
 
 export async function refreshPromotionalRequirements(userId?: string): Promise<void> {

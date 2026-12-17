@@ -411,13 +411,44 @@ Phase 17.9 - Testing, verification, rollout
   - `npm run test -- promotionalRewards.test.ts gamification.test.ts` passed,
   - `npm run build` passed.
 
+### Update (2026-12-15)
+
+- Vault milestone notification templates are added to `src/services/api/communications.ts`:
+  - `reward_vault_step_remaining`
+  - `reward_vault_expiring_soon`
+  - `reward_vault_unlocked`
+- Added migration `074_reward_vault_milestone_notifications.sql` with server-side milestone dispatch and dedupe:
+  - `promotional_reward_milestone_notifications` stores one row per reservation and milestone with `UNIQUE (reservation_id, milestone)`.
+  - `promotional_reward_dispatch_milestone` is an internal helper. It dedupes with `ON CONFLICT DO NOTHING` and queues `in_app`, `email`, and `push` rows in `notification_queue`. Only authenticated users can call the public RPCs.
+  - `promotional_reward_notify_milestones` refreshes requirements, selects `step_remaining` (one pending requirement remains) and `expiring_soon` (expires within 24 hours), and returns `sent_count`. It uses server time and rejects calls for another user.
+  - `promotional_reward_release` checks the caller, then dispatches the `unlocked` milestone on release inside a guarded block. A notification error does not block release.
+- Wired the server RPC at vault lifecycle transitions:
+  - `RewardVaultWidget` calls `notifyRewardVaultMilestones(userId)` after each status refresh.
+  - `notifyRewardVaultMilestones` calls `promotional_reward_notify_milestones`. It returns `sent_count` and throws on RPC errors, which the widget ignores.
+  - `releasePromotionalReward` calls `promotional_reward_release`. The release RPC dispatches the `unlocked` milestone.
+- Removed client-side `localStorage` dedupe and the unused client dispatch helper. Dedupe now works across devices.
+- Updated regression tests in `src/test/rewardVaultNotifications.test.ts` for the RPC wiring and migration 074 schema, dedupe, dispatch, and release behavior.
+- Spin prize inventory admin UI exists in the reward settings surface, and these notification templates are editable in the email template and notification center surfaces.
+
+### Update (2026-12-17)
+
+- Added migration `075_reward_vault_operations_automation.sql` with the `promotional_reward_run_ops` RPC:
+  - expires overdue active reservations in batches with `FOR UPDATE SKIP LOCKED`,
+  - marks `not_expired` failed and logs `reward_expired` events,
+  - dispatches due `step_remaining` and `expiring_soon` reminders for eligible users without starvation or duplicates, and skips users with unprocessed overdue reservations so expiry events are not skipped,
+  - allows super-admin authenticated callers and service-role workers only.
+- Added `runPromotionalRewardOperations` to `src/services/api/promotionalRewards.ts` and a `Run vault ops` action in `RewardSettingsPage`.
+- Added scheduled worker `platform/supabase/functions/promotional-rewards-runner/index.ts`.
+- Added tests in `src/test/rewardVaultNotifications.test.ts` and `src/test/rewardSettingsPage.test.tsx`.
+- Local validation passed: 36 PostgreSQL 19 checks across plain and Supabase-style schemas, full Vitest suite (69 files, 219 tests), `npm run typecheck`, and `npm run build`. See `platform/docs/PHASE_23_REWARD_VAULT_OPERATIONS.md`.
+
 ### Remaining work
 
-1. Apply migration `047_phase_17_promotional_spin_reward_vault.sql` to the target Supabase environment(s) and confirm RPC grants/policies in deployed infra.
+1. Apply migration `047_phase_17_promotional_spin_reward_vault.sql`, migration `074_reward_vault_milestone_notifications.sql`, and migration `075_reward_vault_operations_automation.sql` to the target Supabase environment(s) and confirm RPC grants/policies in deployed infra.
 2. Add additional integration tests for end-to-end flow (guest spin -> reserve -> signup bind -> requirement completion -> release) with Supabase test fixtures.
-3. Add dedicated admin UI for spin prize inventory CRUD (weights, stock, labels) and campaign-level guaranteed-first-spin toggle editing.
-4. Wire channel notifications (email/push/SMS templates) for vault milestones into communication templates and dispatch paths.
-5. Add observability dashboards/alerts on spin abuse signals, reserve expiry rates, and unlock funnel conversion.
+3. Deploy and schedule `promotional-rewards-runner` (Phase 23) and confirm the notification queue worker processes the queued vault milestone channels in deployed infra.
+4. Configure live provider secrets for email/push/SMS delivery of vault notifications.
+5. Add observability dashboards/alerts on spin abuse signals, reserve expiry rates, and unlock funnel conversion (the admin spin analytics surface shows current counts).
 
 ## Proposed Phase 17.2 Premium Spin Wheel UX Implementation Plan (Non-Breaking)
 

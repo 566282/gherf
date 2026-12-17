@@ -18,11 +18,15 @@ export const communicationTemplateKeys = [
   'compliance_appeal_submitted',
   'compliance_appeal_decided',
   'compliance_ops_alert',
+  'classroom_ops_alert',
+  'reward_vault_step_remaining',
+  'reward_vault_expiring_soon',
+  'reward_vault_unlocked',
 ] as const;
 
 export type CommunicationTemplateKey = (typeof communicationTemplateKeys)[number];
 
-export const communicationCategories = ['internal', 'transactional', 'live_announcement', 'promotional', 'compliance'] as const;
+export const communicationCategories = ['internal', 'transactional', 'live_announcement', 'promotional', 'compliance', 'classroom'] as const;
 
 export type CommunicationCategory = (typeof communicationCategories)[number];
 
@@ -87,8 +91,59 @@ type NotificationQueueRow = {
   retry_count: number;
   max_retries: number;
   last_error: string | null;
+  next_attempt_at?: string | null;
+  dead_lettered_at?: string | null;
+  last_delivery_status?: string | null;
   metadata: Record<string, unknown> | null;
   created_at: string;
+  updated_at: string;
+};
+
+export type NotificationReceiptType = 'sent' | 'delivered' | 'bounced' | 'failed' | 'opened' | 'clicked';
+
+export interface NotificationDeliveryReceipt {
+  id: string;
+  queueId: string | null;
+  userId: string;
+  channel: CommunicationChannel;
+  receiptType: NotificationReceiptType;
+  providerEventId: string | null;
+  providerMessageId: string | null;
+  errorMessage: string | null;
+  metadata: Record<string, unknown>;
+  occurredAt: string;
+}
+
+export interface NotificationChannelRetryPolicy {
+  channel: CommunicationChannel;
+  maxRetries: number;
+  baseDelaySeconds: number;
+  backoffMultiplier: number;
+  maxDelaySeconds: number;
+  isEnabled: boolean;
+  updatedAt: string;
+}
+
+type NotificationDeliveryReceiptRow = {
+  id: string;
+  queue_id: string | null;
+  user_id: string;
+  channel: string;
+  receipt_type: NotificationReceiptType;
+  provider_event_id: string | null;
+  provider_message_id: string | null;
+  error_message: string | null;
+  metadata: Record<string, unknown> | null;
+  occurred_at: string;
+};
+
+type NotificationChannelRetryPolicyRow = {
+  channel: string;
+  max_retries: number;
+  base_delay_seconds: number;
+  backoff_multiplier: number | string;
+  max_delay_seconds: number;
+  is_enabled: boolean;
   updated_at: string;
 };
 
@@ -339,6 +394,66 @@ function buildDefaultTemplate(key: CommunicationTemplateKey): CommunicationTempl
       pushTitle: 'Compliance operations alert',
       pushBody: '{{message_body}}',
       smsBody: 'Compliance ops alert: check admin dashboard for details.',
+      enabled: true,
+    };
+  }
+
+  if (key === 'classroom_ops_alert') {
+    return {
+      key,
+      name: 'Classroom operations alert',
+      description: 'Admin-only alert for classroom risk review spikes, blocked sessions, held rewards, and blocked tutor traffic.',
+      channels: ['in_app'],
+      subject: 'Classroom operations alert',
+      body: '{{message_body}}',
+      pushTitle: 'Classroom operations alert',
+      pushBody: '{{message_body}}',
+      smsBody: '',
+      enabled: true,
+    };
+  }
+
+  if (key === 'reward_vault_step_remaining') {
+    return {
+      key,
+      name: 'Reward vault step remaining',
+      description: 'Sent when a promotional reward is one unlock step away.',
+      channels: ['in_app', 'email', 'push'],
+      subject: 'One step left to unlock your reward',
+      body: 'Hi {{full_name}},\n\nYour reward is almost unlocked. Complete the remaining step to release it.',
+      pushTitle: 'One step left',
+      pushBody: 'Complete the last step to unlock your reward.',
+      smsBody: 'One step left to unlock your reward. Open your reward vault for details.',
+      enabled: true,
+    };
+  }
+
+  if (key === 'reward_vault_expiring_soon') {
+    return {
+      key,
+      name: 'Reward vault expiring soon',
+      description: 'Sent when a pending promotional reward is close to expiry.',
+      channels: ['in_app', 'email', 'push'],
+      subject: 'Your reserved reward expires soon',
+      body: 'Hi {{full_name}},\n\nYour reserved reward expires soon. Finish the remaining steps before the countdown ends.',
+      pushTitle: 'Reward expiring soon',
+      pushBody: 'Finish your remaining steps before the reward expires.',
+      smsBody: 'Your reserved reward expires soon. Open your reward vault to finish the steps.',
+      enabled: true,
+    };
+  }
+
+  if (key === 'reward_vault_unlocked') {
+    return {
+      key,
+      name: 'Reward vault unlocked',
+      description: 'Sent when a promotional reward is released to the wallet.',
+      channels: ['in_app', 'email', 'push'],
+      subject: 'Your reward is unlocked',
+      body: 'Hi {{full_name}},\n\nYour reward passed all unlock requirements and was released to your wallet.',
+      pushTitle: 'Reward unlocked',
+      pushBody: 'Your reward was released to your wallet.',
+      smsBody: 'Your reward is unlocked and released to your wallet.',
       enabled: true,
     };
   }
@@ -739,7 +854,7 @@ export async function sendAdminPaymentNotification(input: {
 export async function listNotificationQueue(limit = 12, offset = 0): Promise<NotificationQueueRow[]> {
   const { data, error } = await supabase
     .from('notification_queue')
-    .select('id,user_id,title,message,type,channel,category,template_key,status,scheduled_for,sent_at,retry_count,max_retries,last_error,metadata,created_at,updated_at')
+    .select('id,user_id,title,message,type,channel,category,template_key,status,scheduled_for,sent_at,retry_count,max_retries,last_error,next_attempt_at,dead_lettered_at,last_delivery_status,metadata,created_at,updated_at')
     .order('created_at', { ascending: false })
     .range(offset, offset + limit - 1);
 
@@ -762,6 +877,123 @@ export async function listNotificationRetryHistory(limit = 12): Promise<Notifica
   }
 
   return data as NotificationRetryRow[];
+}
+
+export function computeNotificationRetryDelaySeconds(
+  attemptNumber: number,
+  policy: Pick<NotificationChannelRetryPolicy, 'baseDelaySeconds' | 'backoffMultiplier' | 'maxDelaySeconds'>,
+): number {
+  const exponent = Math.max(0, Math.floor(attemptNumber) - 1);
+  const delay = policy.baseDelaySeconds * Math.pow(policy.backoffMultiplier, exponent);
+  return Math.round(Math.min(policy.maxDelaySeconds, Math.max(0, delay)));
+}
+
+export function buildDefaultRetryPolicies(): NotificationChannelRetryPolicy[] {
+  const defaults: Array<[CommunicationChannel, number, number, number, number, boolean]> = [
+    ['in_app', 2, 30, 2, 300, true],
+    ['email', 5, 60, 2, 3600, true],
+    ['push', 4, 30, 2, 1800, true],
+    ['sms', 3, 120, 2, 3600, true],
+    ['whatsapp', 3, 120, 2, 3600, true],
+    ['telegram', 3, 60, 2, 3600, true],
+  ];
+
+  return defaults.map(([channel, maxRetries, baseDelaySeconds, backoffMultiplier, maxDelaySeconds, isEnabled]) => ({
+    channel,
+    maxRetries,
+    baseDelaySeconds,
+    backoffMultiplier,
+    maxDelaySeconds,
+    isEnabled,
+    updatedAt: new Date(0).toISOString(),
+  }));
+}
+
+export async function listNotificationDeliveryReceipts(limit = 20): Promise<NotificationDeliveryReceipt[]> {
+  const { data, error } = await supabase
+    .from('notification_delivery_receipts')
+    .select('id,queue_id,user_id,channel,receipt_type,provider_event_id,provider_message_id,error_message,metadata,occurred_at')
+    .order('occurred_at', { ascending: false })
+    .limit(limit);
+
+  if (error || !data) {
+    return [];
+  }
+
+  return (data as NotificationDeliveryReceiptRow[]).map((row) => ({
+    id: row.id,
+    queueId: row.queue_id,
+    userId: row.user_id,
+    channel: communicationChannels.includes(row.channel as CommunicationChannel)
+      ? (row.channel as CommunicationChannel)
+      : 'in_app',
+    receiptType: row.receipt_type,
+    providerEventId: row.provider_event_id,
+    providerMessageId: row.provider_message_id,
+    errorMessage: row.error_message,
+    metadata: isRecord(row.metadata) ? row.metadata : {},
+    occurredAt: row.occurred_at,
+  }));
+}
+
+export async function listNotificationChannelRetryPolicies(): Promise<NotificationChannelRetryPolicy[]> {
+  const { data, error } = await supabase
+    .from('notification_channel_retry_policies')
+    .select('channel,max_retries,base_delay_seconds,backoff_multiplier,max_delay_seconds,is_enabled,updated_at')
+    .order('channel', { ascending: true });
+
+  if (error || !data) {
+    return buildDefaultRetryPolicies();
+  }
+
+  const rows = (data as NotificationChannelRetryPolicyRow[])
+    .filter((row) => communicationChannels.includes(row.channel as CommunicationChannel))
+    .map((row) => ({
+      channel: row.channel as CommunicationChannel,
+      maxRetries: Number(row.max_retries ?? 3),
+      baseDelaySeconds: Number(row.base_delay_seconds ?? 60),
+      backoffMultiplier: Number(row.backoff_multiplier ?? 2),
+      maxDelaySeconds: Number(row.max_delay_seconds ?? 3600),
+      isEnabled: Boolean(row.is_enabled),
+      updatedAt: row.updated_at,
+    }));
+
+  return rows.length ? rows : buildDefaultRetryPolicies();
+}
+
+export async function requeueNotificationDeadLetter(queueId: string): Promise<void> {
+  const { error } = await supabase.rpc('requeue_notification_dead_letter', {
+    p_queue_id: queueId,
+  });
+
+  if (error) throw error;
+}
+
+export async function recordNotificationDeliveryReceipt(input: {
+  queueId?: string | null;
+  userId: string;
+  channel: CommunicationChannel;
+  receiptType: NotificationReceiptType;
+  providerEventId?: string | null;
+  providerMessageId?: string | null;
+  errorMessage?: string | null;
+  metadata?: Record<string, unknown>;
+  occurredAt?: string;
+}): Promise<string | null> {
+  const response = (await supabase.rpc('record_notification_delivery_receipt', {
+    p_queue_id: input.queueId ?? null,
+    p_user_id: input.userId,
+    p_channel: input.channel,
+    p_receipt_type: input.receiptType,
+    p_provider_event_id: input.providerEventId ?? null,
+    p_provider_message_id: input.providerMessageId ?? null,
+    p_error_message: input.errorMessage ?? null,
+    p_metadata: input.metadata ?? {},
+    p_occurred_at: input.occurredAt ?? new Date().toISOString(),
+  })) as { data: unknown; error: Error | null };
+
+  if (response.error) throw response.error;
+  return typeof response.data === 'string' ? response.data : null;
 }
 
 export async function sendInternalMessage(input: {

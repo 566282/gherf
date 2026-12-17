@@ -31,6 +31,14 @@ export function ProtectedRoute({
     return <Navigate to="/login" replace />;
   }
 
+  if (user.status === 'suspended' || user.status === 'banned') {
+    return <Navigate to="/suspension" replace />;
+  }
+
+  if (user.status === 'pending_verification') {
+    return <Navigate to="/verify-email" replace />;
+  }
+
   if (requiredRoles && requiredRoles.length > 0 && !hasRole) {
     return <Navigate to="/unauthorized" replace />;
   }

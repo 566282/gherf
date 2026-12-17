@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/Button';
 import {
   getRewardVaultStatus,
   listRewardVaultHistory,
+  notifyRewardVaultMilestones,
   releasePromotionalReward,
   refreshPromotionalRequirements,
   type PromotionalEventItem,
@@ -56,6 +57,7 @@ export function RewardVaultWidget({ userId }: RewardVaultWidgetProps): JSX.Eleme
       const [status, timeline] = await Promise.all([getRewardVaultStatus(userId), listRewardVaultHistory()]);
       setReservations(status.reservations);
       setHistory(timeline);
+      void notifyRewardVaultMilestones(userId).catch(() => undefined);
       setSyncMessage('Reward vault synced.');
     } catch {
       setSyncMessage('Reward vault unavailable right now.');

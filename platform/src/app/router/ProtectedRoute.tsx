@@ -21,6 +21,14 @@ export function ProtectedRoute({ children, minimumRole = 'registered_user' }: Pr
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
+  if (profile.status === 'suspended' || profile.status === 'banned') {
+    return <Navigate to="/suspension" replace />;
+  }
+
+  if (profile.status === 'pending_verification') {
+    return <Navigate to="/verify-email" replace />;
+  }
+
   if (!profile.isActive || !hasRoleAccess(profile.role, minimumRole)) {
     return <Navigate to="/unauthorized" replace />;
   }

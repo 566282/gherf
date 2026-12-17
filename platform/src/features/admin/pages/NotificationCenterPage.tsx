@@ -11,11 +11,16 @@ import {
   cancelNotificationQueueItem,
   listCommunicationConfig,
   listCommunicationTemplates,
+  listNotificationChannelRetryPolicies,
+  listNotificationDeliveryReceipts,
   listNotificationQueue,
   listNotificationRetryHistory,
   processNotificationQueue,
+  requeueNotificationDeadLetter,
   retryNotificationQueueItem,
   type CommunicationConfig,
+  type NotificationChannelRetryPolicy,
+  type NotificationDeliveryReceipt,
 } from '@/services/api/communications';
 
 const channelLabels: Record<(typeof communicationChannels)[number], string> = {
@@ -59,12 +64,15 @@ export function NotificationCenterPage(): JSX.Element {
   const [templates, setTemplates] = useState<Array<{ key: string; name: string; description: string; channels: string[]; subject: string; body: string; enabled: boolean }>>([]);
   const [queueRows, setQueueRows] = useState<Awaited<ReturnType<typeof listNotificationQueue>>>([]);
   const [retryRows, setRetryRows] = useState<Awaited<ReturnType<typeof listNotificationRetryHistory>>>([]);
+  const [receiptRows, setReceiptRows] = useState<NotificationDeliveryReceipt[]>([]);
+  const [retryPolicies, setRetryPolicies] = useState<NotificationChannelRetryPolicy[]>([]);
   const [statusMessage, setStatusMessage] = useState('Loading notification center...');
   const [isProcessingQueue, setIsProcessingQueue] = useState(false);
   const [retryingQueueId, setRetryingQueueId] = useState<string | null>(null);
+  const [requeuingQueueId, setRequeuingQueueId] = useState<string | null>(null);
   const [selectedQueueRow, setSelectedQueueRow] = useState<Awaited<ReturnType<typeof listNotificationQueue>>[number] | null>(null);
   const [queueSearch, setQueueSearch] = useState('');
-  const [queueStatus, setQueueStatus] = useState<'all' | 'queued' | 'processing' | 'failed' | 'retry' | 'sent' | 'cancelled'>('all');
+  const [queueStatus, setQueueStatus] = useState<'all' | 'queued' | 'processing' | 'failed' | 'retry' | 'sent' | 'cancelled' | 'dead_letter'>('all');
   const [queuePage, setQueuePage] = useState(1);
   const [hasMoreQueuePages, setHasMoreQueuePages] = useState(false);
   const [users, setUsers] = useState<UserProfile[]>([]);
@@ -79,11 +87,13 @@ export function NotificationCenterPage(): JSX.Element {
 
   const loadData = async (pageNumber = queuePage) => {
     const queueOffset = (pageNumber - 1) * queuePageSize;
-    const [nextConfig, nextTemplates, nextQueueRows, nextRetryRows] = await Promise.all([
+    const [nextConfig, nextTemplates, nextQueueRows, nextRetryRows, nextReceipts, nextRetryPolicies] = await Promise.all([
       listCommunicationConfig(),
       listCommunicationTemplates(),
       listNotificationQueue(queuePageSize + 1, queueOffset),
       listNotificationRetryHistory(8),
+      listNotificationDeliveryReceipts(12),
+      listNotificationChannelRetryPolicies(),
     ]);
 
     setConfig(nextConfig);
@@ -91,6 +101,8 @@ export function NotificationCenterPage(): JSX.Element {
     setQueueRows(nextQueueRows.slice(0, queuePageSize));
     setHasMoreQueuePages(nextQueueRows.length > queuePageSize);
     setRetryRows(nextRetryRows);
+    setReceiptRows(nextReceipts);
+    setRetryPolicies(nextRetryPolicies);
   };
 
   useEffect(() => {
@@ -120,9 +132,10 @@ export function NotificationCenterPage(): JSX.Element {
         if (row.status === 'retry') accumulator.retrying += 1;
         if (row.status === 'sent') accumulator.sent += 1;
         if (row.status === 'cancelled') accumulator.cancelled += 1;
+        if (row.dead_lettered_at) accumulator.deadLetter += 1;
         return accumulator;
       },
-      { total: 0, queued: 0, processing: 0, failed: 0, retrying: 0, sent: 0, cancelled: 0 },
+      { total: 0, queued: 0, processing: 0, failed: 0, retrying: 0, sent: 0, cancelled: 0, deadLetter: 0 },
     );
 
     return counts;
@@ -178,7 +191,9 @@ export function NotificationCenterPage(): JSX.Element {
     const search = queueSearch.trim().toLowerCase();
 
     return queueRows.filter((row) => {
-      const matchesStatus = queueStatus === 'all' || row.status === queueStatus;
+      const matchesStatus =
+        queueStatus === 'all' ||
+        (queueStatus === 'dead_letter' ? Boolean(row.dead_lettered_at) : row.status === queueStatus);
       const matchesSearch =
         !search ||
         row.title.toLowerCase().includes(search) ||
@@ -234,6 +249,21 @@ export function NotificationCenterPage(): JSX.Element {
       setStatusMessage('Unable to retry the selected notification.');
     } finally {
       setRetryingQueueId(null);
+    }
+  };
+
+  const handleRequeueDeadLetter = async (queueId: string) => {
+    setRequeuingQueueId(queueId);
+    setStatusMessage('Requeuing dead-letter notification...');
+
+    try {
+      await requeueNotificationDeadLetter(queueId);
+      await loadData();
+      setStatusMessage('Dead-letter notification returned to the queue.');
+    } catch {
+      setStatusMessage('Unable to requeue the dead-letter notification.');
+    } finally {
+      setRequeuingQueueId(null);
     }
   };
 
@@ -341,11 +371,12 @@ export function NotificationCenterPage(): JSX.Element {
         </div>
       </Card>
 
-      <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-6">
+      <div className="grid gap-3 md:grid-cols-3 xl:grid-cols-7">
         <Card className="border border-border bg-surface-elevated p-4"><p className="text-sm text-muted">Queue total</p><p className="mt-2 text-3xl font-bold text-foreground">{queueMetrics.total}</p></Card>
         <Card className="border border-border bg-surface-elevated p-4"><p className="text-sm text-muted">Queued</p><p className="mt-2 text-3xl font-bold text-foreground">{queueMetrics.queued}</p></Card>
         <Card className="border border-border bg-surface-elevated p-4"><p className="text-sm text-muted">Processing</p><p className="mt-2 text-3xl font-bold text-foreground">{queueMetrics.processing}</p></Card>
         <Card className="border border-border bg-surface-elevated p-4"><p className="text-sm text-muted">Failed</p><p className="mt-2 text-3xl font-bold text-foreground">{queueMetrics.failed}</p></Card>
+        <Card className="border border-border bg-surface-elevated p-4"><p className="text-sm text-muted">Dead letter</p><p className="mt-2 text-3xl font-bold text-foreground">{queueMetrics.deadLetter}</p></Card>
         <Card className="border border-border bg-surface-elevated p-4"><p className="text-sm text-muted">Retrying</p><p className="mt-2 text-3xl font-bold text-foreground">{queueMetrics.retrying}</p></Card>
         <Card className="border border-border bg-surface-elevated p-4"><p className="text-sm text-muted">Cancelled</p><p className="mt-2 text-3xl font-bold text-foreground">{queueMetrics.cancelled}</p></Card>
       </div>
@@ -600,7 +631,7 @@ export function NotificationCenterPage(): JSX.Element {
               />
             </label>
             <div className="flex flex-wrap gap-2">
-              {(['all', 'queued', 'processing', 'failed', 'retry', 'sent', 'cancelled'] as const).map((option) => (
+              {(['all', 'queued', 'processing', 'failed', 'retry', 'sent', 'cancelled', 'dead_letter'] as const).map((option) => (
                 <button
                   key={option}
                   type="button"
@@ -610,7 +641,7 @@ export function NotificationCenterPage(): JSX.Element {
                   }}
                   className={option === queueStatus ? 'rounded-full bg-accent px-4 py-2 text-sm font-medium text-accent-foreground' : 'rounded-full border border-border bg-surface px-4 py-2 text-sm text-foreground'}
                 >
-                  {option.charAt(0).toUpperCase() + option.slice(1)}
+                  {option === 'dead_letter' ? 'Dead letter' : option.charAt(0).toUpperCase() + option.slice(1)}
                 </button>
               ))}
             </div>
@@ -715,6 +746,9 @@ export function NotificationCenterPage(): JSX.Element {
               <p><span className="text-foreground">Category:</span> {selectedQueueRow.category}</p>
               <p><span className="text-foreground">Scheduled:</span> {formatDate(selectedQueueRow.scheduled_for)}</p>
               <p><span className="text-foreground">Retries:</span> {selectedQueueRow.retry_count} / {selectedQueueRow.max_retries}</p>
+              <p><span className="text-foreground">Next attempt:</span> {formatDate(selectedQueueRow.next_attempt_at)}</p>
+              <p><span className="text-foreground">Delivery status:</span> {selectedQueueRow.last_delivery_status ?? 'pending'}</p>
+              <p><span className="text-foreground">Dead lettered:</span> {selectedQueueRow.dead_lettered_at ? formatDate(selectedQueueRow.dead_lettered_at) : 'No'}</p>
               <p><span className="text-foreground">Last error:</span> {selectedQueueRow.last_error ?? 'None'}</p>
               <div>
                 <p className="text-foreground">Message</p>
@@ -754,6 +788,121 @@ export function NotificationCenterPage(): JSX.Element {
           </Card>
         ) : null}
       </div>
+
+      <div className="grid gap-6 xl:grid-cols-2">
+        <Card className="space-y-4 border border-border bg-surface-elevated">
+          <p className="text-sm uppercase tracking-[0.24em] text-accent">Dead-letter queue</p>
+          <h2 className="text-2xl font-semibold text-foreground">Exhausted deliveries</h2>
+          <p className="text-sm text-muted">Queue rows that reached the per-channel retry limit. Requeue a row after fixing the cause.</p>
+          <div className="overflow-hidden rounded-2xl border border-border bg-surface">
+            <table className="min-w-full text-left text-sm">
+              <thead className="bg-surface-elevated text-muted">
+                <tr>
+                  <th className="px-4 py-3 font-medium uppercase tracking-[0.2em]">Title</th>
+                  <th className="px-4 py-3 font-medium uppercase tracking-[0.2em]">Channel</th>
+                  <th className="px-4 py-3 font-medium uppercase tracking-[0.2em]">Attempts</th>
+                  <th className="px-4 py-3 font-medium uppercase tracking-[0.2em]">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {queueRows.filter((row) => Boolean(row.dead_lettered_at)).map((row) => (
+                  <tr key={row.id} className="border-t border-border">
+                    <td className="px-4 py-3">
+                      <p className="font-medium text-foreground">{row.title}</p>
+                      <p className="mt-1 text-xs text-muted">{row.last_error ?? 'No error detail'}</p>
+                    </td>
+                    <td className="px-4 py-3 text-muted">{channelLabels[row.channel as keyof typeof channelLabels] ?? row.channel}</td>
+                    <td className="px-4 py-3 text-muted">{row.retry_count} / {row.max_retries}</td>
+                    <td className="px-4 py-3 text-muted">
+                      <button
+                        type="button"
+                        className="rounded-lg border border-border bg-surface px-3 py-1.5 text-xs font-medium text-foreground transition hover:bg-surface-elevated disabled:opacity-50"
+                        onClick={() => void handleRequeueDeadLetter(row.id)}
+                        disabled={requeuingQueueId === row.id}
+                      >
+                        {requeuingQueueId === row.id ? 'Requeuing...' : 'Requeue'}
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+                {!queueRows.some((row) => Boolean(row.dead_lettered_at)) ? (
+                  <tr>
+                    <td className="px-4 py-6 text-muted" colSpan={4}>No dead-letter notifications in this queue slice.</td>
+                  </tr>
+                ) : null}
+              </tbody>
+            </table>
+          </div>
+        </Card>
+
+        <Card className="space-y-4 border border-border bg-surface-elevated">
+          <p className="text-sm uppercase tracking-[0.24em] text-accent">Retry policies</p>
+          <h2 className="text-2xl font-semibold text-foreground">Per-channel backoff</h2>
+          <div className="overflow-hidden rounded-2xl border border-border bg-surface">
+            <table className="min-w-full text-left text-sm">
+              <thead className="bg-surface-elevated text-muted">
+                <tr>
+                  <th className="px-4 py-3 font-medium uppercase tracking-[0.2em]">Channel</th>
+                  <th className="px-4 py-3 font-medium uppercase tracking-[0.2em]">Max retries</th>
+                  <th className="px-4 py-3 font-medium uppercase tracking-[0.2em]">Base delay</th>
+                  <th className="px-4 py-3 font-medium uppercase tracking-[0.2em]">Backoff</th>
+                  <th className="px-4 py-3 font-medium uppercase tracking-[0.2em]">Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {retryPolicies.map((policy) => (
+                  <tr key={policy.channel} className="border-t border-border">
+                    <td className="px-4 py-3 text-foreground">{channelLabels[policy.channel]}</td>
+                    <td className="px-4 py-3 text-muted">{policy.maxRetries}</td>
+                    <td className="px-4 py-3 text-muted">{policy.baseDelaySeconds}s</td>
+                    <td className="px-4 py-3 text-muted">x{policy.backoffMultiplier} (max {policy.maxDelaySeconds}s)</td>
+                    <td className="px-4 py-3 text-muted">{policy.isEnabled ? 'Enabled' : 'Disabled'}</td>
+                  </tr>
+                ))}
+                {!retryPolicies.length ? (
+                  <tr>
+                    <td className="px-4 py-6 text-muted" colSpan={5}>No retry policies available yet.</td>
+                  </tr>
+                ) : null}
+              </tbody>
+            </table>
+          </div>
+        </Card>
+      </div>
+
+      <Card className="space-y-4 border border-border bg-surface-elevated">
+        <p className="text-sm uppercase tracking-[0.24em] text-accent">Delivery receipts</p>
+        <h2 className="text-2xl font-semibold text-foreground">Provider delivery events</h2>
+        <div className="overflow-hidden rounded-2xl border border-border bg-surface">
+          <table className="min-w-full text-left text-sm">
+            <thead className="bg-surface-elevated text-muted">
+              <tr>
+                <th className="px-4 py-3 font-medium uppercase tracking-[0.2em]">Event</th>
+                <th className="px-4 py-3 font-medium uppercase tracking-[0.2em]">Channel</th>
+                <th className="px-4 py-3 font-medium uppercase tracking-[0.2em]">Queue ID</th>
+                <th className="px-4 py-3 font-medium uppercase tracking-[0.2em]">Detail</th>
+                <th className="px-4 py-3 font-medium uppercase tracking-[0.2em]">When</th>
+              </tr>
+            </thead>
+            <tbody>
+              {receiptRows.map((receipt) => (
+                <tr key={receipt.id} className="border-t border-border">
+                  <td className="px-4 py-3 text-foreground">{receipt.receiptType}</td>
+                  <td className="px-4 py-3 text-muted">{channelLabels[receipt.channel]}</td>
+                  <td className="px-4 py-3 text-muted">{receipt.queueId ?? 'n/a'}</td>
+                  <td className="px-4 py-3 text-muted">{receipt.errorMessage ?? receipt.providerMessageId ?? 'Recorded'}</td>
+                  <td className="px-4 py-3 text-muted">{formatDate(receipt.occurredAt)}</td>
+                </tr>
+              ))}
+              {!receiptRows.length ? (
+                <tr>
+                  <td className="px-4 py-6 text-muted" colSpan={5}>No delivery receipts recorded yet.</td>
+                </tr>
+              ) : null}
+            </tbody>
+          </table>
+        </div>
+      </Card>
 
       <Card className="space-y-4 border border-border bg-surface-elevated">
         <p className="text-sm uppercase tracking-[0.24em] text-accent">Retry system</p>

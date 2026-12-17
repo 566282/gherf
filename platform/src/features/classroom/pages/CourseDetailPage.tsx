@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/Button';
 import { ErrorState, LoadingState } from '@/components/ui/DesignSystem';
 import { useAuth } from '@/app/providers/AuthProvider';
 import { enrollInCourse, getLearningCourse } from '@/services/api/classroom';
+import { LearningTutorPanel } from '@/features/classroom/components/LearningTutorPanel';
 
 export function CourseDetailPage(): JSX.Element {
   const { id = '' } = useParams();
@@ -85,7 +86,9 @@ export function CourseDetailPage(): JSX.Element {
         </Link>
       </div>
 
-      {enrollMutation.error ? <p className="text-sm text-danger">{(enrollMutation.error as Error).message}</p> : null}
+      {enrollMutation.error ? <p className="text-sm text-danger">{enrollMutation.error.message}</p> : null}
+
+      <LearningTutorPanel courseId={course.id} />
 
       <section className="space-y-3">
         <h2 className="text-xl font-semibold text-foreground">Modules and lessons</h2>

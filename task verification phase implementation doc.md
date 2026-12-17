@@ -381,7 +381,7 @@ Date started: 2026-08-03
 | Phase 9 | Partially implemented | Notification templates and queue exist. Provider delivery is not verified. |
 | Phase 10 | Partially implemented | Hardening and backfill code exists. Live rollout is not verified. |
 
-> Status corrected on December 13, 2026. This table said "Not started" for Phases 1 to 10, but the migration and services above are in the repository. `tsc --noEmit` passes and all 64 test files (179 tests) pass. That check does not prove that the phases work against the live Supabase project.
+> Status corrected on December 13, 2026. This table said "Not started" for Phases 1 to 10, but the migration and services above are in the repository. `tsc --noEmit` passes and all 72 test files (252 tests) pass. That check does not prove that the phases work against the live Supabase project.
 
 ### Phase 0 Completed Work
 

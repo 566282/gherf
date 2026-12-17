@@ -1,4 +1,16 @@
 import { supabase } from '@/services/supabase/client';
+import {
+  CLASSROOM_TUTOR_POLICY_KEY,
+  normalizeClassroomTutorPolicy,
+  type ClassroomTutorPolicy,
+} from '@/services/api/classroomTutorPolicy';
+import {
+  CLASSROOM_OBSERVABILITY_POLICY_KEY,
+  normalizeClassroomObservabilityPolicy,
+  type ClassroomObservabilityPolicy,
+} from '@/services/api/classroomObservability';
+
+export type { ClassroomTutorPolicy, ClassroomObservabilityPolicy };
 
 export const CLASSROOM_ROLLOUT_SETTINGS_KEY = 'classroom_rollout_settings';
 
@@ -134,6 +146,78 @@ export async function updateClassroomRolloutSettings(
       key: CLASSROOM_ROLLOUT_SETTINGS_KEY,
       value: merged,
       description: 'Classroom rollout, cohorting, and schema contract controls.',
+    },
+    { onConflict: 'key' },
+  );
+
+  if (error) {
+    throw error;
+  }
+
+  return merged;
+}
+
+export async function getClassroomTutorPolicy(): Promise<ClassroomTutorPolicy> {
+  const { data, error } = await supabase
+    .from('platform_settings')
+    .select('value')
+    .eq('key', CLASSROOM_TUTOR_POLICY_KEY)
+    .maybeSingle<{ value: unknown }>();
+
+  if (error) {
+    throw error;
+  }
+
+  return normalizeClassroomTutorPolicy(data?.value);
+}
+
+export async function updateClassroomTutorPolicy(
+  patch: Partial<ClassroomTutorPolicy>,
+): Promise<ClassroomTutorPolicy> {
+  const current = await getClassroomTutorPolicy();
+  const merged = normalizeClassroomTutorPolicy({ ...current, ...patch });
+
+  const { error } = await supabase.from('platform_settings').upsert(
+    {
+      key: CLASSROOM_TUTOR_POLICY_KEY,
+      value: merged,
+      description: 'Classroom AI tutor model policy, usage limits, and prompt safety controls.',
+    },
+    { onConflict: 'key' },
+  );
+
+  if (error) {
+    throw error;
+  }
+
+  return merged;
+}
+
+export async function getClassroomObservabilityPolicy(): Promise<ClassroomObservabilityPolicy> {
+  const { data, error } = await supabase
+    .from('platform_settings')
+    .select('value')
+    .eq('key', CLASSROOM_OBSERVABILITY_POLICY_KEY)
+    .maybeSingle<{ value: unknown }>();
+
+  if (error) {
+    throw error;
+  }
+
+  return normalizeClassroomObservabilityPolicy(data?.value);
+}
+
+export async function updateClassroomObservabilityPolicy(
+  patch: Partial<ClassroomObservabilityPolicy>,
+): Promise<ClassroomObservabilityPolicy> {
+  const current = await getClassroomObservabilityPolicy();
+  const merged = normalizeClassroomObservabilityPolicy({ ...current, ...patch });
+
+  const { error } = await supabase.from('platform_settings').upsert(
+    {
+      key: CLASSROOM_OBSERVABILITY_POLICY_KEY,
+      value: merged,
+      description: 'Classroom observability alert thresholds, monitoring window, and cooldown controls.',
     },
     { onConflict: 'key' },
   );

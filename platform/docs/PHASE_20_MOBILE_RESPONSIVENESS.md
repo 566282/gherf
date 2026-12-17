@@ -181,6 +181,22 @@ Flutter:
 - Risk: Table conversions may hide critical actions.
   - Mitigation: Define mandatory actions per row before conversion and test each flow.
 
+## Phase 5 Implementation Update (2026-12-15)
+
+Implemented in `lib/src/admin/admin_dashboard.dart`:
+
+- `LayoutBuilder` detects widths under 900px and switches the admin shell to mobile mode.
+- Mobile mode uses a `Drawer` for navigation with a close action after tab selection, plus an `AppBar` refresh action.
+- Desktop mode keeps the existing fixed sidebar and row layout.
+- Header actions wrap below the title on narrow widths.
+- Stats grid drops from 4 columns to 2 columns on mobile and uses a tighter aspect ratio on very narrow screens.
+- Charts stack vertically on narrow widths and remain side by side on desktop.
+- Users tab header chips wrap on narrow widths.
+
+Verification note:
+
+- The Dart/Flutter SDK is not installed in this VM, so `flutter analyze`, `flutter test`, and mobile visual checks remain blocked. See `docs/PHASE_22_RELEASE_VERIFICATION.md`.
+
 ## Done Definition
 Phase 20 is complete when:
 - All targeted dashboard pages pass mobile breakpoint validation.

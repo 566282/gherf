@@ -1,19 +1,10 @@
-# investment_pwa
+# Go4Wealth / GHERF
 
-A starter Flutter project.
+This repository holds two products.
 
-This root Flutter tree is a demo scaffold, not the production application. Use the `platform/` app for the production web release path unless this Flutter app is explicitly reworked to use a real backend auth and data layer.
+- `platform/` — the production web application: a React + Vite + Supabase campaign-reward platform (businesses create campaigns, users earn rewards for tasks). See `platform/README.md`.
+- `lib/` — a separate Flutter investment app (InvestPro) with its own auth, user dashboard, and admin dashboard. It is a second codebase, not a scaffold for `platform/`.
 
 ## Getting Started
 
-This project is a starting point for a Flutter application.
-
-A few resources to get you started if this is your first Flutter project:
-
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+For the web platform, see `platform/README.md`. For the Flutter app, use the Flutter toolchain in the repository root.

@@ -95,43 +95,82 @@ class _AdminDashboardState extends State<AdminDashboard>
       );
     }
 
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      body: FadeTransition(
-        opacity: _animController,
-        child: Row(
-          children: [
-            _buildSidebar(),
-            Expanded(
-              child: SafeArea(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.all(AppSpacing.lg),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final isMobile = constraints.maxWidth < 900;
+
+        return Scaffold(
+          backgroundColor: AppColors.background,
+          drawer: isMobile
+              ? Drawer(
+                  backgroundColor: AppColors.surface,
+                  child: SafeArea(child: _buildSidebar(inDrawer: true)),
+                )
+              : null,
+          appBar: isMobile
+              ? AppBar(
+                  backgroundColor: AppColors.surface,
+                  foregroundColor: AppColors.textPrimary,
+                  elevation: 0,
+                  title: Text(
+                    'Admin Panel',
+                    style: GoogleFonts.inter(
+                      color: AppColors.textPrimary,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  actions: [
+                    IconButton(
+                      tooltip: 'Refresh admin data',
+                      onPressed: _loadData,
+                      icon: Icon(Icons.refresh,
+                          color: AppColors.textSecondary, size: 20),
+                    ),
+                  ],
+                )
+              : null,
+          body: FadeTransition(
+            opacity: _animController,
+            child: isMobile
+                ? _buildMainContent(compact: true)
+                : Row(
                     children: [
-                      _buildHeader(),
-                      const SizedBox(height: AppSpacing.lg),
-                      _buildStatsGrid(),
-                      const SizedBox(height: AppSpacing.lg),
-                      if (_selectedTab == 0) _buildCharts(),
-                      if (_selectedTab == 1) _buildUsersTab(),
-                      if (_selectedTab == 2) _buildPendingApprovalsTab(),
-                      if (_selectedTab == 3) _buildRestrictedTab(),
-                      if (_selectedTab == 4) _buildInvestmentsTab(),
-                      if (_selectedTab == 5) _buildTransactionsTab(),
-                      if (_selectedTab == 6) _buildWithdrawalRequestsTab(),
+                      _buildSidebar(),
+                      Expanded(child: _buildMainContent(compact: false)),
                     ],
                   ),
-                ),
-              ),
-            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildMainContent({required bool compact}) {
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: EdgeInsets.all(compact ? AppSpacing.md : AppSpacing.lg),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _buildHeader(),
+            const SizedBox(height: AppSpacing.lg),
+            _buildStatsGrid(),
+            const SizedBox(height: AppSpacing.lg),
+            if (_selectedTab == 0) _buildCharts(),
+            if (_selectedTab == 1) _buildUsersTab(),
+            if (_selectedTab == 2) _buildPendingApprovalsTab(),
+            if (_selectedTab == 3) _buildRestrictedTab(),
+            if (_selectedTab == 4) _buildInvestmentsTab(),
+            if (_selectedTab == 5) _buildTransactionsTab(),
+            if (_selectedTab == 6) _buildWithdrawalRequestsTab(),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildSidebar() {
+  Widget _buildSidebar({bool inDrawer = false}) {
     final items = [
       {'icon': Icons.dashboard_outlined, 'label': 'Overview', 'idx': 0},
       {'icon': Icons.people_outline, 'label': 'Users', 'idx': 1},
@@ -143,7 +182,7 @@ class _AdminDashboardState extends State<AdminDashboard>
     ];
 
     return Container(
-      width: 220,
+      width: inDrawer ? double.infinity : 220,
       decoration: BoxDecoration(
         color: AppColors.surface,
         border: const Border(right: BorderSide(color: AppColors.border)),
@@ -198,6 +237,9 @@ class _AdminDashboardState extends State<AdminDashboard>
               onTap: () {
                 setState(() => _selectedTab = item['idx'] as int);
                 _loadData();
+                if (inDrawer) {
+                  Navigator.of(context).pop();
+                }
               },
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 200),
@@ -298,117 +340,144 @@ class _AdminDashboardState extends State<AdminDashboard>
   }
 
   Widget _buildHeader() {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    final compact = MediaQuery.sizeOf(context).width < 420;
+    final title = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Dashboard Overview',
-              style: GoogleFonts.playfairDisplay(
-                color: AppColors.textPrimary,
-                fontSize: 26,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            Text(
-              'Welcome back, ${_admin?.fullName ?? 'Admin'}',
-              style: GoogleFonts.inter(
-                color: AppColors.textSecondary,
-                fontSize: 14,
-              ),
-            ),
-          ],
+        Text(
+          'Dashboard Overview',
+          style: GoogleFonts.playfairDisplay(
+            color: AppColors.textPrimary,
+            fontSize: compact ? 22 : 26,
+            fontWeight: FontWeight.w700,
+          ),
         ),
-          Row(
-            children: [
-              GestureDetector(
-                onTap: _loadData,
-                child: Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: AppColors.surfaceLight,
-                    borderRadius: BorderRadius.circular(AppRadius.sm),
-                    border: Border.all(color: AppColors.border),
-                  ),
-                  child: Icon(Icons.refresh,
-                      color: AppColors.textSecondary, size: 18),
-                ),
-              ),
-              const SizedBox(width: 8),
-              if (_pendingUsers.isNotEmpty)
-              Container(
-                margin: const EdgeInsets.only(right: 8),
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                decoration: BoxDecoration(
-                  color: AppColors.warning.withOpacity(0.15),
-                  borderRadius: BorderRadius.circular(AppRadius.full),
-                  border: Border.all(
-                      color: AppColors.warning.withOpacity(0.3)),
-                ),
-                child: Row(
-                  children: [
-                    Icon(Icons.pending_actions,
-                        color: AppColors.warning, size: 14),
-                    const SizedBox(width: 4),
-                    Text(
-                      '${_pendingUsers.length} pending',
-                      style: GoogleFonts.inter(
-                        color: AppColors.warning,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-              decoration: BoxDecoration(
-                color: AppColors.success.withOpacity(0.1),
-                borderRadius: BorderRadius.circular(AppRadius.full),
-                border: Border.all(
-                    color: AppColors.success.withOpacity(0.3)),
-              ),
-              child: Row(
-                children: [
-                  Container(
-                    width: 8,
-                    height: 8,
-                    decoration: const BoxDecoration(
-                      color: AppColors.success,
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-                  const SizedBox(width: 6),
-                  Text(
-                    'System Online',
-                    style: GoogleFonts.inter(
-                      color: AppColors.success,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
+        Text(
+          'Welcome back, ${_admin?.fullName ?? 'Admin'}',
+          style: GoogleFonts.inter(
+            color: AppColors.textSecondary,
+            fontSize: 14,
+          ),
         ),
       ],
+    );
+
+    final actions = Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        GestureDetector(
+          onTap: _loadData,
+          child: Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: AppColors.surfaceLight,
+              borderRadius: BorderRadius.circular(AppRadius.sm),
+              border: Border.all(color: AppColors.border),
+            ),
+            child: Icon(Icons.refresh,
+                color: AppColors.textSecondary, size: 18),
+          ),
+        ),
+        if (_pendingUsers.isNotEmpty)
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            decoration: BoxDecoration(
+              color: AppColors.warning.withOpacity(0.15),
+              borderRadius: BorderRadius.circular(AppRadius.full),
+              border: Border.all(
+                  color: AppColors.warning.withOpacity(0.3)),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.pending_actions,
+                    color: AppColors.warning, size: 14),
+                const SizedBox(width: 4),
+                Text(
+                  '${_pendingUsers.length} pending',
+                  style: GoogleFonts.inter(
+                    color: AppColors.warning,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          decoration: BoxDecoration(
+            color: AppColors.success.withOpacity(0.1),
+            borderRadius: BorderRadius.circular(AppRadius.full),
+            border: Border.all(
+                color: AppColors.success.withOpacity(0.3)),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 8,
+                height: 8,
+                decoration: const BoxDecoration(
+                  color: AppColors.success,
+                  shape: BoxShape.circle,
+                ),
+              ),
+              const SizedBox(width: 6),
+              Text(
+                'System Online',
+                style: GoogleFonts.inter(
+                  color: AppColors.success,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (constraints.maxWidth >= 720) {
+          return Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Flexible(child: title),
+              const SizedBox(width: 12),
+              actions,
+            ],
+          );
+        }
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            title,
+            const SizedBox(height: 12),
+            actions,
+          ],
+        );
+      },
     );
   }
 
   Widget _buildStatsGrid() {
     final currencyFmt = NumberFormat.currency(symbol: '₦', decimalDigits: 0);
-    return GridView.count(
-      crossAxisCount: 4,
-      crossAxisSpacing: 12,
-      mainAxisSpacing: 12,
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      childAspectRatio: 1.5,
-      children: [
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final compact = constraints.maxWidth < 900;
+        return GridView.count(
+          crossAxisCount: compact ? 2 : 4,
+          crossAxisSpacing: 12,
+          mainAxisSpacing: 12,
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          childAspectRatio: constraints.maxWidth < 420 ? 1.2 : 1.5,
+          children: [
         _buildStatCard(
           'Total Users',
           '${_regularUsers.length}',
@@ -437,7 +506,9 @@ class _AdminDashboardState extends State<AdminDashboard>
           AppColors.success,
           '+15.2%',
         ),
-      ],
+          ],
+        );
+      },
     );
   }
 
@@ -490,13 +561,7 @@ class _AdminDashboardState extends State<AdminDashboard>
   }
 
   Widget _buildCharts() {
-    return Column(
-      children: [
-        Row(
-          children: [
-            Expanded(
-              flex: 2,
-              child: GlassCard(
+    final revenueCard = GlassCard(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -617,11 +682,9 @@ class _AdminDashboardState extends State<AdminDashboard>
                     ),
                   ],
                 ),
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: GlassCard(
+              );
+
+    final distributionCard = GlassCard(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -699,11 +762,28 @@ class _AdminDashboardState extends State<AdminDashboard>
                     _buildLegendItem('Elite', AppColors.error),
                   ],
                 ),
-              ),
-            ),
+              );
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (constraints.maxWidth < 860) {
+          return Column(
+            children: [
+              revenueCard,
+              const SizedBox(height: 12),
+              distributionCard,
+            ],
+          );
+        }
+
+        return Row(
+          children: [
+            Expanded(flex: 2, child: revenueCard),
+            const SizedBox(width: 12),
+            Expanded(child: distributionCard),
           ],
-        ),
-      ],
+        );
+      },
     );
   }
 
@@ -734,8 +814,11 @@ class _AdminDashboardState extends State<AdminDashboard>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        Wrap(
+          spacing: 12,
+          runSpacing: 8,
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             Text(
               'All Users (${_regularUsers.length})',
@@ -745,7 +828,10 @@ class _AdminDashboardState extends State<AdminDashboard>
                 fontWeight: FontWeight.w700,
               ),
             ),
-            Row(
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -764,7 +850,6 @@ class _AdminDashboardState extends State<AdminDashboard>
                     ),
                   ),
                 ),
-                const SizedBox(width: 8),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                   decoration: BoxDecoration(

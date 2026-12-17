@@ -4,6 +4,37 @@
 **Status**: Withdrawal workflow W6–W8 rollout implemented + production build verified  
 **Validation**: Platform build succeeds and the new withdrawal runtime-settings regression tests pass
 
+## Delta Update - Phase 19 Classroom AI Tutor Provider Wiring (2026-12-17)
+
+- Added migration `077_classroom_tutor_provider_policy.sql` with configurable `classroom_tutor_policy`: model, daily message limit, prompt/response limits, output token limit, temperature, and tutor system prompt.
+- Added `src/services/api/classroomTutorPolicy.ts`, tutor policy get/update helpers in `classroomContracts.ts`, server handler `src/server/classroomTutor.ts`, and `classroom-tutor` Netlify/Supabase wrappers. The server checks the user session, classroom rollout and tutor policy flags, prompt safety/length/PII redaction, daily usage limits, and calls an OpenAI-compatible provider using `TUTOR_AI_API_KEY` and optional `TUTOR_AI_API_URL`. It requires an HTTPS provider URL in production, allows HTTP only for localhost outside production, and keeps line breaks and tabs in tutor text.
+- Updated `askLearningTutor` to call the server endpoint with the user session token. Removed the local summary response and direct message insert. Added tutor policy controls to `ClassroomOpsPage` and local Vite dev middleware.
+- Tests: `src/test/classroomTutorProvider.test.ts` (11 tests). Full Vitest suite (71 files, 241 tests) and `npm run typecheck` pass.
+- Live steps remain blocked without credentials: apply migration 077, set tutor function secrets, deploy `classroom-tutor`, and verify live provider responses and usage limits.
+
+## Delta Update - Phase 19 Classroom Observability Alerts (2026-12-17)
+
+- Added migration `078_classroom_observability_alerts.sql` with configurable `classroom_observability_policy` thresholds and the `classroom_ops_alert` communication template.
+- Added `src/services/api/classroomObservability.ts`, policy get/update helpers in `classroomContracts.ts`, server handler `src/server/classroomObservabilityRunner.ts`, and `classroom-observability-runner` Netlify/Supabase wrappers. The server requires a service-role or super-admin caller, counts review/blocked/held/blocked-tutor metrics in the policy window, evaluates thresholds, sends super-admin in-app alerts when cooldown allows, and updates cooldown state.
+- Updated `askLearningTutor` is unaffected. Added observability policy controls to `ClassroomOpsPage`, local Vite dev middleware, and the communication template label.
+- Tests: `src/test/classroomObservabilityAlerts.test.ts` (11 tests). Full Vitest suite (72 files, 252 tests) and `npm run typecheck` pass.
+- Live steps remain blocked without credentials: apply migration 078, deploy `classroom-observability-runner`, and invoke or schedule it in the target environment.
+
+## Delta Update - Phase 19 Classroom Telemetry Privacy and Rate Limits (2026-12-17)
+
+- Added migration `076_classroom_telemetry_privacy_and_rate_limits.sql` with configurable `classroom_telemetry_policy` limits, fixed-window rate-limit triggers on `learning_sessions` and `learning_events`, recursive PII redaction, payload size caps, existing-row backfill, and internal function revokes.
+- Added `src/services/api/classroomPrivacy.ts` and wired sanitization into `startLearningSession` and `appendLearningEvent`. `LearningSessionPage` now shows session start errors.
+- Local validation: migration 076 passed 26 PostgreSQL 19 checks (0 failed) across plain and Supabase-style default privileges. Full Vitest suite (70 files, 229 tests) and `npm run typecheck` pass.
+- Live steps remain blocked without credentials: apply migration 076 to the target Supabase project and verify triggers, rate limits, and RLS with live sessions.
+
+## Delta Update - Phase 23 Reward Vault Operations Automation (2026-12-17)
+
+- Added migration `075_reward_vault_operations_automation.sql` with `promotional_reward_run_ops(p_batch_size INTEGER DEFAULT 200)`. It expires overdue active reservations in batches and dispatches due reward vault reminders for eligible users. Super-admin authenticated callers and the service-role worker are allowed; anon and regular authenticated callers are denied.
+- Added `runPromotionalRewardOperations` in `src/services/api/promotionalRewards.ts`, a `Run vault ops` action in `RewardSettingsPage`, and scheduled worker `platform/supabase/functions/promotional-rewards-runner/index.ts`.
+- Local validation: migration 075 passed 36 PostgreSQL 19 checks (0 failed) across plain and Supabase-style grant schemas. Full Vitest suite (69 files, 219 tests), `npm run typecheck`, and `npm run build` pass.
+- Review fixes: reminder sweep skips users with unprocessed overdue reservations; the admin result message stays visible when a follow-up refresh fails; the edge worker requires a service-role bearer token or an authenticated super-admin session.
+- Live steps remain blocked without credentials: apply migrations 047/074/075 to the target Supabase project, deploy and schedule the worker, confirm notification delivery, and capture live RLS evidence. See `platform/docs/PHASE_23_REWARD_VAULT_OPERATIONS.md`.
+
 ## Delta Update - Withdrawal Workflow W6–W8
 
 ### Implementation Status
@@ -153,13 +184,24 @@ Comprehensive production-readiness review covering:
 
 ✅ **Build-time environment variables** — Resolved. `platform/.github/workflows/ci.yml` and `ci-deploy.yml` now pass `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` to the build. The values still must exist as repository secrets for `ci.yml` and repository variables for `ci-deploy.yml`.
 
-❌ **Auth state convergence** — `src/hooks/useAuth.ts` reads from Zustand while `src/app/providers/AuthProvider.tsx` manages separate React state. They should use a single source of truth to prevent inconsistencies.
+✅ **Auth state convergence** — Resolved. `src/hooks/useAuth.ts` now reads from `AuthProvider` as the single auth source.
 
-❌ **Form accessibility** — Auth forms (`LoginPage`, `SignupPage`, `ForgotPasswordPage`, password reset) need explicit `<label>` associations and `aria-describedby` on validation errors.
+✅ **Form accessibility** — Resolved. Auth and campaign forms now include labels, hints, and ARIA status/error semantics.
 
-❌ **External error reporting** — `src/lib/logger.ts` only writes to console. Add a `VITE_ERROR_REPORTING_DSN` env var and hook up Sentry or Datadog inside `logError()`.
+⚠️ **External error reporting** — Partially resolved. `src/lib/logger.ts` now posts to `VITE_ERROR_REPORTING_ENDPOINT` with redaction and environment tags, but the endpoint secret and vendor account still must be configured in deployment.
 
-✅ **Expanded test coverage** — Resolved. `platform/src/test` now holds 64 test files and 179 tests. All 64 files pass and `tsc --noEmit` passes (checked December 13, 2026, after installing the `platform` dependencies from the lockfile). Live-database and RLS boundary behaviour is still not covered by these tests.
+✅ **Expanded test coverage** — Resolved. `platform/src/test` holds 72 test files and 252 tests. All pass, and `npm run typecheck` passes (checked December 17, 2026). Migrations 072 and 073 were also validated on local PostgreSQL 19. Live-database and RLS boundary behaviour on the target Supabase project is still not covered; see `platform/docs/PHASE_22_RELEASE_VERIFICATION.md`.
+
+## Delta Update - Release Verification and Phase Completion (2026-12-15)
+
+- Phase 22 local release verification is complete. Live migration, RLS, deployment secret, error-reporting vendor, and notification provider steps remain blocked without credentials. See `platform/docs/PHASE_22_RELEASE_VERIFICATION.md`.
+- Email confirmation activation from migrations 052 and 053 is covered by `platform/src/test/emailConfirmationActivation.test.tsx`.
+- Pending and inactive profiles are redirected to `/verify-email`, with resend and refresh controls on `VerifyEmailPage`.
+- Notification delivery receipts, per-channel retry policies, exponential backoff, and dead-letter requeue are implemented in migration 072, communications service, Notification Center UI, and tests. Migration 072 now copies the effective channel retry limit to the queue row so admin counts match the active policy.
+- Migrations 072 and 073 passed local PostgreSQL 19 application and behavior checks with stubbed Supabase schemas and roles.
+- Reward vault milestone notifications are wired server-side with migration 074 dedupe and release dispatch, and reward vault operations automation is in migration 075 with admin and scheduled worker triggers. See `platform/docs/PHASE_23_REWARD_VAULT_OPERATIONS.md`. Tests are in `platform/src/test/rewardVaultNotifications.test.ts` and `platform/src/test/rewardSettingsPage.test.tsx`.
+- Classroom skill tree and career roadmaps (migration 073, service, `CareerRoadmapPage`, route `/app/classroom/roadmap`, navigation) and the AI tutor panel on course detail are implemented with tests.
+- Flutter admin dashboard mobile shell uses a drawer, responsive stats grid, stacked charts, and wrapping headers. Flutter analyze/test remain blocked because the Dart SDK is not installed here.
 
 ---
 

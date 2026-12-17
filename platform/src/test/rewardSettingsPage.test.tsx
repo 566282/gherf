@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { RewardSettingsPage } from '@/features/admin/pages/RewardSettingsPage';
 
@@ -20,6 +20,7 @@ const promoState = vi.hoisted(() => ({
   listSpinCampaignsAdmin: vi.fn(),
   listSpinPrizeInventory: vi.fn(),
   reinstatePromotionalReward: vi.fn(),
+  runPromotionalRewardOperations: vi.fn(),
   upsertSpinCampaignAdmin: vi.fn(),
   upsertSpinPrizeInventory: vi.fn(),
   updatePromotionalSpinSettings: vi.fn(),
@@ -47,6 +48,7 @@ vi.mock('@/services/api/promotionalRewards', () => ({
   listSpinCampaignsAdmin: promoState.listSpinCampaignsAdmin,
   listSpinPrizeInventory: promoState.listSpinPrizeInventory,
   reinstatePromotionalReward: promoState.reinstatePromotionalReward,
+  runPromotionalRewardOperations: promoState.runPromotionalRewardOperations,
   upsertSpinCampaignAdmin: promoState.upsertSpinCampaignAdmin,
   upsertSpinPrizeInventory: promoState.upsertSpinPrizeInventory,
   updatePromotionalSpinSettings: promoState.updatePromotionalSpinSettings,
@@ -66,6 +68,7 @@ describe('RewardSettingsPage', () => {
     promoState.listSpinCampaignsAdmin.mockReset();
     promoState.listSpinPrizeInventory.mockReset();
     promoState.reinstatePromotionalReward.mockReset();
+    promoState.runPromotionalRewardOperations.mockReset();
     promoState.upsertSpinCampaignAdmin.mockReset();
     promoState.upsertSpinPrizeInventory.mockReset();
     promoState.updatePromotionalSpinSettings.mockReset();
@@ -162,9 +165,45 @@ describe('RewardSettingsPage', () => {
     render(<RewardSettingsPage />);
 
     expect(await screen.findByText('Reward settings control plane')).toBeInTheDocument();
-    expect(screen.getByText('Season of Momentum')).toBeInTheDocument();
-    expect(screen.getByText('USD 25-5000')).toBeInTheDocument();
-    expect(screen.getByText('production')).toBeInTheDocument();
+    expect(await screen.findByText('Season of Momentum')).toBeInTheDocument();
+    expect(await screen.findByText('USD 25-5000')).toBeInTheDocument();
+    expect(await screen.findByText('production')).toBeInTheDocument();
     expect(screen.queryByText('Rules enabled')).not.toBeInTheDocument();
+  });
+
+  it('runs reward vault operations from the admin surface', async () => {
+    promoState.runPromotionalRewardOperations.mockResolvedValue({
+      ok: true,
+      batch_size: 200,
+      expired_count: 2,
+      users_checked: 5,
+      milestones_sent: 3,
+    });
+
+    render(<RewardSettingsPage />);
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Run vault ops' }));
+
+    expect(await screen.findByText('Vault operations completed: 2 expired, 3 milestone notifications sent across 5 users.')).toBeInTheDocument();
+    expect(promoState.runPromotionalRewardOperations).toHaveBeenCalledWith(200);
+  });
+
+  it('keeps the completed operations message when a follow-up refresh fails', async () => {
+    promoState.runPromotionalRewardOperations.mockResolvedValue({
+      ok: true,
+      batch_size: 200,
+      expired_count: 1,
+      users_checked: 2,
+      milestones_sent: 1,
+    });
+
+    render(<RewardSettingsPage />);
+
+    await screen.findByText('Season of Momentum');
+    promoState.listPromotionalRewardQueue.mockRejectedValueOnce(new Error('network'));
+    fireEvent.click(screen.getByRole('button', { name: 'Run vault ops' }));
+
+    expect(await screen.findByText('Vault operations completed: 1 expired, 1 milestone notifications sent across 2 users.')).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Run vault ops' })).toBeEnabled();
   });
 });

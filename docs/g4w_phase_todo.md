@@ -10,7 +10,7 @@ Source basis:
 
 This checklist separates functionality already implemented in the repository from work that still requires implementation, live-environment validation, or release configuration. A migration or runbook is not treated as live verification until it has been executed against the target Supabase project.
 
-Status: Phases 1–5 are code-complete for their documented scope. Phase 6 is in progress and is the current release gate.
+Status: Phases 1–5 are code-complete for their documented scope. Phase 6 local verification is complete; live migration, RLS, secret, and provider checks remain blocked without credentials. See `platform/docs/PHASE_22_RELEASE_VERIFICATION.md`.
 
 ## Completed in code
 
@@ -63,7 +63,7 @@ Exit criteria:
 - All role and ownership checks pass in the live project.
 - No client workflow depends on an unrestricted table or RPC.
 
-### 6.2 Auth, role access, and post-verification activation — NOT COMPLETE
+### 6.2 Auth, role access, and post-verification activation — LOCAL COMPLETE; LIVE BLOCKED
 
 Implementation plan:
 
@@ -77,13 +77,16 @@ Implementation plan:
 Completed:
 
 - Email/password auth, resend verification, password reset, role metadata, protected routes, middleware, and role gates are implemented.
-- The restricted-route failure has been narrowed to verified profiles remaining in `pending_verification` after email confirmation.
+- Migration `052_sync_profile_on_email_confirmation.sql` promotes a pending profile to `active` when `email_confirmed_at` is set and logs `email_confirmed`.
+- Migration `053_backfill_confirmed_auth_users.sql` backfills confirmed auth users to active profiles while keeping unconfirmed users pending.
+- Route middleware now redirects `pending_verification` and inactive profiles to `/verify-email`. Client route guards do the same.
+- Added `VerifyEmailPage` with resend and status refresh controls.
+- Added `platform/src/test/emailConfirmationActivation.test.tsx` regression coverage for migrations 052/053, middleware, route guard, and the verify-email page.
 
 Yet to do:
 
-- Fix and verify the post-email-verification profile status transition.
-- Run end-to-end role and activation checks against live Supabase Auth.
-- Confirm session/profile state converges after verification and token refresh.
+- Run end-to-end role and activation checks against live Supabase Auth (blocked: needs live project and email delivery).
+- Confirm session/profile state converges after verification and token refresh in the live environment.
 
 Exit criteria:
 
@@ -91,7 +94,7 @@ Exit criteria:
 - Unverified or inactive accounts cannot access protected workflows.
 - Cross-role route access is denied in both UI navigation and direct URL access.
 
-### 6.3 Automated auth, protected-route, and dashboard coverage — NOT COMPLETE
+### 6.3 Automated auth, protected-route, and dashboard coverage — LOCAL COMPLETE; LIVE BLOCKED
 
 Implementation plan:
 
@@ -105,12 +108,17 @@ Implementation plan:
 Completed:
 
 - Vitest setup is deterministic and targeted suites exist for dashboards, protected routes, campaigns/tasks, wallets, admin modules, and event tracking.
+- Email-verification-to-activation regression tests are added in `platform/src/test/emailConfirmationActivation.test.tsx`.
+- Notification delivery hardening tests cover retry policy math and migrations 072/073.
+- Reward vault operations automation is implemented in migration 075, the admin `Run vault ops` control, and `promotional-rewards-runner`. Local validation passed 36 PostgreSQL 19 checks across plain and Supabase-style grant schemas, full Vitest suite (69 files, 219 tests), and typecheck; live migration, worker scheduling, and provider checks remain blocked. See `platform/docs/PHASE_23_REWARD_VAULT_OPERATIONS.md`.
+- Classroom telemetry rate limits and PII privacy controls are implemented in migration 076, `classroomPrivacy.ts`, and classroom service wiring. Local validation passed 26 PostgreSQL 19 checks across plain and Supabase-style default privileges; full Vitest suite (70 files, 229 tests) and typecheck pass. Live migration apply and live trigger/RLS checks remain blocked. See `platform/docs/PHASE_19_CLASSROOM_LEARN_TO_EARN.md`.
+- Classroom roadmap and tutor UI tests cover progress rendering and tutor requests.
+- Classroom AI tutor provider wiring is implemented in migration 077, `classroomTutorPolicy.ts`, `src/server/classroomTutor.ts`, the `classroom-tutor` function wrappers, admin policy controls, and client wiring. Tests cover policy normalization, prompt safety/redaction, line-break preservation, HTTPS provider URLs, daily usage limits, provider calls, provider failures, and client error display. Full Vitest suite (71 files, 241 tests) and typecheck pass. Live migration apply, provider secret setup, endpoint deployment, and live responses remain blocked.
+- Classroom observability alerts are implemented in migration 078, `classroomObservability.ts`, `src/server/classroomObservabilityRunner.ts`, the `classroom-observability-runner` function wrappers, admin policy controls, and communication template wiring. Tests cover migration 078, policy and state normalization, alert evaluation, cooldown behavior, runner authorization, alert sending, no-alert cases, disabled policy, and duplicate cooldown handling. Full Vitest suite (72 files, 252 tests) and typecheck pass. Live migration apply, function deployment, and scheduled invocation remain blocked.
 
 Yet to do:
 
-- Add the missing email-verification-to-activation regression tests.
-- Broaden route and dashboard workflow coverage to failure, refresh, and permission-denied states.
-- Add an integration/E2E layer that exercises real Supabase behavior or a controlled Supabase test project.
+- Add an integration/E2E layer that exercises real Supabase behavior or a controlled Supabase test project (blocked: needs live project).
 
 Exit criteria:
 
@@ -118,7 +126,7 @@ Exit criteria:
 - Protected-route and dashboard tests cover both success and denial paths.
 - CI passes the expanded suite without relying on production credentials.
 
-### 6.4 Deployment secrets, observability, and external error reporting — NOT COMPLETE
+### 6.4 Deployment secrets, observability, and external error reporting — BLOCKED (live credentials)
 
 Implementation plan:
 
@@ -156,14 +164,16 @@ Exit criteria:
 | 3 | Advertiser/business dashboard | Code complete |
 | 4 | Cross-cutting database, CI, and test hardening | Code complete; live verification pending |
 | 5 | Automatic event-tracking campaign engine | Code complete; live migration/RLS verification pending |
-| 6 | Production validation and release hardening | In progress |
+| 6 | Production validation and release hardening | Local verification complete; live steps blocked |
+| 22 | Release verification | Local checks complete; live steps blocked (see `platform/docs/PHASE_22_RELEASE_VERIFICATION.md`) |
+| 23 | Reward vault operations automation | Local implementation and validation complete; live migration, worker schedule, and provider checks blocked (see `platform/docs/PHASE_23_REWARD_VAULT_OPERATIONS.md`) |
 
 ## Recommended execution order
 
-1. Fix the verified-account activation transition.
-2. Add auth and protected-route regression coverage for that transition.
-3. Apply migrations and execute the live RLS verification runbook.
-4. Configure deployment secrets and external observability.
+1. ~~Fix the verified-account activation transition.~~ Done (migrations 052/053, middleware, route guard, verify-email page).
+2. ~~Add auth and protected-route regression coverage for that transition.~~ Done (`emailConfirmationActivation.test.tsx`).
+3. Apply migrations and execute the live RLS verification runbook (blocked: needs live Supabase credentials).
+4. Configure deployment secrets and external observability (blocked: needs deployment and vendor access).
 5. Run preview and production smoke tests, then close Phase 6 only when all exit criteria pass.
 
 ## Release evidence to retain

@@ -127,8 +127,37 @@ Migration: `supabase/migrations/006_communication_system.sql`
 
 - Phase 9.2: Completed. Template editing and template listing now share `communication_templates` as the primary backend source.
 - Phase 9.3: Completed in code. Provider adapters now cover email, push, and SMS-family channels (SMS/WhatsApp/Telegram) through Supabase Edge Functions.
-- Phase 9.4: Delivery receipt ingestion and per-channel delivery status dashboard.
-- Phase 9.5: Per-channel retry policies, exponential backoff tuning, and dead-letter queue workflows.
+- Phase 9.4: Completed in code. Delivery receipts table, ingestion RPC, and delivery status display are implemented.
+- Phase 9.5: Completed in code. Per-channel retry policies, exponential backoff, and dead-letter requeue workflow are implemented.
+
+## Phase 9.4 and 9.5: Delivery Receipts, Retry Policies, and Dead Letters (2026-12-15)
+
+### What changed
+
+- Added migration `supabase/migrations/072_notification_delivery_receipts_and_dead_letter.sql`:
+  - `notification_queue` adds `next_attempt_at`, `dead_lettered_at`, and `last_delivery_status`.
+  - `notification_delivery_receipts` stores `sent`, `delivered`, `bounced`, `failed`, `opened`, and `clicked` events with dedupe on `provider_event_id` and RLS policies.
+  - `notification_channel_retry_policies` stores per-channel `max_retries`, `base_delay_seconds`, `backoff_multiplier`, `max_delay_seconds`, and `is_enabled` with seeded defaults for all six channels.
+  - `process_notification_queue` now uses per-channel retry limits and exponential backoff, records receipts, and marks exhausted rows with `dead_lettered_at`. On a failed attempt it also copies the effective policy limit into the queue row `max_retries`, so admin counts match the active policy.
+  - New RPCs: `notification_retry_delay_seconds`, `requeue_notification_dead_letter`, and `record_notification_delivery_receipt`.
+- Updated `src/services/api/communications.ts`:
+  - `listNotificationDeliveryReceipts`, `listNotificationChannelRetryPolicies`, `requeueNotificationDeadLetter`, `recordNotificationDeliveryReceipt`.
+  - Retry math helper `computeNotificationRetryDelaySeconds` and `buildDefaultRetryPolicies`.
+- Updated `src/features/admin/pages/NotificationCenterPage.tsx`:
+  - Delivery receipt table, per-channel backoff policy table, dead-letter queue with requeue action, dead-letter filter, and queue detail fields.
+- Tests:
+  - `src/test/communications.test.ts` (retry math and defaults).
+  - `src/test/notificationCenterPage.test.tsx` (receipts, policies, requeue).
+  - `src/test/classroomRoadmapProgress.test.ts` (migration 072 assertions).
+- Local Postgres 19 validation passed for migration 072:
+  - Applied twice without error.
+  - Verified 6 seeded policies, 4 RLS policies, backoff values, retry scheduling, dead-letter transition, requeue, receipt dedupe, and authenticated RLS reads.
+
+### Still blocked
+
+- Apply migration 072 to the target Supabase project.
+- Wire provider webhook callbacks from the email, push, and SMS edge functions to `record_notification_delivery_receipt` using live provider secrets.
+- Verify live queue processing and retry timing with real provider responses.
 
 ## Phase 9.2: Template Source Unification (Completed)
 

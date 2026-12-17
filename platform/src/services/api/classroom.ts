@@ -5,6 +5,11 @@ import {
   type ClassroomRolloutSettings,
   validateLearningEventEnvelope,
 } from '@/services/api/classroomContracts';
+import {
+  assertClassroomTelemetryPayloadSize,
+  sanitizeClassroomTelemetryPayload,
+  sanitizeClassroomTelemetrySource,
+} from '@/services/api/classroomPrivacy';
 
 type JsonValue = string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue };
 
@@ -355,6 +360,7 @@ export interface StartLearningSessionInput {
   courseId: string;
   lessonId?: string;
   source?: string;
+  metadata?: Record<string, unknown>;
 }
 
 export interface AppendLearningEventInput {
@@ -936,6 +942,13 @@ export async function listLearningHomeFeed(input: LearningHomeFeedInput = {}): P
 export async function startLearningSession(input: StartLearningSessionInput): Promise<LearningSessionRow> {
   await requireClassroomRollout('learner');
 
+  const source = sanitizeClassroomTelemetrySource(input.source);
+  const metadata = sanitizeClassroomTelemetryPayload({
+    ...(input.metadata ?? {}),
+    source,
+  });
+  assertClassroomTelemetryPayloadSize(metadata);
+
   const { data, error } = await supabase
     .from('learning_sessions')
     .insert({
@@ -944,9 +957,7 @@ export async function startLearningSession(input: StartLearningSessionInput): Pr
       course_id: input.courseId,
       lesson_id: input.lessonId ?? null,
       started_at: new Date().toISOString(),
-      metadata: {
-        source: input.source ?? 'web',
-      },
+      metadata,
     })
     .select('id,user_id,enrollment_id,course_id,lesson_id,started_at,ended_at,active_seconds,focus_seconds,visibility_loss_count,average_playback_speed,risk_score,risk_status,metadata,created_at,updated_at')
     .single();
@@ -961,6 +972,12 @@ export async function appendLearningEvent(input: AppendLearningEventInput): Prom
 
   validateLearningEventEnvelope(input.event);
 
+  const payload = sanitizeClassroomTelemetryPayload({
+    schemaVersion: input.event.schemaVersion,
+    ...input.event.payload,
+  });
+  assertClassroomTelemetryPayloadSize(payload);
+
   const { error } = await supabase.from('learning_events').insert({
     session_id: input.sessionId,
     user_id: input.userId,
@@ -968,11 +985,8 @@ export async function appendLearningEvent(input: AppendLearningEventInput): Prom
     lesson_id: input.lessonId ?? null,
     event_type: input.event.eventType,
     event_time: input.event.eventTime,
-    payload: {
-      schemaVersion: input.event.schemaVersion,
-      ...input.event.payload,
-    },
-    source: input.event.source,
+    payload,
+    source: sanitizeClassroomTelemetrySource(input.event.source),
   });
 
   if (error) throw error;
@@ -1349,42 +1363,63 @@ export async function verifyCertificate(verificationId: string): Promise<Learnin
   return (data as LearningCertificateRow | null) ?? null;
 }
 
-export async function askLearningTutor(input: LearningTutorInput): Promise<{ id: string; response: string }> {
+function resolveClassroomTutorEndpoint(): string {
+  const configured = typeof import.meta !== 'undefined' && import.meta.env?.VITE_CLASSROOM_TUTOR_ENDPOINT
+    ? String(import.meta.env.VITE_CLASSROOM_TUTOR_ENDPOINT).trim()
+    : '';
+  return configured || '/.netlify/functions/classroom-tutor';
+}
+
+export async function askLearningTutor(
+  input: LearningTutorInput,
+): Promise<{ id: string; response: string; tokensUsed?: number; model?: string }> {
   await requireClassroomRollout('tutor');
 
-  const { count: historyCount, error: historyError } = await supabase
-    .from('learning_tutor_messages')
-    .select('id', { count: 'exact', head: true })
-    .eq('user_id', input.userId)
-    .gte('created_at', new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString());
+  const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+  if (sessionError) throw sessionError;
 
-  if (historyError) throw historyError;
+  const accessToken = sessionData.session?.access_token;
+  if (!accessToken) {
+    throw new Error('Authentication required.');
+  }
 
-  const dailyCount = historyCount ?? 0;
-  const response = `Tutor summary: ${input.prompt.trim().slice(0, 180)}${input.prompt.trim().length > 180 ? '...' : ''}`;
-
-  const { data, error } = await supabase
-    .from('learning_tutor_messages')
-    .insert({
-      user_id: input.userId,
-      course_id: input.courseId ?? null,
-      lesson_id: input.lessonId ?? null,
+  const response = await fetch(resolveClassroomTutorEndpoint(), {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${accessToken}`,
+    },
+    body: JSON.stringify({
+      courseId: input.courseId,
+      lessonId: input.lessonId,
       prompt: input.prompt,
-      response,
-      tokens_used: Math.max(50, input.prompt.split(/\s+/).length * 2),
-      status: 'completed',
-      metadata: {
-        dailyUsageCount: dailyCount + 1,
-      },
-    })
-    .select('id,response')
-    .single();
+    }),
+  });
 
-  if (error) throw error;
+  let body: Record<string, unknown> = {};
+  try {
+    const parsed = await response.json();
+    body = isRecord(parsed) ? parsed : {};
+  } catch {
+    body = {};
+  }
+
+  if (!response.ok) {
+    const message = typeof body.error === 'string' && body.error.trim()
+      ? body.error.trim()
+      : 'Unable to ask tutor right now.';
+    throw new Error(message);
+  }
+
+  if (typeof body.id !== 'string' || typeof body.response !== 'string') {
+    throw new Error('Tutor service returned an invalid response.');
+  }
 
   return {
-    id: String(data.id),
-    response: String(data.response),
+    id: body.id,
+    response: body.response,
+    tokensUsed: typeof body.tokensUsed === 'number' ? body.tokensUsed : undefined,
+    model: typeof body.model === 'string' ? body.model : undefined,
   };
 }
 
@@ -1809,4 +1844,281 @@ export async function listLearningLeaderboard(periodKey: string, limit = 100): P
     score: Number(row.score ?? 0),
     rank: Number(row.rank ?? 0),
   }));
+}
+
+export type LearningStepStatus = 'completed' | 'in_progress' | 'not_started';
+
+export interface LearningSkillNode {
+  id: string;
+  pathId: string;
+  slug: string;
+  title: string;
+  description: string;
+  level: number;
+  prerequisiteNodeId?: string;
+  courseId?: string;
+  sortOrder: number;
+  metadata: Record<string, unknown>;
+}
+
+export interface LearningSkillPath {
+  id: string;
+  slug: string;
+  name: string;
+  description: string;
+  domain: string;
+  status: string;
+  nodes: LearningSkillNode[];
+  metadata: Record<string, unknown>;
+}
+
+export interface LearningCareerRoadmapStep {
+  id: string;
+  roadmapId: string;
+  stepOrder: number;
+  title: string;
+  description: string;
+  skillNodeId?: string;
+  courseId?: string;
+  courseTitle?: string;
+  estimatedWeeks: number;
+  rewardProjection: number;
+  status: LearningStepStatus;
+  metadata: Record<string, unknown>;
+}
+
+export interface LearningCareerRoadmap {
+  id: string;
+  slug: string;
+  title: string;
+  description: string;
+  targetRole: string;
+  status: string;
+  steps: LearningCareerRoadmapStep[];
+  progressPercent: number;
+  metadata: Record<string, unknown>;
+}
+
+export interface RecommendedLearningStep {
+  roadmapId: string;
+  roadmapTitle: string;
+  stepId: string;
+  stepOrder: number;
+  title: string;
+  courseId?: string;
+  courseTitle?: string;
+  status: LearningStepStatus;
+  estimatedWeeks: number;
+}
+
+type LearningSkillPathRow = {
+  id: string;
+  slug: string;
+  name: string;
+  description: string | null;
+  domain: string;
+  status: string;
+  metadata: JsonValue | null;
+};
+
+type LearningSkillNodeRow = {
+  id: string;
+  path_id: string;
+  slug: string;
+  title: string;
+  description: string | null;
+  level: number;
+  prerequisite_node_id: string | null;
+  course_id: string | null;
+  sort_order: number;
+  metadata: JsonValue | null;
+};
+
+type LearningCareerRoadmapRow = {
+  id: string;
+  slug: string;
+  title: string;
+  description: string | null;
+  target_role: string;
+  status: string;
+  metadata: JsonValue | null;
+};
+
+type LearningCareerRoadmapStepRow = {
+  id: string;
+  roadmap_id: string;
+  step_order: number;
+  title: string;
+  description: string | null;
+  skill_node_id: string | null;
+  course_id: string | null;
+  estimated_weeks: number;
+  reward_projection: number | string;
+  metadata: JsonValue | null;
+};
+
+type LearningEnrollmentProgressRow = {
+  course_id: string;
+  status: string;
+  progress_percent: number | string | null;
+};
+
+export function resolveRoadmapStepStatus(
+  courseId: string | null | undefined,
+  enrollments: Array<{ courseId: string; status: string; progressPercent: number }>,
+): LearningStepStatus {
+  if (!courseId) return 'not_started';
+
+  const enrollment = enrollments.find((entry) => entry.courseId === courseId);
+  if (!enrollment) return 'not_started';
+  if (enrollment.status === 'completed' || enrollment.progressPercent >= 100) return 'completed';
+  if (enrollment.status === 'dropped' || enrollment.status === 'blocked') return 'not_started';
+  return 'in_progress';
+}
+
+export async function listLearningSkillPaths(): Promise<LearningSkillPath[]> {
+  await requireClassroomRollout('learner');
+
+  const [pathsResult, nodesResult] = await Promise.all([
+    supabase
+      .from('learning_skill_paths')
+      .select('id,slug,name,description,domain,status,metadata')
+      .eq('status', 'active')
+      .order('domain', { ascending: true }),
+    supabase
+      .from('learning_skill_nodes')
+      .select('id,path_id,slug,title,description,level,prerequisite_node_id,course_id,sort_order,metadata')
+      .order('sort_order', { ascending: true }),
+  ]);
+
+  if (pathsResult.error) throw pathsResult.error;
+  if (nodesResult.error) throw nodesResult.error;
+
+  const nodesByPath = new Map<string, LearningSkillNode[]>();
+  for (const row of (nodesResult.data ?? []) as LearningSkillNodeRow[]) {
+    const bucket = nodesByPath.get(row.path_id) ?? [];
+    bucket.push({
+      id: row.id,
+      pathId: row.path_id,
+      slug: row.slug,
+      title: row.title,
+      description: row.description ?? '',
+      level: Number(row.level ?? 1),
+      prerequisiteNodeId: row.prerequisite_node_id ?? undefined,
+      courseId: row.course_id ?? undefined,
+      sortOrder: Number(row.sort_order ?? 0),
+      metadata: toRecord(row.metadata),
+    });
+    nodesByPath.set(row.path_id, bucket);
+  }
+
+  return ((pathsResult.data ?? []) as LearningSkillPathRow[]).map((row) => ({
+    id: row.id,
+    slug: row.slug,
+    name: row.name,
+    description: row.description ?? '',
+    domain: row.domain,
+    status: row.status,
+    nodes: nodesByPath.get(row.id) ?? [],
+    metadata: toRecord(row.metadata),
+  }));
+}
+
+export async function listLearningCareerRoadmaps(userId?: string): Promise<LearningCareerRoadmap[]> {
+  await requireClassroomRollout('learner');
+
+  const [roadmapsResult, stepsResult, coursesResult, enrollmentsResult] = await Promise.all([
+    supabase
+      .from('learning_career_roadmaps')
+      .select('id,slug,title,description,target_role,status,metadata')
+      .eq('status', 'active')
+      .order('title', { ascending: true }),
+    supabase
+      .from('learning_career_roadmap_steps')
+      .select('id,roadmap_id,step_order,title,description,skill_node_id,course_id,estimated_weeks,reward_projection,metadata')
+      .order('step_order', { ascending: true }),
+    supabase.from('learning_courses').select('id,title'),
+    userId
+      ? supabase
+          .from('learning_enrollments')
+          .select('course_id,status,progress_percent')
+          .eq('user_id', userId)
+      : Promise.resolve({ data: [], error: null }),
+  ]);
+
+  if (roadmapsResult.error) throw roadmapsResult.error;
+  if (stepsResult.error) throw stepsResult.error;
+  if (coursesResult.error) throw coursesResult.error;
+  if (enrollmentsResult.error) throw enrollmentsResult.error;
+
+  const courseTitleById = new Map<string, string>();
+  for (const row of (coursesResult.data ?? []) as Array<{ id: string; title: string }>) {
+    courseTitleById.set(row.id, row.title);
+  }
+
+  const enrollments = ((enrollmentsResult.data ?? []) as LearningEnrollmentProgressRow[]).map((row) => ({
+    courseId: row.course_id,
+    status: row.status,
+    progressPercent: Number(row.progress_percent ?? 0),
+  }));
+
+  const stepsByRoadmap = new Map<string, LearningCareerRoadmapStep[]>();
+  for (const row of (stepsResult.data ?? []) as LearningCareerRoadmapStepRow[]) {
+    const bucket = stepsByRoadmap.get(row.roadmap_id) ?? [];
+    bucket.push({
+      id: row.id,
+      roadmapId: row.roadmap_id,
+      stepOrder: Number(row.step_order ?? 0),
+      title: row.title,
+      description: row.description ?? '',
+      skillNodeId: row.skill_node_id ?? undefined,
+      courseId: row.course_id ?? undefined,
+      courseTitle: row.course_id ? courseTitleById.get(row.course_id) : undefined,
+      estimatedWeeks: Number(row.estimated_weeks ?? 0),
+      rewardProjection: Number(row.reward_projection ?? 0),
+      status: resolveRoadmapStepStatus(row.course_id, enrollments),
+      metadata: toRecord(row.metadata),
+    });
+    stepsByRoadmap.set(row.roadmap_id, bucket);
+  }
+
+  return ((roadmapsResult.data ?? []) as LearningCareerRoadmapRow[]).map((row) => {
+    const steps = (stepsByRoadmap.get(row.id) ?? []).sort((left, right) => left.stepOrder - right.stepOrder);
+    const completedSteps = steps.filter((step) => step.status === 'completed').length;
+
+    return {
+      id: row.id,
+      slug: row.slug,
+      title: row.title,
+      description: row.description ?? '',
+      targetRole: row.target_role,
+      status: row.status,
+      steps,
+      progressPercent: steps.length ? Math.round((completedSteps / steps.length) * 100) : 0,
+      metadata: toRecord(row.metadata),
+    };
+  });
+}
+
+export async function listRecommendedLearningSteps(userId: string, limit = 3): Promise<RecommendedLearningStep[]> {
+  const roadmaps = await listLearningCareerRoadmaps(userId);
+  const priority: Record<LearningStepStatus, number> = { in_progress: 0, not_started: 1, completed: 2 };
+
+  return roadmaps
+    .flatMap((roadmap) =>
+      roadmap.steps.map((step) => ({
+        roadmapId: roadmap.id,
+        roadmapTitle: roadmap.title,
+        stepId: step.id,
+        stepOrder: step.stepOrder,
+        title: step.title,
+        courseId: step.courseId,
+        courseTitle: step.courseTitle,
+        status: step.status,
+        estimatedWeeks: step.estimatedWeeks,
+      })),
+    )
+    .filter((step) => step.status !== 'completed')
+    .sort((left, right) => priority[left.status] - priority[right.status] || left.stepOrder - right.stepOrder)
+    .slice(0, Math.max(1, limit));
 }
