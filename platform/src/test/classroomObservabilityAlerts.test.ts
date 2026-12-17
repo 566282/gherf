@@ -20,6 +20,7 @@ import { handler } from '@/server/classroomObservabilityRunner';
 
 const migrationsDir = path.resolve(__dirname, '../../supabase/migrations');
 const migration078 = readFileSync(path.join(migrationsDir, '078_classroom_observability_alerts.sql'), 'utf8');
+const migration079 = readFileSync(path.join(migrationsDir, '079_classroom_observability_cron.sql'), 'utf8');
 
 const originalEnv = { ...process.env };
 
@@ -205,6 +206,16 @@ describe('classroom observability policy', () => {
     expect(migration078).toContain('"reviewSessionThreshold":5');
     expect(migration078).toContain("'classroom_ops_alert'");
     expect(migration078).toContain("ON CONFLICT (key) DO NOTHING");
+  });
+
+  it('schedules migration 079', () => {
+    expect(migration079).toContain('cron.schedule(');
+    expect(migration079).toContain("'classroom-observability-runner'");
+    expect(migration079).toContain("*/20 * * * *");
+    expect(migration079).toContain('classroom_observability_service_role_key');
+    expect(migration079).toContain('classroom_observability_runner_url');
+    expect(migration079).toContain('Missing Vault secret classroom_observability_runner_url');
+    expect(migration079).not.toContain('https://www.go4wealth.org');
   });
 
   it('builds signatures and cooldown decisions', () => {

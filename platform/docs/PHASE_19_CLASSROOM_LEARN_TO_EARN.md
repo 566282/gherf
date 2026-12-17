@@ -668,7 +668,7 @@ The classroom learn-to-earn vertical has been implemented as a gated platform fe
 ### Remaining for this gap
 
 - Migrations 078 and 079 are applied in the target Supabase project.
-- The `classroom-observability-runner` function is deployed. A Supabase cron job runs it every 20 minutes and reads the service-role key from the Vault secret `classroom_observability_service_role_key` (migration 079). The public Netlify scheduler wrapper was removed.
+- The `classroom-observability-runner` function is deployed. A Supabase cron job runs it every 20 minutes and reads the runner URL from the Vault secret `classroom_observability_runner_url` and the service-role key from the Vault secret `classroom_observability_service_role_key` (migration 079). The public Netlify scheduler wrapper was removed.
 - Threshold alerts and cooldown were verified with seeded data and then cleaned up.
 - Tune `classroom_observability_policy` in admin settings if production traffic needs different thresholds or cooldowns.
 
