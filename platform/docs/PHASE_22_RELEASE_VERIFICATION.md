@@ -38,6 +38,16 @@ Track the release gate for the G4W/GHERF platform. Separate checks that run in t
   - `platform/src/features/auth/pages/VerifyEmailPage.tsx`
 - Flutter admin dashboard adaptivity for Phase 20 Phase 5 is implemented in `lib/src/admin/admin_dashboard.dart`. It was not analyzed or built because the Dart/Flutter SDK is not installed in this environment.
 
+## Live RLS verification evidence (2026-12-17)
+
+SQL-level checks run against production project `nnslrsosonhbkixegyyq` with the Supabase CLI (read-only queries):
+
+- All 179 tables in the `public` schema have RLS enabled (`rowsecurity = true`). No table is left unprotected.
+- 4 tables are RLS-enabled with zero policies: `membership_reward_cycles`, `membership_rule_audit_logs`, `membership_rule_versions`, `membership_withdrawal_schedules`. These are internal/audit tables reached through SECURITY DEFINER RPCs and service-role access only; no client-facing policy is defined for them.
+- Total policy count and per-table policy distribution were not re-enumerated; the runbook's role-based browser checks (sign in as regular user, business/advertiser, super admin; attempt cross-user reads/writes) were not executed because they require live auth sessions that cannot be created safely from this environment.
+
+Conclusion: SQL-level RLS posture passes (no unprotected tables). Live role-based allow/deny evidence still needs a real user, business/advertiser, and super-admin session per `platform/docs/RLS_VERIFICATION.md`.
+
 ## Blocked steps (need live environment or credentials)
 
 These steps cannot be verified in this repository environment. No credentials are stored in source files.
