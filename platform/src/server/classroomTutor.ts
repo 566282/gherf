@@ -132,7 +132,7 @@ function isLocalHostname(hostname: string): boolean {
 }
 
 function resolveProviderUrl(): string {
-  const candidate = resolveServerEnv('TUTOR_AI_API_URL') || defaultProviderUrl;
+  const candidate = resolveServerEnv('TUTOR_AI_API_URL', 'TUTOR_API_URL') || defaultProviderUrl;
   try {
     const parsed = new URL(candidate);
     if (parsed.username || parsed.password) return '';
@@ -326,12 +326,12 @@ export async function handler(event: ClassroomTutorHandlerEvent) {
       return fail(500, 'CLASSROOM_TUTOR_PROVIDER_URL_INVALID', 'Tutor provider URL is invalid.');
     }
 
-    const apiKey = resolveServerEnv('TUTOR_AI_API_KEY');
+    const apiKey = resolveServerEnv('TUTOR_AI_API_KEY', 'TUTOR_API_KEY');
     if (!apiKey) {
       return fail(
         503,
         'CLASSROOM_TUTOR_PROVIDER_NOT_CONFIGURED',
-        'Tutor provider is not configured. Set TUTOR_AI_API_KEY on the server.',
+        'Tutor provider is not configured. Set TUTOR_AI_API_KEY (or TUTOR_API_KEY) on the server.',
       );
     }
 

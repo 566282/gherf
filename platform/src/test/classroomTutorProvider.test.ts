@@ -305,6 +305,7 @@ describe('classroom tutor server handler', () => {
   it('returns a clear error when the tutor provider key is missing', async () => {
     process.env.NODE_ENV = 'production';
     delete process.env.TUTOR_AI_API_KEY;
+    delete process.env.TUTOR_API_KEY;
     const { adminClient } = createAdminClient({ settings: buildSettings(), count: 0 });
     createClientMock.mockReturnValue(adminClient);
 
