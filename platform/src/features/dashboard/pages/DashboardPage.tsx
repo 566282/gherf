@@ -342,13 +342,36 @@ export function DashboardPage(): JSX.Element {
         />
       </Card>
 
-      <div className="flex gap-2 rounded-2xl border border-border bg-surface-elevated p-1">
+      <div
+        role="tablist"
+        aria-label="Dashboard sections"
+        className="flex gap-2 rounded-2xl border border-border bg-surface-elevated p-1"
+        onKeyDown={(e) => {
+          const tabs = ['overview', 'activity', 'insights'] as const;
+          const idx = tabs.indexOf(activeTab);
+          let next = idx;
+          if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = (idx + 1) % tabs.length;
+          else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = (idx - 1 + tabs.length) % tabs.length;
+          else if (e.key === 'Home') next = 0;
+          else if (e.key === 'End') next = tabs.length - 1;
+          else return;
+          e.preventDefault();
+          const nextTab = tabs[next];
+          setActiveTab(nextTab);
+          document.getElementById(`dashboard-${nextTab}-tab`)?.focus();
+        }}
+      >
         {(['overview', 'activity', 'insights'] as const).map((tab) => (
           <button
             key={tab}
+            id={`dashboard-${tab}-tab`}
             type="button"
+            role="tab"
+            aria-selected={activeTab === tab}
+            aria-controls={`dashboard-${tab}-panel`}
+            tabIndex={activeTab === tab ? 0 : -1}
             onClick={() => setActiveTab(tab)}
-            className={`flex-1 rounded-xl px-3 py-2 text-sm font-medium capitalize transition ${activeTab === tab ? 'bg-accent text-accent-foreground' : 'text-muted hover:text-foreground'}`}
+            className={`flex-1 rounded-xl px-3 py-2 text-sm font-medium capitalize transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${activeTab === tab ? 'bg-accent text-accent-foreground' : 'text-muted hover:text-foreground'}`}
           >
             {tab}
           </button>
@@ -358,7 +381,7 @@ export function DashboardPage(): JSX.Element {
       {profile?.id && activeTab === 'overview' ? <RewardVaultWidget userId={profile.id} /> : null}
 
       {activeTab === 'overview' ? (
-        <>
+        <div role="tabpanel" id="dashboard-overview-panel" aria-labelledby="dashboard-overview-tab" tabIndex={0} className="space-y-6">
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-6">
         <Link to="/app/profile" className="group block h-full">
           <Card className="h-full border border-border bg-surface-elevated transition group-hover:border-accent/40 group-hover:bg-accent-soft">
@@ -429,11 +452,11 @@ export function DashboardPage(): JSX.Element {
           </Link>
         </Card>
       </div>
-        </>
+        </div>
       ) : null}
 
       {activeTab === 'activity' ? (
-      <div className="grid gap-6 xl:grid-cols-3">
+      <div role="tabpanel" id="dashboard-activity-panel" aria-labelledby="dashboard-activity-tab" tabIndex={0} className="grid gap-6 xl:grid-cols-3">
         <Card>
           <div className="flex items-center justify-between gap-3">
             <div>
@@ -511,7 +534,7 @@ export function DashboardPage(): JSX.Element {
       ) : null}
 
       {activeTab === 'insights' ? (
-        <>
+        <div role="tabpanel" id="dashboard-insights-panel" aria-labelledby="dashboard-insights-tab" tabIndex={0} className="space-y-6">
       {/* Notifications and goals */}
       <Card>
         <div>
@@ -593,7 +616,7 @@ export function DashboardPage(): JSX.Element {
         </Card>
       </div>
 
-        </>
+        </div>
       ) : null}
 
       {activeTab === 'activity' ? (

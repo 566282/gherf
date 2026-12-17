@@ -517,13 +517,36 @@ export function RewardHistoryPage() {
         </div>
       </Card>
 
-      <div className="flex flex-wrap gap-2">
+      <div
+        role="tablist"
+        aria-label="Wallet sections"
+        className="flex flex-wrap gap-2"
+        onKeyDown={(e) => {
+          const tabs = ['overview', 'withdraw', 'history'] as const;
+          const idx = tabs.indexOf(activeTab);
+          let next = idx;
+          if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = (idx + 1) % tabs.length;
+          else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = (idx - 1 + tabs.length) % tabs.length;
+          else if (e.key === 'Home') next = 0;
+          else if (e.key === 'End') next = tabs.length - 1;
+          else return;
+          e.preventDefault();
+          const nextTab = tabs[next];
+          setActiveTab(nextTab);
+          document.getElementById(`wallet-${nextTab}-tab`)?.focus();
+        }}
+      >
         {(['overview', 'withdraw', 'history'] as const).map((tab) => (
           <button
             key={tab}
+            id={`wallet-${tab}-tab`}
             type="button"
+            role="tab"
+            aria-selected={activeTab === tab}
+            aria-controls={`wallet-${tab}-panel`}
+            tabIndex={activeTab === tab ? 0 : -1}
             onClick={() => setActiveTab(tab)}
-            className={`rounded-full border px-4 py-2 text-sm font-medium transition ${activeTab === tab ? 'border-accent bg-accent text-accent-foreground' : 'border-foreground/10 bg-foreground/5 text-foreground hover:border-success/30'}`}
+            className={`rounded-full border px-4 py-2 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${activeTab === tab ? 'border-accent bg-accent text-accent-foreground' : 'border-foreground/10 bg-foreground/5 text-foreground hover:border-success/30'}`}
           >
             {tab.charAt(0).toUpperCase() + tab.slice(1)}
           </button>
@@ -531,6 +554,7 @@ export function RewardHistoryPage() {
       </div>
 
       {activeTab === 'overview' ? (
+      <div role="tabpanel" id="wallet-overview-panel" aria-labelledby="wallet-overview-tab" tabIndex={0}>
       <Card id="wallet-summary">
         <div className="mb-6 grid gap-4 lg:grid-cols-3">
           <div className="rounded-xl border border-foreground/10 bg-foreground/5 p-4 text-sm text-muted">
@@ -776,10 +800,11 @@ export function RewardHistoryPage() {
           </div>
                 </div>
       </Card>
+      </div>
       ) : null}
 
       {activeTab === 'withdraw' ? (
-      <div className="space-y-6">
+      <div role="tabpanel" id="wallet-withdraw-panel" aria-labelledby="wallet-withdraw-tab" tabIndex={0} className="space-y-6">
           <Card id="withdrawal-request">
             <div className="flex items-start justify-between gap-3">
               <div>
@@ -913,7 +938,7 @@ export function RewardHistoryPage() {
       ) : null}
 
       {activeTab === 'history' ? (
-      <div className="grid gap-6 xl:grid-cols-[1.2fr_0.8fr]">
+      <div role="tabpanel" id="wallet-history-panel" aria-labelledby="wallet-history-tab" tabIndex={0} className="grid gap-6 xl:grid-cols-[1.2fr_0.8fr]">
         <Card>
           <div className="flex items-center justify-between gap-3">
             <div>

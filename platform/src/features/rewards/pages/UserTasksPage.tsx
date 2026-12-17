@@ -1088,13 +1088,36 @@ export function UserTasksPage() {
         </div>
       </Card>
 
-      <div className="flex flex-wrap gap-2">
+      <div
+        role="tablist"
+        aria-label="Tasks sections"
+        className="flex flex-wrap gap-2"
+        onKeyDown={(e) => {
+          const tabs = ['play', 'providers', 'analytics'] as const;
+          const idx = tabs.indexOf(activeTab);
+          let next = idx;
+          if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = (idx + 1) % tabs.length;
+          else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = (idx - 1 + tabs.length) % tabs.length;
+          else if (e.key === 'Home') next = 0;
+          else if (e.key === 'End') next = tabs.length - 1;
+          else return;
+          e.preventDefault();
+          const nextTab = tabs[next];
+          setActiveTab(nextTab);
+          document.getElementById(`tasks-${nextTab}-tab`)?.focus();
+        }}
+      >
         {(['play', 'providers', 'analytics'] as const).map((tab) => (
           <button
             key={tab}
+            id={`tasks-${tab}-tab`}
             type="button"
+            role="tab"
+            aria-selected={activeTab === tab}
+            aria-controls={`tasks-${tab}-panel`}
+            tabIndex={activeTab === tab ? 0 : -1}
             onClick={() => setActiveTab(tab)}
-            className={`rounded-full border px-4 py-2 text-sm font-medium transition ${activeTab === tab ? 'border-accent bg-accent text-accent-foreground' : 'border-foreground/10 bg-foreground/5 text-foreground hover:border-success/30'}`}
+            className={`rounded-full border px-4 py-2 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${activeTab === tab ? 'border-accent bg-accent text-accent-foreground' : 'border-foreground/10 bg-foreground/5 text-foreground hover:border-success/30'}`}
           >
             {tab.charAt(0).toUpperCase() + tab.slice(1)}
           </button>
@@ -1102,7 +1125,7 @@ export function UserTasksPage() {
       </div>
 
       {activeTab === 'play' ? (
-      <div className="space-y-6">
+      <div role="tabpanel" id="tasks-play-panel" aria-labelledby="tasks-play-tab" tabIndex={0} className="space-y-6">
         <Card className="border border-foreground/10 bg-foreground/5 p-5">
             <p className="text-xs uppercase tracking-[0.24em] text-info">Session controls</p>
             <h2 className="mt-2 text-2xl font-semibold text-foreground">Reward timer and claim flow</h2>
@@ -1173,7 +1196,7 @@ export function UserTasksPage() {
       ) : null}
 
       {activeTab === 'providers' ? (
-      <div className="space-y-6">
+      <div role="tabpanel" id="tasks-providers-panel" aria-labelledby="tasks-providers-tab" tabIndex={0} className="space-y-6">
         <Card className="border border-foreground/10 bg-foreground/5 p-5">
           <div className="flex items-start justify-between gap-4">
             <div>
@@ -1322,7 +1345,7 @@ export function UserTasksPage() {
       ) : null}
 
       {activeTab === 'analytics' ? (
-      <div className="space-y-6">
+      <div role="tabpanel" id="tasks-analytics-panel" aria-labelledby="tasks-analytics-tab" tabIndex={0} className="space-y-6">
         <Card className="border border-foreground/10 bg-foreground/5 p-5">
           <p className="text-xs uppercase tracking-[0.24em] text-warning">Audit trail</p>
           <h2 className="mt-2 text-2xl font-semibold text-foreground">Reward analytics and session history</h2>

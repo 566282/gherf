@@ -109,13 +109,32 @@ export function Tabs<T extends string>({
   onChange: (tab: T) => void;
 }): JSX.Element {
   return (
-    <div role="tablist" aria-label="Tabs" className="flex flex-wrap gap-2 rounded-2xl border border-border bg-surface-elevated p-2">
+    <div
+      role="tablist"
+      aria-label="Tabs"
+      className="flex flex-wrap gap-2 rounded-2xl border border-border bg-surface-elevated p-2"
+      onKeyDown={(e) => {
+        const idx = tabs.findIndex((t) => t.id === activeTab);
+        let next = idx;
+        if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = (idx + 1) % tabs.length;
+        else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = (idx - 1 + tabs.length) % tabs.length;
+        else if (e.key === 'Home') next = 0;
+        else if (e.key === 'End') next = tabs.length - 1;
+        else return;
+        e.preventDefault();
+        onChange(tabs[next].id);
+        document.getElementById(`tab-${tabs[next].id}`)?.focus();
+      }}
+    >
       {tabs.map((tab) => (
         <button
           key={tab.id}
+          id={`tab-${tab.id}`}
           type="button"
           role="tab"
           aria-selected={activeTab === tab.id}
+          aria-controls={`panel-${tab.id}`}
+          tabIndex={activeTab === tab.id ? 0 : -1}
           onClick={() => onChange(tab.id)}
           className={clsx(
             'rounded-xl px-4 py-2 text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent',
