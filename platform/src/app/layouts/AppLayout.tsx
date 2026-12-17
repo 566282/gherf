@@ -12,25 +12,26 @@ type NavItem = {
   label: string;
   path: string;
   description: string;
+  icon: string;
 };
 
 const appNavItems: NavItem[] = [
-  { label: 'Dashboard', path: '/app', description: 'Overview and status' },
-  { label: 'Orders', path: '/app/orders', description: 'Fiat purchases and P2P actions' },
-  { label: 'Campaigns', path: '/app/campaigns', description: 'Browse available tasks' },
-  { label: 'Classroom', path: '/app/classroom', description: 'Learn-to-earn catalog' },
-  { label: 'Roadmaps', path: '/app/classroom/roadmap', description: 'Skill tree and career tracks' },
-  { label: 'Tasks', path: '/app/tasks', description: 'Complete actions' },
-  { label: 'Notifications', path: '/app/notifications', description: 'Full inbox and history' },
-  { label: 'Wallet', path: '/app/wallet', description: 'Rewards and history' },
-  { label: 'Merchant KYC', path: '/app/merchant/kyc', description: 'Submit merchant verification' },
-  { label: 'Profile', path: '/app/profile', description: 'Account settings' },
+  { label: 'Dashboard', path: '/app', description: 'Overview and status', icon: '🏠' },
+  { label: 'Orders', path: '/app/orders', description: 'Fiat purchases and P2P actions', icon: '📦' },
+  { label: 'Campaigns', path: '/app/campaigns', description: 'Browse available tasks', icon: '📣' },
+  { label: 'Classroom', path: '/app/classroom', description: 'Learn-to-earn catalog', icon: '🎓' },
+  { label: 'Roadmaps', path: '/app/classroom/roadmap', description: 'Skill tree and career tracks', icon: '🗺' },
+  { label: 'Tasks', path: '/app/tasks', description: 'Complete actions', icon: '✅' },
+  { label: 'Notifications', path: '/app/notifications', description: 'Full inbox and history', icon: '🔔' },
+  { label: 'Wallet', path: '/app/wallet', description: 'Rewards and history', icon: '💳' },
+  { label: 'Merchant KYC', path: '/app/merchant/kyc', description: 'Submit merchant verification', icon: '🪪' },
+  { label: 'Profile', path: '/app/profile', description: 'Account settings', icon: '👤' },
 ];
 
 const businessNavItems: NavItem[] = [
-  { label: 'Dashboard', path: '/business', description: 'Growth overview' },
-  { label: 'Campaigns', path: '/business/campaigns', description: 'Manage launches' },
-  { label: 'Profile', path: '/business/profile', description: 'Account settings' },
+  { label: 'Dashboard', path: '/business', description: 'Growth overview', icon: '🏠' },
+  { label: 'Campaigns', path: '/business/campaigns', description: 'Manage launches', icon: '📣' },
+  { label: 'Profile', path: '/business/profile', description: 'Account settings', icon: '👤' },
 ];
 
 function getInitials(name?: string | null): string {
@@ -184,7 +185,7 @@ export function AppLayout({ children }: PropsWithChildren): JSX.Element {
                   item.active ? 'bg-accent-soft text-accent font-medium' : 'text-foreground hover:bg-surface-elevated hover:text-accent',
                 )}
               >
-                <span className="grid h-9 w-9 place-items-center rounded-xl border border-border bg-surface-elevated text-xs font-semibold text-foreground/80">{item.label.charAt(0)}</span>
+                <span className="grid h-9 w-9 place-items-center rounded-xl border border-border bg-surface-elevated text-base text-foreground/80">{item.icon}</span>
                 {sidebarOpen ? (
                   <span className="min-w-0">
                     <span className="block">{item.label}</span>

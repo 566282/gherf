@@ -4,7 +4,6 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
-import { TelemetryDebugPanel } from '@/components/ui/TelemetryDebugPanel';
 import { formatCurrency } from '@/lib/auth';
 import { emitDashboardTelemetry } from '@/lib/telemetry';
 import { describeFraudRiskChecks } from '@/services/api/fraud';
@@ -933,7 +932,6 @@ export function BusinessDashboardPage() {
 
   return (
     <div className="space-y-6" style={{ fontSize: `${fontScale}%` }} data-contrast={highContrast ? 'high' : 'normal'}>
-      <TelemetryDebugPanel />
       {statusMessage ? (
         <Card className="min-w-0 border border-foreground/10 bg-foreground/5">
           <p className="text-sm uppercase tracking-[0.24em] text-success">Dashboard update</p>

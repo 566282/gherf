@@ -7,7 +7,6 @@ import { PageHeader } from '@/components/ui/PageHeader';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { LoadingState } from '@/components/ui/DesignSystem';
 import { RewardVaultWidget } from '@/components/ui/RewardVaultWidget';
-import { TelemetryDebugPanel } from '@/components/ui/TelemetryDebugPanel';
 import { useAuth } from '@/app/providers/AuthProvider';
 import { emitDashboardTelemetry } from '@/lib/telemetry';
 import { listNotifications, listRewardLedger, listWalletActivity } from '@/services/api/auth';
@@ -243,10 +242,10 @@ export function DashboardPage(): JSX.Element {
   }, [profile]);
 
   const dashboardViewData = dashboardQueryData ?? fallbackDashboardData;
+  const [activeTab, setActiveTab] = useState<'overview' | 'activity' | 'insights'>('overview');
   const [activityFilter, setActivityFilter] = useState<'all' | 'earn' | 'task' | 'referral'>('all');
   const [activityQuery, setActivityQuery] = useState('');
   const [visibleActivityCount, setVisibleActivityCount] = useState(ACTIVITY_BATCH_SIZE);
-  const [insightsExpanded, setInsightsExpanded] = useState(false);
 
   const filteredActivities = useMemo(() => {
     const items = dashboardViewData?.recentActivity ?? [];
@@ -308,7 +307,6 @@ export function DashboardPage(): JSX.Element {
 
   return (
     <AppPage>
-      <TelemetryDebugPanel />
       {error ? (
         <Card className="border border-warning/30 bg-warning/10">
           <p className="text-sm font-medium text-warning">Some dashboard data is temporarily unavailable. Showing the latest available view.</p>
@@ -344,8 +342,23 @@ export function DashboardPage(): JSX.Element {
         />
       </Card>
 
-      {profile?.id ? <RewardVaultWidget userId={profile.id} /> : null}
+      <div className="flex gap-2 rounded-2xl border border-border bg-surface-elevated p-1">
+        {(['overview', 'activity', 'insights'] as const).map((tab) => (
+          <button
+            key={tab}
+            type="button"
+            onClick={() => setActiveTab(tab)}
+            className={`flex-1 rounded-xl px-3 py-2 text-sm font-medium capitalize transition ${activeTab === tab ? 'bg-accent text-accent-foreground' : 'text-muted hover:text-foreground'}`}
+          >
+            {tab}
+          </button>
+        ))}
+      </div>
 
+      {profile?.id && activeTab === 'overview' ? <RewardVaultWidget userId={profile.id} /> : null}
+
+      {activeTab === 'overview' ? (
+        <>
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-6">
         <Link to="/app/profile" className="group block h-full">
           <Card className="h-full border border-border bg-surface-elevated transition group-hover:border-accent/40 group-hover:bg-accent-soft">
@@ -416,7 +429,10 @@ export function DashboardPage(): JSX.Element {
           </Link>
         </Card>
       </div>
+        </>
+      ) : null}
 
+      {activeTab === 'activity' ? (
       <div className="grid gap-6 xl:grid-cols-3">
         <Card>
           <div className="flex items-center justify-between gap-3">
@@ -492,35 +508,19 @@ export function DashboardPage(): JSX.Element {
         </Card>
       </div>
 
+      ) : null}
+
+      {activeTab === 'insights' ? (
+        <>
       {/* Notifications and goals */}
       <Card>
-        <div className="flex items-center justify-between gap-3">
-          <div>
-            <h2 className="text-lg font-semibold text-foreground">More insights</h2>
-            <p className="text-sm text-muted">Notifications, leaderboard, referrals, and progress snapshots.</p>
-          </div>
-          <button
-            type="button"
-            onClick={() => {
-              setInsightsExpanded((current) => {
-                const next = !current;
-                emitDashboardTelemetry({
-                  area: 'user',
-                  action: next ? 'expand_insights' : 'collapse_insights',
-                });
-                return next;
-              });
-            }}
-            aria-expanded={insightsExpanded}
-            aria-controls="dashboard-insights-panel"
-            className="rounded-full border border-border px-3 py-1.5 text-sm text-muted transition hover:border-accent/40 hover:text-success"
-          >
-            {insightsExpanded ? 'Collapse' : 'Expand'}
-          </button>
+        <div>
+          <h2 className="text-lg font-semibold text-foreground">More insights</h2>
+          <p className="text-sm text-muted">Notifications, leaderboard, referrals, and progress snapshots.</p>
         </div>
       </Card>
 
-      <div id="dashboard-insights-panel" className={`grid gap-6 xl:grid-cols-3 ${insightsExpanded ? '' : 'hidden'}`}>
+      <div id="dashboard-insights-panel" className="grid gap-6 xl:grid-cols-3">
         <Card>
           <div className="flex items-center justify-between">
             <h2 className="text-lg font-semibold text-foreground">Notifications</h2>
@@ -593,7 +593,10 @@ export function DashboardPage(): JSX.Element {
         </Card>
       </div>
 
-      {/* Recent activity */}
+        </>
+      ) : null}
+
+      {activeTab === 'activity' ? (
       <div className="grid gap-6">
         <Card>
           <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
@@ -697,6 +700,7 @@ export function DashboardPage(): JSX.Element {
           </div>
         </Card>
       </div>
+      ) : null}
     </AppPage>
   );
 }

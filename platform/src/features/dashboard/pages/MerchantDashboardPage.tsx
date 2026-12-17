@@ -3,7 +3,6 @@ import * as XLSX from 'xlsx';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Link } from 'react-router-dom';
-import { TelemetryDebugPanel } from '@/components/ui/TelemetryDebugPanel';
 import { useAuth } from '@/app/providers/AuthProvider';
 import { emitDashboardTelemetry } from '@/lib/telemetry';
 import {
@@ -294,7 +293,6 @@ export function MerchantDashboardPage(): JSX.Element {
 
   return (
     <div className="space-y-6">
-      <TelemetryDebugPanel />
       <Card className="border border-border bg-surface-elevated">
         <p className="text-sm uppercase tracking-[0.24em] text-accent">P2P merchant</p>
         <h1 className="mt-2 text-4xl font-semibold text-foreground">Merchant dashboard</h1>
