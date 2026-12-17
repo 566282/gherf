@@ -272,6 +272,7 @@ export function UserTasksPage() {
   const { user, loading: authLoading } = useAuth();
   const [selectedCampaignId, setSelectedCampaignId] = useState(videoCampaigns[0].id);
   const [history, setHistory] = useState<RewardHistoryRecord[]>([]);
+  const [activeTab, setActiveTab] = useState<'play' | 'providers' | 'analytics'>('play');
   const [walletBalance, setWalletBalance] = useState<number>(() => user?.walletBalance ?? 0);
   const [clockTick, setClockTick] = useState(() => Date.now());
   const [pageVisible, setPageVisible] = useState(true);
@@ -1087,6 +1088,20 @@ export function UserTasksPage() {
         </div>
       </Card>
 
+      <div className="flex flex-wrap gap-2">
+        {(['play', 'providers', 'analytics'] as const).map((tab) => (
+          <button
+            key={tab}
+            type="button"
+            onClick={() => setActiveTab(tab)}
+            className={`rounded-full border px-4 py-2 text-sm font-medium transition ${activeTab === tab ? 'border-accent bg-accent text-accent-foreground' : 'border-foreground/10 bg-foreground/5 text-foreground hover:border-success/30'}`}
+          >
+            {tab.charAt(0).toUpperCase() + tab.slice(1)}
+          </button>
+        ))}
+      </div>
+
+      {activeTab === 'play' ? (
       <div className="space-y-6">
         <Card className="border border-foreground/10 bg-foreground/5 p-5">
             <p className="text-xs uppercase tracking-[0.24em] text-info">Session controls</p>
@@ -1154,7 +1169,11 @@ export function UserTasksPage() {
               <span className="rounded-full border border-foreground/10 bg-foreground/5 px-3 py-1 text-xs text-foreground">Provider: {providerBadge}</span>
             </div>
         </Card>
+      </div>
+      ) : null}
 
+      {activeTab === 'providers' ? (
+      <div className="space-y-6">
         <Card className="border border-foreground/10 bg-foreground/5 p-5">
           <div className="flex items-start justify-between gap-4">
             <div>
@@ -1299,7 +1318,11 @@ export function UserTasksPage() {
             })}
           </div>
         </Card>
+      </div>
+      ) : null}
 
+      {activeTab === 'analytics' ? (
+      <div className="space-y-6">
         <Card className="border border-foreground/10 bg-foreground/5 p-5">
           <p className="text-xs uppercase tracking-[0.24em] text-warning">Audit trail</p>
           <h2 className="mt-2 text-2xl font-semibold text-foreground">Reward analytics and session history</h2>
@@ -1356,6 +1379,7 @@ export function UserTasksPage() {
         </Card>
 
       </div>
+      ) : null}
     </div>
   );
 }
