@@ -92,7 +92,7 @@ export function RewardHistoryPage() {
   const [isTransferHistoryExpanded, setIsTransferHistoryExpanded] = useState(false);
   const [isRewardHistoryExpanded, setIsRewardHistoryExpanded] = useState(false);
   const [isWalletAuditLogExpanded, setIsWalletAuditLogExpanded] = useState(false);
-  const [activeTab, setActiveTab] = useState<'overview' | 'activity'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'withdraw' | 'history'>('overview');
   const [transferFilterWalletType, setTransferFilterWalletType] = useState<'all' | WalletAccountType>('all');
   const [transferFilterStatus, setTransferFilterStatus] = useState<'all' | WalletTransfer['status']>('all');
   const [transferFilterCurrency, setTransferFilterCurrency] = useState<'all' | string>('all');
@@ -518,7 +518,7 @@ export function RewardHistoryPage() {
       </Card>
 
       <div className="flex flex-wrap gap-2">
-        {(['overview', 'activity'] as const).map((tab) => (
+        {(['overview', 'withdraw', 'history'] as const).map((tab) => (
           <button
             key={tab}
             type="button"
@@ -778,91 +778,8 @@ export function RewardHistoryPage() {
       </Card>
       ) : null}
 
-      {activeTab === 'activity' ? (
-      <div className="grid gap-6 xl:grid-cols-[1.2fr_0.8fr]">
-        <Card>
-          <div className="flex items-center justify-between gap-3">
-            <div>
-              <h2 className="text-2xl font-semibold text-foreground">Earnings breakdown</h2>
-              <p className="mt-1 text-sm text-muted">Category totals derived from the wallet ledger.</p>
-            </div>
-            <div className="flex items-center gap-2">
-              <div className="rounded-xl border border-foreground/10 bg-foreground/5 px-4 py-2 text-sm text-muted shadow-soft">
-                Total earned: {formatCurrency(summary.earnings, summary.currency)}
-              </div>
-              <Button
-                type="button"
-                variant="ghost"
-                aria-expanded={isEarningsBreakdownExpanded}
-                aria-controls="earnings-breakdown-panel"
-                onClick={() => setIsEarningsBreakdownExpanded((current) => !current)}
-              >
-                {isEarningsBreakdownExpanded ? 'Collapse' : 'Expand'}
-              </Button>
-            </div>
-          </div>
-
-          {isEarningsBreakdownExpanded ? (
-            <div id="earnings-breakdown-panel">
-              <div className="mt-4 grid gap-3 md:grid-cols-2">
-                <div className="rounded-xl border border-foreground/10 bg-foreground/[0.04] p-4 shadow-soft">
-                  <p className="text-sm text-muted">Bonus rewards</p>
-                  <p className="mt-2 text-xl font-semibold text-foreground">{formatCurrency(summary.bonusRewards, summary.currency)}</p>
-                </div>
-                <div className="rounded-xl border border-foreground/10 bg-foreground/[0.04] p-4 shadow-soft">
-                  <p className="text-sm text-muted">Referral commissions</p>
-                  <p className="mt-2 text-xl font-semibold text-foreground">{formatCurrency(summary.referralCommissions, summary.currency)}</p>
-                </div>
-                <div className="rounded-xl border border-foreground/10 bg-foreground/[0.04] p-4 shadow-soft">
-                  <p className="text-sm text-muted">Cashback</p>
-                  <p className="mt-2 text-xl font-semibold text-foreground">{formatCurrency(summary.cashback, summary.currency)}</p>
-                </div>
-                <div className="rounded-xl border border-foreground/10 bg-foreground/[0.04] p-4 shadow-soft">
-                  <p className="text-sm text-muted">Promotional rewards</p>
-                  <p className="mt-2 text-xl font-semibold text-foreground">{formatCurrency(summary.promotionalRewards, summary.currency)}</p>
-                </div>
-                <div className="rounded-xl border border-foreground/10 bg-foreground/[0.04] p-4 shadow-soft md:col-span-2">
-                  <p className="text-sm text-muted">Achievement rewards</p>
-                  <p className="mt-2 text-xl font-semibold text-foreground">{formatCurrency(summary.achievementRewards, summary.currency)}</p>
-                </div>
-              </div>
-
-              <div className="mt-6 space-y-3">
-                <div className="grid gap-3 sm:grid-cols-3">
-                  <div className="rounded-xl border border-foreground/10 bg-foreground/[0.04] p-4 shadow-soft">
-                    <p className="text-sm text-muted">Credits</p>
-                    <p className="mt-2 text-xl font-semibold text-success">{formatCurrency(walletFlow.credits, summary.currency)}</p>
-                  </div>
-                  <div className="rounded-xl border border-foreground/10 bg-foreground/[0.04] p-4 shadow-soft">
-                    <p className="text-sm text-muted">Debits</p>
-                    <p className="mt-2 text-xl font-semibold text-warning">{formatCurrency(walletFlow.debits, summary.currency)}</p>
-                  </div>
-                  <div className="rounded-xl border border-foreground/10 bg-foreground/[0.04] p-4 shadow-soft">
-                    <p className="text-sm text-muted">Net flow</p>
-                    <p className="mt-2 text-xl font-semibold text-foreground">{formatCurrency(walletFlow.netFlow, summary.currency)}</p>
-                  </div>
-                </div>
-                <h3 className="text-lg font-semibold text-foreground">Recent wallet transactions</h3>
-                <div className="space-y-3">
-                  {transactions.length ? transactions.map((transaction) => (
-                    <div key={transaction.id} className="flex flex-col gap-2 rounded-xl border border-foreground/10 bg-foreground/[0.04] p-4 shadow-soft md:flex-row md:items-center md:justify-between">
-                      <div>
-                        <p className="font-medium text-foreground">{transaction.transactionType.replace(/_/g, ' ')}</p>
-                        <p className="text-sm text-muted">{transaction.note ?? transaction.status}</p>
-                      </div>
-                      <div className="text-right text-sm text-muted">
-                        <p className="font-medium text-foreground">{formatCurrency(transaction.amount, transaction.currency)}</p>
-                        <p>Balance after {formatCurrency(transaction.balanceAfter, transaction.currency)}</p>
-                      </div>
-                    </div>
-                  )) : <p className="text-sm text-muted">No wallet transactions yet.</p>}
-                </div>
-              </div>
-            </div>
-          ) : null}
-        </Card>
-
-        <div className="space-y-6">
+      {activeTab === 'withdraw' ? (
+      <div className="space-y-6">
           <Card id="withdrawal-request">
             <div className="flex items-start justify-between gap-3">
               <div>
@@ -992,7 +909,93 @@ export function RewardHistoryPage() {
               )) : <p className="text-sm text-muted">No payout receipts awaiting your confirmation.</p>}
             </div>
           </Card>
+      </div>
+      ) : null}
 
+      {activeTab === 'history' ? (
+      <div className="grid gap-6 xl:grid-cols-[1.2fr_0.8fr]">
+        <Card>
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <h2 className="text-2xl font-semibold text-foreground">Earnings breakdown</h2>
+              <p className="mt-1 text-sm text-muted">Category totals derived from the wallet ledger.</p>
+            </div>
+            <div className="flex items-center gap-2">
+              <div className="rounded-xl border border-foreground/10 bg-foreground/5 px-4 py-2 text-sm text-muted shadow-soft">
+                Total earned: {formatCurrency(summary.earnings, summary.currency)}
+              </div>
+              <Button
+                type="button"
+                variant="ghost"
+                aria-expanded={isEarningsBreakdownExpanded}
+                aria-controls="earnings-breakdown-panel"
+                onClick={() => setIsEarningsBreakdownExpanded((current) => !current)}
+              >
+                {isEarningsBreakdownExpanded ? 'Collapse' : 'Expand'}
+              </Button>
+            </div>
+          </div>
+
+          {isEarningsBreakdownExpanded ? (
+            <div id="earnings-breakdown-panel">
+              <div className="mt-4 grid gap-3 md:grid-cols-2">
+                <div className="rounded-xl border border-foreground/10 bg-foreground/[0.04] p-4 shadow-soft">
+                  <p className="text-sm text-muted">Bonus rewards</p>
+                  <p className="mt-2 text-xl font-semibold text-foreground">{formatCurrency(summary.bonusRewards, summary.currency)}</p>
+                </div>
+                <div className="rounded-xl border border-foreground/10 bg-foreground/[0.04] p-4 shadow-soft">
+                  <p className="text-sm text-muted">Referral commissions</p>
+                  <p className="mt-2 text-xl font-semibold text-foreground">{formatCurrency(summary.referralCommissions, summary.currency)}</p>
+                </div>
+                <div className="rounded-xl border border-foreground/10 bg-foreground/[0.04] p-4 shadow-soft">
+                  <p className="text-sm text-muted">Cashback</p>
+                  <p className="mt-2 text-xl font-semibold text-foreground">{formatCurrency(summary.cashback, summary.currency)}</p>
+                </div>
+                <div className="rounded-xl border border-foreground/10 bg-foreground/[0.04] p-4 shadow-soft">
+                  <p className="text-sm text-muted">Promotional rewards</p>
+                  <p className="mt-2 text-xl font-semibold text-foreground">{formatCurrency(summary.promotionalRewards, summary.currency)}</p>
+                </div>
+                <div className="rounded-xl border border-foreground/10 bg-foreground/[0.04] p-4 shadow-soft md:col-span-2">
+                  <p className="text-sm text-muted">Achievement rewards</p>
+                  <p className="mt-2 text-xl font-semibold text-foreground">{formatCurrency(summary.achievementRewards, summary.currency)}</p>
+                </div>
+              </div>
+
+              <div className="mt-6 space-y-3">
+                <div className="grid gap-3 sm:grid-cols-3">
+                  <div className="rounded-xl border border-foreground/10 bg-foreground/[0.04] p-4 shadow-soft">
+                    <p className="text-sm text-muted">Credits</p>
+                    <p className="mt-2 text-xl font-semibold text-success">{formatCurrency(walletFlow.credits, summary.currency)}</p>
+                  </div>
+                  <div className="rounded-xl border border-foreground/10 bg-foreground/[0.04] p-4 shadow-soft">
+                    <p className="text-sm text-muted">Debits</p>
+                    <p className="mt-2 text-xl font-semibold text-warning">{formatCurrency(walletFlow.debits, summary.currency)}</p>
+                  </div>
+                  <div className="rounded-xl border border-foreground/10 bg-foreground/[0.04] p-4 shadow-soft">
+                    <p className="text-sm text-muted">Net flow</p>
+                    <p className="mt-2 text-xl font-semibold text-foreground">{formatCurrency(walletFlow.netFlow, summary.currency)}</p>
+                  </div>
+                </div>
+                <h3 className="text-lg font-semibold text-foreground">Recent wallet transactions</h3>
+                <div className="space-y-3">
+                  {transactions.length ? transactions.map((transaction) => (
+                    <div key={transaction.id} className="flex flex-col gap-2 rounded-xl border border-foreground/10 bg-foreground/[0.04] p-4 shadow-soft md:flex-row md:items-center md:justify-between">
+                      <div>
+                        <p className="font-medium text-foreground">{transaction.transactionType.replace(/_/g, ' ')}</p>
+                        <p className="text-sm text-muted">{transaction.note ?? transaction.status}</p>
+                      </div>
+                      <div className="text-right text-sm text-muted">
+                        <p className="font-medium text-foreground">{formatCurrency(transaction.amount, transaction.currency)}</p>
+                        <p>Balance after {formatCurrency(transaction.balanceAfter, transaction.currency)}</p>
+                      </div>
+                    </div>
+                  )) : <p className="text-sm text-muted">No wallet transactions yet.</p>}
+                </div>
+              </div>
+            </div>
+          ) : null}
+        </Card>
+        <div className="space-y-6">
           <Card>
             <div className="flex items-start justify-between gap-3">
               <h2 className="text-2xl font-semibold text-foreground">Withdrawal history</h2>
